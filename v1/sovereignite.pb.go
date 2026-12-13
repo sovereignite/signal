@@ -1357,8 +1357,8 @@ func (x *KeyHardwareDevice) GetPinTriesLeft() uint32 {
 type PrepareKeyHardwareRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Kind  KeyHardwareKind        `protobuf:"varint,1,opt,name=kind,proto3,enum=sovereignite.v1.KeyHardwareKind" json:"kind,omitempty"`
-	// The PIN that UnlockKeyHardware takes from then on: 6 to 15 characters for an
-	// HSM. For a TPM it is the owner authorization, as 64 hexadecimal digits.
+	// The PIN that UnlockKeyHardware takes from then on, 6 to 15 characters. The user
+	// types it for both kinds of hardware.
 	Pin string `protobuf:"bytes,2,opt,name=pin,proto3" json:"pin,omitempty"`
 	// Only for an HSM: the PIN with which it can be erased again, 16 hexadecimal
 	// digits. Only the user keeps it.
