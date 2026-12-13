@@ -3,6 +3,7 @@ module github.com/sovereignite/signal
 go 1.26.5
 
 require (
+	github.com/coreos/go-systemd/v22 v22.8.0
 	google.golang.org/grpc v1.83.0
 	google.golang.org/protobuf v1.36.12
 )

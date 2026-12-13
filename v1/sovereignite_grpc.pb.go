@@ -24,6 +24,193 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	Keys_CreateKeys_FullMethodName       = "/sovereignite.v1.Keys/CreateKeys"
+	Keys_GetKey_FullMethodName           = "/sovereignite.v1.Keys/GetKey"
+	Keys_IssueCertificate_FullMethodName = "/sovereignite.v1.Keys/IssueCertificate"
+)
+
+// KeysClient is the client API for Keys service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// Keys is the only service that talks to the TPM. Every other service asks it
+// for public keys and certificates.
+type KeysClient interface {
+	// CreateKeys creates every device key, or returns the ones that exist.
+	CreateKeys(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*CreateKeysResponse, error)
+	GetKey(ctx context.Context, in *GetKeyRequest, opts ...grpc.CallOption) (*DeviceKey, error)
+	IssueCertificate(ctx context.Context, in *IssueCertificateRequest, opts ...grpc.CallOption) (*IssueCertificateResponse, error)
+}
+
+type keysClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewKeysClient(cc grpc.ClientConnInterface) KeysClient {
+	return &keysClient{cc}
+}
+
+func (c *keysClient) CreateKeys(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*CreateKeysResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateKeysResponse)
+	err := c.cc.Invoke(ctx, Keys_CreateKeys_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *keysClient) GetKey(ctx context.Context, in *GetKeyRequest, opts ...grpc.CallOption) (*DeviceKey, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeviceKey)
+	err := c.cc.Invoke(ctx, Keys_GetKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *keysClient) IssueCertificate(ctx context.Context, in *IssueCertificateRequest, opts ...grpc.CallOption) (*IssueCertificateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IssueCertificateResponse)
+	err := c.cc.Invoke(ctx, Keys_IssueCertificate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// KeysServer is the server API for Keys service.
+// All implementations must embed UnimplementedKeysServer
+// for forward compatibility.
+//
+// Keys is the only service that talks to the TPM. Every other service asks it
+// for public keys and certificates.
+type KeysServer interface {
+	// CreateKeys creates every device key, or returns the ones that exist.
+	CreateKeys(context.Context, *emptypb.Empty) (*CreateKeysResponse, error)
+	GetKey(context.Context, *GetKeyRequest) (*DeviceKey, error)
+	IssueCertificate(context.Context, *IssueCertificateRequest) (*IssueCertificateResponse, error)
+	mustEmbedUnimplementedKeysServer()
+}
+
+// UnimplementedKeysServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedKeysServer struct{}
+
+func (UnimplementedKeysServer) CreateKeys(context.Context, *emptypb.Empty) (*CreateKeysResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateKeys not implemented")
+}
+func (UnimplementedKeysServer) GetKey(context.Context, *GetKeyRequest) (*DeviceKey, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetKey not implemented")
+}
+func (UnimplementedKeysServer) IssueCertificate(context.Context, *IssueCertificateRequest) (*IssueCertificateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method IssueCertificate not implemented")
+}
+func (UnimplementedKeysServer) mustEmbedUnimplementedKeysServer() {}
+func (UnimplementedKeysServer) testEmbeddedByValue()              {}
+
+// UnsafeKeysServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to KeysServer will
+// result in compilation errors.
+type UnsafeKeysServer interface {
+	mustEmbedUnimplementedKeysServer()
+}
+
+func RegisterKeysServer(s grpc.ServiceRegistrar, srv KeysServer) {
+	// If the following call panics, it indicates UnimplementedKeysServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Keys_ServiceDesc, srv)
+}
+
+func _Keys_CreateKeys_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeysServer).CreateKeys(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Keys_CreateKeys_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeysServer).CreateKeys(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Keys_GetKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetKeyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeysServer).GetKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Keys_GetKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeysServer).GetKey(ctx, req.(*GetKeyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Keys_IssueCertificate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssueCertificateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeysServer).IssueCertificate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Keys_IssueCertificate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeysServer).IssueCertificate(ctx, req.(*IssueCertificateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// Keys_ServiceDesc is the grpc.ServiceDesc for Keys service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Keys_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "sovereignite.v1.Keys",
+	HandlerType: (*KeysServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "CreateKeys",
+			Handler:    _Keys_CreateKeys_Handler,
+		},
+		{
+			MethodName: "GetKey",
+			Handler:    _Keys_GetKey_Handler,
+		},
+		{
+			MethodName: "IssueCertificate",
+			Handler:    _Keys_IssueCertificate_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "v1/sovereignite.proto",
+}
+
+const (
+	Identity_CreateIdentity_FullMethodName = "/sovereignite.v1.Identity/CreateIdentity"
 	Identity_GetIdentity_FullMethodName    = "/sovereignite.v1.Identity/GetIdentity"
 	Identity_GetTrustDomain_FullMethodName = "/sovereignite.v1.Identity/GetTrustDomain"
 )
@@ -32,6 +219,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type IdentityClient interface {
+	// CreateIdentity derives the machine's identity from its device key and sets
+	// the hostname to the IPNS name.
+	CreateIdentity(ctx context.Context, in *CreateIdentityRequest, opts ...grpc.CallOption) (*CreateIdentityResponse, error)
 	GetIdentity(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*IdentityResponse, error)
 	GetTrustDomain(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*TrustDomainResponse, error)
 }
@@ -42,6 +232,16 @@ type identityClient struct {
 
 func NewIdentityClient(cc grpc.ClientConnInterface) IdentityClient {
 	return &identityClient{cc}
+}
+
+func (c *identityClient) CreateIdentity(ctx context.Context, in *CreateIdentityRequest, opts ...grpc.CallOption) (*CreateIdentityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateIdentityResponse)
+	err := c.cc.Invoke(ctx, Identity_CreateIdentity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *identityClient) GetIdentity(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*IdentityResponse, error) {
@@ -68,6 +268,9 @@ func (c *identityClient) GetTrustDomain(ctx context.Context, in *emptypb.Empty, 
 // All implementations must embed UnimplementedIdentityServer
 // for forward compatibility.
 type IdentityServer interface {
+	// CreateIdentity derives the machine's identity from its device key and sets
+	// the hostname to the IPNS name.
+	CreateIdentity(context.Context, *CreateIdentityRequest) (*CreateIdentityResponse, error)
 	GetIdentity(context.Context, *emptypb.Empty) (*IdentityResponse, error)
 	GetTrustDomain(context.Context, *emptypb.Empty) (*TrustDomainResponse, error)
 	mustEmbedUnimplementedIdentityServer()
@@ -80,6 +283,9 @@ type IdentityServer interface {
 // pointer dereference when methods are called.
 type UnimplementedIdentityServer struct{}
 
+func (UnimplementedIdentityServer) CreateIdentity(context.Context, *CreateIdentityRequest) (*CreateIdentityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateIdentity not implemented")
+}
 func (UnimplementedIdentityServer) GetIdentity(context.Context, *emptypb.Empty) (*IdentityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetIdentity not implemented")
 }
@@ -105,6 +311,24 @@ func RegisterIdentityServer(s grpc.ServiceRegistrar, srv IdentityServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Identity_ServiceDesc, srv)
+}
+
+func _Identity_CreateIdentity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateIdentityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IdentityServer).CreateIdentity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Identity_CreateIdentity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IdentityServer).CreateIdentity(ctx, req.(*CreateIdentityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Identity_GetIdentity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -151,12 +375,120 @@ var Identity_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*IdentityServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
+			MethodName: "CreateIdentity",
+			Handler:    _Identity_CreateIdentity_Handler,
+		},
+		{
 			MethodName: "GetIdentity",
 			Handler:    _Identity_GetIdentity_Handler,
 		},
 		{
 			MethodName: "GetTrustDomain",
 			Handler:    _Identity_GetTrustDomain_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "v1/sovereignite.proto",
+}
+
+const (
+	Address_DeriveULA_FullMethodName = "/sovereignite.v1.Address/DeriveULA"
+)
+
+// AddressClient is the client API for Address service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type AddressClient interface {
+	// DeriveULA returns the IPv6 unique local /48 that belongs to an IPNS name.
+	DeriveULA(ctx context.Context, in *DeriveULARequest, opts ...grpc.CallOption) (*DeriveULAResponse, error)
+}
+
+type addressClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewAddressClient(cc grpc.ClientConnInterface) AddressClient {
+	return &addressClient{cc}
+}
+
+func (c *addressClient) DeriveULA(ctx context.Context, in *DeriveULARequest, opts ...grpc.CallOption) (*DeriveULAResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeriveULAResponse)
+	err := c.cc.Invoke(ctx, Address_DeriveULA_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// AddressServer is the server API for Address service.
+// All implementations must embed UnimplementedAddressServer
+// for forward compatibility.
+type AddressServer interface {
+	// DeriveULA returns the IPv6 unique local /48 that belongs to an IPNS name.
+	DeriveULA(context.Context, *DeriveULARequest) (*DeriveULAResponse, error)
+	mustEmbedUnimplementedAddressServer()
+}
+
+// UnimplementedAddressServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedAddressServer struct{}
+
+func (UnimplementedAddressServer) DeriveULA(context.Context, *DeriveULARequest) (*DeriveULAResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeriveULA not implemented")
+}
+func (UnimplementedAddressServer) mustEmbedUnimplementedAddressServer() {}
+func (UnimplementedAddressServer) testEmbeddedByValue()                 {}
+
+// UnsafeAddressServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to AddressServer will
+// result in compilation errors.
+type UnsafeAddressServer interface {
+	mustEmbedUnimplementedAddressServer()
+}
+
+func RegisterAddressServer(s grpc.ServiceRegistrar, srv AddressServer) {
+	// If the following call panics, it indicates UnimplementedAddressServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Address_ServiceDesc, srv)
+}
+
+func _Address_DeriveULA_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeriveULARequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AddressServer).DeriveULA(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Address_DeriveULA_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AddressServer).DeriveULA(ctx, req.(*DeriveULARequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// Address_ServiceDesc is the grpc.ServiceDesc for Address service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Address_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "sovereignite.v1.Address",
+	HandlerType: (*AddressServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "DeriveULA",
+			Handler:    _Address_DeriveULA_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -173,6 +505,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DiscoveryClient interface {
+	// StartBroadcast announces the identity in the request.
 	StartBroadcast(ctx context.Context, in *StartBroadcastRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	StopBroadcast(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ListDevices(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListDevicesResponse, error)
@@ -220,6 +553,7 @@ func (c *discoveryClient) ListDevices(ctx context.Context, in *emptypb.Empty, op
 // All implementations must embed UnimplementedDiscoveryServer
 // for forward compatibility.
 type DiscoveryServer interface {
+	// StartBroadcast announces the identity in the request.
 	StartBroadcast(context.Context, *StartBroadcastRequest) (*emptypb.Empty, error)
 	StopBroadcast(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	ListDevices(context.Context, *emptypb.Empty) (*ListDevicesResponse, error)
@@ -342,6 +676,7 @@ var Discovery_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
+	Trust_CreateDeviceCA_FullMethodName        = "/sovereignite.v1.Trust/CreateDeviceCA"
 	Trust_AdoptDevice_FullMethodName           = "/sovereignite.v1.Trust/AdoptDevice"
 	Trust_GetTrustRelationships_FullMethodName = "/sovereignite.v1.Trust/GetTrustRelationships"
 	Trust_RevokeTrust_FullMethodName           = "/sovereignite.v1.Trust/RevokeTrust"
@@ -352,6 +687,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type TrustClient interface {
+	// CreateDeviceCA creates the device CA and the machine's own certificate.
+	CreateDeviceCA(ctx context.Context, in *CreateDeviceCARequest, opts ...grpc.CallOption) (*CreateDeviceCAResponse, error)
 	AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, opts ...grpc.CallOption) (*AdoptDeviceResponse, error)
 	GetTrustRelationships(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*TrustRelationshipsResponse, error)
 	RevokeTrust(ctx context.Context, in *RevokeTrustRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
@@ -364,6 +701,16 @@ type trustClient struct {
 
 func NewTrustClient(cc grpc.ClientConnInterface) TrustClient {
 	return &trustClient{cc}
+}
+
+func (c *trustClient) CreateDeviceCA(ctx context.Context, in *CreateDeviceCARequest, opts ...grpc.CallOption) (*CreateDeviceCAResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateDeviceCAResponse)
+	err := c.cc.Invoke(ctx, Trust_CreateDeviceCA_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *trustClient) AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, opts ...grpc.CallOption) (*AdoptDeviceResponse, error) {
@@ -410,6 +757,8 @@ func (c *trustClient) Federate(ctx context.Context, in *FederateRequest, opts ..
 // All implementations must embed UnimplementedTrustServer
 // for forward compatibility.
 type TrustServer interface {
+	// CreateDeviceCA creates the device CA and the machine's own certificate.
+	CreateDeviceCA(context.Context, *CreateDeviceCARequest) (*CreateDeviceCAResponse, error)
 	AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error)
 	GetTrustRelationships(context.Context, *emptypb.Empty) (*TrustRelationshipsResponse, error)
 	RevokeTrust(context.Context, *RevokeTrustRequest) (*emptypb.Empty, error)
@@ -424,6 +773,9 @@ type TrustServer interface {
 // pointer dereference when methods are called.
 type UnimplementedTrustServer struct{}
 
+func (UnimplementedTrustServer) CreateDeviceCA(context.Context, *CreateDeviceCARequest) (*CreateDeviceCAResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateDeviceCA not implemented")
+}
 func (UnimplementedTrustServer) AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdoptDevice not implemented")
 }
@@ -455,6 +807,24 @@ func RegisterTrustServer(s grpc.ServiceRegistrar, srv TrustServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Trust_ServiceDesc, srv)
+}
+
+func _Trust_CreateDeviceCA_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateDeviceCARequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrustServer).CreateDeviceCA(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trust_CreateDeviceCA_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrustServer).CreateDeviceCA(ctx, req.(*CreateDeviceCARequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Trust_AdoptDevice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -537,6 +907,10 @@ var Trust_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*TrustServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
+			MethodName: "CreateDeviceCA",
+			Handler:    _Trust_CreateDeviceCA_Handler,
+		},
+		{
 			MethodName: "AdoptDevice",
 			Handler:    _Trust_AdoptDevice_Handler,
 		},
@@ -567,7 +941,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type BootstrapClient interface {
 	GetStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*BootstrapStatus, error)
-	StartBootstrap(ctx context.Context, in *StartBootstrapRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// StartBootstrap sets up the cluster and returns the result of each step.
+	StartBootstrap(ctx context.Context, in *StartBootstrapRequest, opts ...grpc.CallOption) (*StartBootstrapResponse, error)
 }
 
 type bootstrapClient struct {
@@ -588,9 +963,9 @@ func (c *bootstrapClient) GetStatus(ctx context.Context, in *emptypb.Empty, opts
 	return out, nil
 }
 
-func (c *bootstrapClient) StartBootstrap(ctx context.Context, in *StartBootstrapRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *bootstrapClient) StartBootstrap(ctx context.Context, in *StartBootstrapRequest, opts ...grpc.CallOption) (*StartBootstrapResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(emptypb.Empty)
+	out := new(StartBootstrapResponse)
 	err := c.cc.Invoke(ctx, Bootstrap_StartBootstrap_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -603,7 +978,8 @@ func (c *bootstrapClient) StartBootstrap(ctx context.Context, in *StartBootstrap
 // for forward compatibility.
 type BootstrapServer interface {
 	GetStatus(context.Context, *emptypb.Empty) (*BootstrapStatus, error)
-	StartBootstrap(context.Context, *StartBootstrapRequest) (*emptypb.Empty, error)
+	// StartBootstrap sets up the cluster and returns the result of each step.
+	StartBootstrap(context.Context, *StartBootstrapRequest) (*StartBootstrapResponse, error)
 	mustEmbedUnimplementedBootstrapServer()
 }
 
@@ -617,7 +993,7 @@ type UnimplementedBootstrapServer struct{}
 func (UnimplementedBootstrapServer) GetStatus(context.Context, *emptypb.Empty) (*BootstrapStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetStatus not implemented")
 }
-func (UnimplementedBootstrapServer) StartBootstrap(context.Context, *StartBootstrapRequest) (*emptypb.Empty, error) {
+func (UnimplementedBootstrapServer) StartBootstrap(context.Context, *StartBootstrapRequest) (*StartBootstrapResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartBootstrap not implemented")
 }
 func (UnimplementedBootstrapServer) mustEmbedUnimplementedBootstrapServer() {}

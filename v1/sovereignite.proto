@@ -11,18 +11,38 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 
+// Keys is the only service that talks to the TPM. Every other service asks it
+// for public keys and certificates.
+service Keys {
+  // CreateKeys creates every device key, or returns the ones that exist.
+  rpc CreateKeys(google.protobuf.Empty) returns (CreateKeysResponse);
+  rpc GetKey(GetKeyRequest) returns (DeviceKey);
+  rpc IssueCertificate(IssueCertificateRequest) returns (IssueCertificateResponse);
+}
+
 service Identity {
+  // CreateIdentity derives the machine's identity from its device key and sets
+  // the hostname to the IPNS name.
+  rpc CreateIdentity(CreateIdentityRequest) returns (CreateIdentityResponse);
   rpc GetIdentity(google.protobuf.Empty) returns (IdentityResponse);
   rpc GetTrustDomain(google.protobuf.Empty) returns (TrustDomainResponse);
 }
 
+service Address {
+  // DeriveULA returns the IPv6 unique local /48 that belongs to an IPNS name.
+  rpc DeriveULA(DeriveULARequest) returns (DeriveULAResponse);
+}
+
 service Discovery {
+  // StartBroadcast announces the identity in the request.
   rpc StartBroadcast(StartBroadcastRequest) returns (google.protobuf.Empty);
   rpc StopBroadcast(google.protobuf.Empty) returns (google.protobuf.Empty);
   rpc ListDevices(google.protobuf.Empty) returns (ListDevicesResponse);
 }
 
 service Trust {
+  // CreateDeviceCA creates the device CA and the machine's own certificate.
+  rpc CreateDeviceCA(CreateDeviceCARequest) returns (CreateDeviceCAResponse);
   rpc AdoptDevice(AdoptDeviceRequest) returns (AdoptDeviceResponse);
   rpc GetTrustRelationships(google.protobuf.Empty) returns (TrustRelationshipsResponse);
   rpc RevokeTrust(RevokeTrustRequest) returns (google.protobuf.Empty);
@@ -31,7 +51,8 @@ service Trust {
 
 service Bootstrap {
   rpc GetStatus(google.protobuf.Empty) returns (BootstrapStatus);
-  rpc StartBootstrap(StartBootstrapRequest) returns (google.protobuf.Empty);
+  // StartBootstrap sets up the cluster and returns the result of each step.
+  rpc StartBootstrap(StartBootstrapRequest) returns (StartBootstrapResponse);
 }
 
 service KeyValidation {
@@ -100,6 +121,52 @@ message X509SVID {
   google.protobuf.Timestamp expires_at = 2;
 }
 
+// DeviceKey is the public half of one TPM key and what it is for.
+message DeviceKey {
+  string role = 1;
+  string purpose = 2;
+  string algorithm = 3;
+  uint32 tpm_handle = 4;
+  bytes public_key_der = 5;
+  uint64 generation = 6;
+}
+
+message CreateKeysResponse {
+  repeated DeviceKey keys = 1;
+}
+
+message GetKeyRequest {
+  string role = 1;
+}
+
+// CertificateTemplate carries the certificate fields the Trust service sets.
+message CertificateTemplate {
+  string serial_number = 1;
+  bytes subject_der = 2;
+  google.protobuf.Timestamp not_before = 3;
+  google.protobuf.Timestamp not_after = 4;
+  int32 key_usage = 5;
+  repeated int32 ext_key_usage = 6;
+  bool is_ca = 7;
+  int32 max_path_len = 8;
+  bool max_path_len_zero = 9;
+  repeated string uris = 10;
+  bytes subject_key_id = 11;
+}
+
+// An empty parent_certificate_der asks for a self-signed certificate.
+message IssueCertificateRequest {
+  string role = 1;
+  string profile = 2;
+  CertificateTemplate template = 3;
+  bytes parent_certificate_der = 4;
+  bytes subject_public_key_der = 5;
+}
+
+message IssueCertificateResponse {
+  bytes certificate_der = 1;
+}
+
 message IdentityCondition {
   string type = 1;
   ConditionStatus status = 2;
@@ -120,6 +187,33 @@ message DeviceIdentity {
   int64 observed_generation = 9;
 }
 
+message CreateIdentityRequest {
+  DeviceKey device_key = 1;
+}
+
+message CreateIdentityResponse {
+  string peer_id = 1;
+  string ipns_name = 2;
+}
+
+message DeriveULARequest {
+  string ipns_name = 1;
+}
+
+message DeriveULAResponse {
+  string ula = 1;
+}
+
+message CreateDeviceCARequest {
+  string ipns_name = 1;
+  string peer_id = 2;
+}
+
+message CreateDeviceCAResponse {
+  bytes ca_certificate_der = 1;
+  bytes device_certificate_der = 2;
+}
+
 message IdentityResponse {
   DeviceIdentity identity = 1;
 }
@@ -128,9 +222,10 @@ message TrustDomainResponse {
   string trust_domain = 1;
 }
 
-// StartBroadcastRequest intentionally has no caller-controlled broadcast
-// parameters; the service advertises its configured public identity.
-message StartBroadcastRequest {}
+message StartBroadcastRequest {
+  string ipns_name = 1;
+  AdoptionState adoption_state = 2;
+}
 
 message DiscoveredDevice {
   DeviceIdentity identity = 1;
@@ -190,9 +285,18 @@ message BootstrapStatus {
   google.protobuf.Timestamp updated_at = 4;
 }
 
-// StartBootstrapRequest intentionally has no caller-controlled bootstrap
-// parameters; bootstrap consumes the service's validated local configuration.
-message StartBootstrapRequest {}
+message StartBootstrapRequest {
+  string ula = 1;
+}
+
+message BootstrapStep {
+  string name = 1;
+  google.protobuf.Timestamp completed_at = 2;
+}
+
+message StartBootstrapResponse {
+  repeated BootstrapStep steps = 1;
+}
 
 message PresentedCredential {
   oneof credential {
