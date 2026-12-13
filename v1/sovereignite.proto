@@ -12,15 +12,9 @@ import "google/protobuf/timestamp.proto";
 option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 
 // The machine's services call each other on their Unix sockets. The user's
-// application calls three of them itself, each for its own part, and only these
-// calls:
-//
-//   armory     KeyHardware, every call
-//   admiralty  Trust.AdoptDevice
-//   drydock    Bootstrap.GetStatus
-//
-// It connects to the service's own TCP port with TLS 1.3, and both sides prove
-// their keys.
+// application only calls the Setup service. sovereignite-setup answers it on the
+// machine's one TCP port, which the application finds over mDNS. The connection
+// uses TLS 1.3, and both sides prove their keys.
 //
 // The application has a P-256 key and a certificate that this key signed itself.
 // Its only name is
@@ -41,20 +35,36 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 // VLAN, a bridge, a tunnel or a network of the cluster. Afterwards only the owner's
 // key may, from everywhere.
 //
-// The name in the service's first certificate says which key the service has:
+// The name in the machine's first certificate says which key the machine has:
 //
 //   spiffe://<IPNS name>/device/<peer ID>  The machine's identity key. Both parts
 //                                          are made from it.
-//   spiffe://<IPNS name>/unlock            Only armory, while the key hardware is
-//                                          locked. The application may only send
-//                                          the PIN there. The identity key signed
-//                                          this certificate, and a certificate of
-//                                          the identity key follows it.
-//   no name                                Only armory, while the machine has no
-//                                          identity key. The key is temporary and
-//                                          only in memory.
+//   spiffe://<IPNS name>/unlock            The key hardware is locked. The identity
+//                                          key signed this certificate, and a
+//                                          certificate of the identity key follows
+//                                          it.
+//   no name                                The machine has no identity key yet. The
+//                                          key is temporary and only in memory.
+//
+// The application asks GetStatus again and again. GetKeyHardware tells it what to
+// ask the user for: NEW or OTHER hardware has to be prepared, and OURS that is not
+// unlocked needs the PIN. The application sends the PIN to UnlockKeyHardware only
+// on a connection that showed the unlock certificate of its machine, and opens a
+// new connection afterwards.
 
-// NetworkPort is answered by these three services, on their Unix sockets.
+// Setup is for the application. Only sovereignite-setup answers it.
+service Setup {
+  // GetStatus returns how far the machine's setup is.
+  rpc GetStatus(google.protobuf.Empty) returns (SetupStatus);
+  // The next three are the calls of the KeyHardware service.
+  rpc GetKeyHardware(google.protobuf.Empty) returns (KeyHardwareStatus);
+  rpc PrepareKeyHardware(PrepareKeyHardwareRequest) returns (KeyHardwareStatus);
+  rpc UnlockKeyHardware(UnlockKeyHardwareRequest) returns (KeyHardwareStatus);
+  // AdoptDevice is the call of the Trust service.
+  rpc AdoptDevice(AdoptDeviceRequest) returns (AdoptDeviceResponse);
+}
+
+// NetworkPort opens a TCP port of the service that answers it.
 service NetworkPort {
   // OpenPort opens the service's port for the application. The kernel picks the
   // port on the first call after a start of the service. Later calls return the
@@ -84,10 +94,15 @@ service Keys {
   rpc CreateKeys(google.protobuf.Empty) returns (CreateKeysResponse);
   rpc GetKey(GetKeyRequest) returns (DeviceKey);
   rpc IssueCertificate(IssueCertificateRequest) returns (IssueCertificateResponse);
+  // GetPortCertificate returns the certificates for the port on which the machine
+  // answers the application. There are none before the identity key exists. While
+  // the key hardware is locked, they are the unlock certificate and then the one of
+  // the identity key. Otherwise it is the one of the identity key.
+  rpc GetPortCertificate(google.protobuf.Empty) returns (GetPortCertificateResponse);
   // SignHandshake signs the CertificateVerify message of a TLS 1.3 server
-  // (RFC 8446, section 4.4.3) with the machine's identity key. The Keys service
-  // puts the fixed text for servers in front of the hash itself, so that the
-  // signature is good for nothing else.
+  // (RFC 8446, section 4.4.3) with the key of the first certificate of
+  // GetPortCertificate. The Keys service puts the fixed text for servers in front
+  // of the hash itself, so that the signature is good for nothing else.
   rpc SignHandshake(SignHandshakeRequest) returns (SignHandshakeResponse);
 }
 
@@ -147,6 +162,17 @@ service Bootstrap {
 service KeyValidation {
   rpc ValidateKey(ValidateKeyRequest) returns (ValidateKeyResponse);
   rpc IssueJWT(IssueJWTRequest) returns (IssueJWTResponse);
+}
+
+message SetupStatus {
+  // Empty as long as the machine has no name.
+  string ipns_name = 1;
+  AdoptionState adoption_state = 2;
+  // Every step in its order: keys, identity, address, certificates, cluster,
+  // announcement.
+  repeated BootstrapStep steps = 3;
+  // The answer of Bootstrap.GetStatus. Not set if drydock does not answer.
+  BootstrapStatus cluster = 4;
 }
 
 enum PublicKeyType {
@@ -287,6 +313,10 @@ message IssueCertificateResponse {
   bytes certificate_der = 1;
 }
 
+message GetPortCertificateResponse {
+  repeated bytes certificate_chain_der = 1;
+}
+
 message SignHandshakeRequest {
   // The hash of the handshake up to the server's certificate: 32 bytes of
   // SHA-256 or 48 bytes of SHA-384, as the connection's cipher suite says.
@@ -346,7 +376,8 @@ message UnlockKeyHardwareRequest {
 
 // ServicePort is the TCP port on which a service answers the application.
 message ServicePort {
-  // As in the name of the service's Unix socket: armory, admiralty or drydock.
+  // "setup" for the port of sovereignite-setup. Otherwise as in the name of the
+  // service's Unix socket: armory, admiralty or drydock.
   string service = 1;
   uint32 port = 2;
 }
@@ -436,7 +467,8 @@ message StartBroadcastRequest {
   // Empty as long as the machine has no name.
   string ipns_name = 1;
   AdoptionState adoption_state = 2;
-  // The answers of NetworkPort.OpenPort, each service once.
+  // The ports that are announced, each service once. sovereignite-setup announces
+  // only its own.
   repeated ServicePort services = 4;
   reserved 3;
 }
@@ -468,6 +500,9 @@ message Federation {
 // proof of key possession. peer_id selects the discovered target device.
 message AdoptDeviceRequest {
   string peer_id = 1;
+  // The name of the application's key. sovereignite-setup takes it from the
+  // connection. What the application puts here is not used.
+  string application_spiffe_id = 2;
 }
 
 message AdoptDeviceResponse {
