@@ -28,12 +28,12 @@ import (
 	pb "github.com/sovereignite/signal/v1"
 )
 
-// connectionTimeout is how long a connection may take until both sides have proven
-// their keys.
-const connectionTimeout = 10 * time.Second
+// waitLimit is how long a connection may take until both sides have proven their
+// keys, and how long a call waits for the machine's owner.
+const waitLimit = 10 * time.Second
 
-// Config says what a port answers, with which key, and to whom. Every field but
-// Listen is needed.
+// Config says what a port answers, with which key, and to whom. Listen and Local
+// are for tests, and every other field is needed.
 type Config struct {
 	// Service is the name of the service, as in socket.Path.
 	Service string
@@ -47,11 +47,16 @@ type Config struct {
 	// when the connection has taken too long.
 	Certificate func(ctx context.Context) (*tls.Certificate, error)
 	// Owner returns the SPIFFE ID of the machine's owner, or "" if it has none.
-	// Every call asks for it. A call is refused if Owner returns an error.
+	// Every call asks for it. A call is refused if Owner returns an error or takes
+	// too long.
 	Owner func(ctx context.Context) (string, error)
 	// Listen opens the port. Without it, the kernel picks one for all of the
 	// machine's addresses.
 	Listen func() (net.Listener, error)
+	// Local says whether a caller is on the machine's local network, which matters
+	// while it has no owner. own is the machine's address of the connection. Without
+	// it, the local network is the one of the machine's network card.
+	Local func(own, caller net.Addr) (bool, error)
 }
 
 // Owner asks admiralty for the machine's owner, for Config.Owner.
@@ -75,8 +80,7 @@ type Port struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 
-	networks func() ([]net.Addr, error)
-	timeout  time.Duration
+	limit time.Duration
 
 	mu       sync.Mutex
 	server   *grpc.Server
@@ -94,14 +98,11 @@ func NewPort(config Config) (*Port, error) {
 		// One IPv6 socket that also takes IPv4 connections.
 		config.Listen = func() (net.Listener, error) { return net.Listen("tcp", ":0") }
 	}
+	if config.Local == nil {
+		config.Local = fromPhysicalNetwork
+	}
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Port{
-		config:   config,
-		ctx:      ctx,
-		cancel:   cancel,
-		networks: net.InterfaceAddrs,
-		timeout:  connectionTimeout,
-	}, nil
+	return &Port{config: config, ctx: ctx, cancel: cancel, limit: waitLimit}, nil
 }
 
 // OpenPort implements the NetworkPort service. The first call opens the port.
@@ -144,7 +145,7 @@ func (p *Port) open() error {
 			// A resumed session would skip both certificates.
 			SessionTicketsDisabled: true,
 		})),
-		grpc.ConnectionTimeout(p.timeout),
+		grpc.ConnectionTimeout(p.limit),
 		grpc.UnaryInterceptor(p.answer),
 		grpc.StreamInterceptor(func(_ any, _ grpc.ServerStream, info *grpc.StreamServerInfo, _ grpc.StreamHandler) error {
 			return refuseCall(info.FullMethod)
@@ -177,7 +178,7 @@ func (p *Port) Close() {
 func (p *Port) certificate(*tls.ClientHelloInfo) (*tls.Certificate, error) {
 	// The key is used after this function has returned, so the time limit ends ctx
 	// and not this function.
-	ctx, cancel := context.WithTimeout(p.ctx, p.timeout)
+	ctx, cancel := context.WithTimeout(p.ctx, p.limit)
 	context.AfterFunc(ctx, cancel)
 	certificate, err := p.config.Certificate(ctx)
 	if err != nil {
@@ -208,7 +209,7 @@ func refuseCall(method string) error {
 }
 
 // checkCaller refuses everybody but the owner. Without an owner it refuses callers
-// from outside the machine's local networks.
+// from outside the machine's local network.
 func (p *Port) checkCaller(ctx context.Context) error {
 	caller, ok := peer.FromContext(ctx)
 	if !ok {
@@ -222,7 +223,7 @@ func (p *Port) checkCaller(ctx context.Context) error {
 	if err != nil {
 		return status.Error(codes.Unauthenticated, err.Error())
 	}
-	owner, err := p.config.Owner(ctx)
+	owner, err := p.owner(ctx)
 	if err != nil {
 		return status.Errorf(codes.Unavailable, "who the owner is could not be found out: %v", err)
 	}
@@ -232,11 +233,11 @@ func (p *Port) checkCaller(ctx context.Context) error {
 		}
 		return nil
 	}
-	networks, err := p.networks()
+	local, err := p.config.Local(caller.LocalAddr, caller.Addr)
 	if err != nil {
 		return status.Errorf(codes.Unavailable, "read the machine's networks: %v", err)
 	}
-	if !local(caller.Addr, networks) {
+	if !local {
 		return status.Error(
 			codes.PermissionDenied,
 			"this machine has no owner yet and only answers on its local network",
@@ -245,16 +246,26 @@ func (p *Port) checkCaller(ctx context.Context) error {
 	return nil
 }
 
-// local says whether address is in one of the networks.
-func local(address net.Addr, networks []net.Addr) bool {
-	tcp, ok := address.(*net.TCPAddr)
-	if !ok {
-		return false
+// owner asks for the machine's owner, and does not wait longer than the limit for
+// the answer.
+func (p *Port) owner(ctx context.Context) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, p.limit)
+	defer cancel()
+	type answer struct {
+		owner string
+		err   error
 	}
-	return slices.ContainsFunc(networks, func(network net.Addr) bool {
-		ipNet, ok := network.(*net.IPNet)
-		return ok && ipNet.Contains(tcp.IP)
-	})
+	answers := make(chan answer, 1)
+	go func() {
+		owner, err := p.config.Owner(ctx)
+		answers <- answer{owner, err}
+	}()
+	select {
+	case got := <-answers:
+		return got.owner, got.err
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
 }
 
 // listener knows its open connections, so that they can be closed at any time.

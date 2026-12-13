@@ -19,8 +19,11 @@ prove their keys. The service's systemd unit has to allow the port:
     SocketBindAllow=ipv6:tcp
     RestrictAddressFamilies=AF_UNIX AF_INET6 AF_NETLINK
 
-`AF_NETLINK` is for the list of the machine's networks: without an owner, the
-machine answers only on them.
+Without an owner, the machine answers only callers on the network of its network
+card. `AF_NETLINK` is for the list of the interfaces, and `/sys/class/net` says which
+of them are real devices.
+
+`network/networktest` opens the port on 127.0.0.1 for the tests of the services.
 
 ## Build & test
 

@@ -20,7 +20,7 @@ const (
 	protocGenGoGrpcVersion = "v1.6.2"
 	modulePath             = "github.com/sovereignite/signal"
 	protoSource            = "v1/sovereignite.proto"
-	protoSHA256            = "e0fea26d116c96ddee182151d1a4fb9978c04e0025f3b889d302d02a3a003afa"
+	protoSHA256            = "5135d3d06cdf273b8916fae2e6883f9b0c7f4aa0ccde116aa61257c0258c7f8d"
 )
 
 func requireProtoc(t *testing.T) {

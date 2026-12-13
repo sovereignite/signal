@@ -158,6 +158,7 @@ func newMachine(t *testing.T, change func(*machine)) *machine {
 			return m.owner, m.ownerErr
 		},
 		Listen: func() (net.Listener, error) { return net.Listen("tcp", "127.0.0.1:0") },
+		Local:  func(net.Addr, net.Addr) (bool, error) { return true, nil },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -306,11 +307,38 @@ func TestNobodyMayCallIfTheOwnerIsNotKnown(t *testing.T) {
 	}
 }
 
-func TestWithoutAnOwnerOnlyTheLocalNetworkMayCall(t *testing.T) {
-	var networkErr error
+// hang never returns, whatever the context says.
+func hang(context.Context) (string, error) { select {} }
+
+func TestACallDoesNotWaitForTheOwnerForever(t *testing.T) {
 	m := newMachine(t, func(m *machine) {
-		m.networks = func() ([]net.Addr, error) {
-			return []net.Addr{&net.IPNet{IP: net.IPv4(192, 0, 2, 1), Mask: net.CIDRMask(24, 32)}}, networkErr
+		m.limit = 200 * time.Millisecond
+		m.config.Owner = hang
+	})
+	result := make(chan error, 1)
+	client := m.dialAs(t, newKey(t))
+	go func() { _, err := client.AdoptDevice(t.Context(), &pb.AdoptDeviceRequest{}); result <- err }()
+	select {
+	case err := <-result:
+		if status.Code(err) != codes.Unavailable || !strings.Contains(err.Error(), "who the owner is") {
+			t.Errorf("AdoptDevice() = %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Error("the call still waits")
+	}
+	if m.adoptions.Load() != 0 {
+		t.Error("the call reached the service")
+	}
+}
+
+func TestWithoutAnOwnerOnlyTheLocalNetworkMayCall(t *testing.T) {
+	var localErr error
+	m := newMachine(t, func(m *machine) {
+		m.config.Local = func(own, caller net.Addr) (bool, error) {
+			if own.String() != m.listener.Addr().String() || caller.String() == own.String() {
+				t.Errorf("a connection from %v to %v, want one to %v", caller, own, m.listener.Addr())
+			}
+			return false, localErr
 		}
 	})
 	key := newKey(t)
@@ -318,7 +346,7 @@ func TestWithoutAnOwnerOnlyTheLocalNetworkMayCall(t *testing.T) {
 	if err := adopt(t, client); status.Code(err) != codes.PermissionDenied {
 		t.Errorf("AdoptDevice() from another network = %v, want PermissionDenied", err)
 	}
-	networkErr = errors.New("no networks")
+	localErr = errors.New("no networks")
 	if err := adopt(t, client); status.Code(err) != codes.Unavailable {
 		t.Errorf("AdoptDevice() without the list of networks = %v, want Unavailable", err)
 	}
@@ -331,35 +359,20 @@ func TestWithoutAnOwnerOnlyTheLocalNetworkMayCall(t *testing.T) {
 	}
 }
 
-func TestLocal(t *testing.T) {
-	t.Parallel()
-	var networks []net.Addr
-	for _, network := range []string{"127.0.0.1/8", "192.0.2.7/24", "2001:db8:1::7/64", "fe80::7/64"} {
-		ip, ipNet, err := net.ParseCIDR(network)
+// The loopback interface has no device, so nobody may call there.
+func TestTheLocalNetworkIsAPhysicalOne(t *testing.T) {
+	m := newMachine(t, func(m *machine) {
+		config := m.config
+		config.Local = nil
+		port, err := NewPort(config)
 		if err != nil {
 			t.Fatal(err)
 		}
-		networks = append(networks, &net.IPNet{IP: ip, Mask: ipNet.Mask})
-	}
-	for address, want := range map[string]bool{
-		"192.0.2.200":        true,
-		"::ffff:192.0.2.200": true,
-		"2001:db8:1::9":      true,
-		"fe80::9%en0":        true,
-		"127.0.0.1":          true,
-		"198.51.100.1":       false,
-		"2001:db8:2::9":      false,
-	} {
-		tcp, err := net.ResolveTCPAddr("tcp", net.JoinHostPort(address, "1"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := local(tcp, networks); got != want {
-			t.Errorf("local(%s) = %v", address, got)
-		}
-	}
-	if local(&net.UnixAddr{Net: "unix"}, networks) {
-		t.Error("local(a Unix socket) = true")
+		m.Port = port
+	})
+	t.Cleanup(m.Close)
+	if err := adopt(t, m.dialAs(t, newKey(t))); status.Code(err) != codes.PermissionDenied {
+		t.Errorf("AdoptDevice() over the loopback interface = %v, want PermissionDenied", err)
 	}
 }
 
@@ -668,7 +681,7 @@ func TestOpenPortReturnsTheSamePort(t *testing.T) {
 	}
 }
 
-func TestWithoutListenThePortIsOnEveryAddress(t *testing.T) {
+func TestWithoutListenThePortTakesIPv4AndIPv6(t *testing.T) {
 	m := newMachine(t, func(m *machine) {
 		config := m.config
 		config.Listen = nil
@@ -679,12 +692,21 @@ func TestWithoutListenThePortIsOnEveryAddress(t *testing.T) {
 		m.Port = port
 	})
 	t.Cleanup(m.Close)
-	client := m.dialAs(t, newKey(t))
-	if err := adopt(t, client); err != nil {
-		t.Errorf("AdoptDevice() = %v", err)
-	}
-	if address := m.listener.Addr().(*net.TCPAddr); !address.IP.IsUnspecified() || address.Port == 0 {
-		t.Errorf("the port is on %v", address)
+	m.address(t)
+	port := m.listener.Addr().(*net.TCPAddr).Port
+	certificate := application(t, newKey(t))
+	for _, host := range []string{"127.0.0.1", "::1"} {
+		connection, err := grpc.NewClient(
+			"passthrough:///"+net.JoinHostPort(host, strconv.Itoa(port)),
+			grpc.WithTransportCredentials(credentials.NewTLS(applicationTLS(&certificate))),
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = connection.Close() }()
+		if err := adopt(t, pb.NewTrustClient(connection)); err != nil {
+			t.Errorf("AdoptDevice() over %s = %v", host, err)
+		}
 	}
 }
 
@@ -709,8 +731,8 @@ func TestNewPortNeedsEveryField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if port.timeout != 10*time.Second {
-		t.Errorf("the time limit is %v, want 10 seconds", port.timeout)
+	if port.limit != 10*time.Second {
+		t.Errorf("the time limit is %v, want 10 seconds", port.limit)
 	}
 	for name, remove := range map[string]func(*Config){
 		"Service":     func(c *Config) { c.Service = "" },
@@ -747,7 +769,7 @@ func ended(connection net.Conn, limit time.Duration) bool {
 }
 
 func TestASilentConnectionEndsAfterTheTimeLimit(t *testing.T) {
-	m := newMachine(t, func(m *machine) { m.timeout = 100 * time.Millisecond })
+	m := newMachine(t, func(m *machine) { m.limit = 100 * time.Millisecond })
 	if !ended(m.silent(t), 5*time.Second) {
 		t.Error("the connection is still open")
 	}
@@ -834,7 +856,7 @@ func TestCloseEndsASignatureThatDoesNotCome(t *testing.T) {
 func TestASignatureHasATimeLimit(t *testing.T) {
 	limits := make(chan error, 1)
 	m := newMachine(t, func(m *machine) {
-		m.timeout = 100 * time.Millisecond
+		m.limit = 100 * time.Millisecond
 		certificate := application(t, m.key)
 		m.config.Certificate = MachineCertificate(
 			func(context.Context) ([][]byte, error) { return certificate.Certificate, nil },

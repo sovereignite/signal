@@ -23,14 +23,23 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 // their keys.
 //
 // The application has a P-256 key and a certificate that this key signed itself.
-// The certificate is for client authentication and digital signatures, not for a
-// CA, and its only name is
+// Its only name is
 //
 //   spiffe://<IPNS name>/device/<peer ID>
 //
-// where both parts are made from the key. While the machine has no owner, any
-// application on the machine's local network may call. Afterwards only the owner's
-// key may.
+// where both parts are made from the key. The certificate needs these extensions:
+//
+//   basic constraints   present, and not a CA
+//   key usage           digital signature
+//   extended key usage  client authentication
+//
+// Without one of them, or with another name, the connection ends, and the
+// application only sees the TLS alert "bad certificate".
+//
+// While the machine has no owner, any application on the machine's local network
+// may call: the physical network of the interface on which the call came in, not a
+// VLAN, a bridge, a tunnel or a network of the cluster. Afterwards only the owner's
+// key may, from everywhere.
 //
 // The name in the service's first certificate says which key the service has:
 //
