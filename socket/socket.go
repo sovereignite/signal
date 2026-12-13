@@ -9,6 +9,7 @@ package socket
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 
 	"github.com/coreos/go-systemd/v22/activation"
@@ -32,7 +33,10 @@ func Serve(ctx context.Context, register func(*grpc.Server)) error {
 	if err != nil {
 		return err
 	}
-	if len(listeners) != 1 || listeners[0] == nil {
+	if len(listeners) > 1 {
+		return fmt.Errorf("systemd passed %d sockets, want 1", len(listeners))
+	}
+	if len(listeners) == 0 || listeners[0] == nil {
 		return ErrNotActivated
 	}
 	return ServeListener(ctx, listeners[0], register)

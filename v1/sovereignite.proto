@@ -41,7 +41,8 @@ service Discovery {
 }
 
 service Trust {
-  // CreateDeviceCA creates the device CA and the machine's own certificate.
+  // CreateDeviceCA returns the device root CA, the issuing CA below it and the
+  // machine's own certificate, signed by the issuing CA.
   rpc CreateDeviceCA(CreateDeviceCARequest) returns (CreateDeviceCAResponse);
   rpc AdoptDevice(AdoptDeviceRequest) returns (AdoptDeviceResponse);
   rpc GetTrustRelationships(google.protobuf.Empty) returns (TrustRelationshipsResponse);

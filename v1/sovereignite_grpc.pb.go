@@ -687,7 +687,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type TrustClient interface {
-	// CreateDeviceCA creates the device CA and the machine's own certificate.
+	// CreateDeviceCA returns the device root CA, the issuing CA below it and the
+	// machine's own certificate, signed by the issuing CA.
 	CreateDeviceCA(ctx context.Context, in *CreateDeviceCARequest, opts ...grpc.CallOption) (*CreateDeviceCAResponse, error)
 	AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, opts ...grpc.CallOption) (*AdoptDeviceResponse, error)
 	GetTrustRelationships(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*TrustRelationshipsResponse, error)
@@ -757,7 +758,8 @@ func (c *trustClient) Federate(ctx context.Context, in *FederateRequest, opts ..
 // All implementations must embed UnimplementedTrustServer
 // for forward compatibility.
 type TrustServer interface {
-	// CreateDeviceCA creates the device CA and the machine's own certificate.
+	// CreateDeviceCA returns the device root CA, the issuing CA below it and the
+	// machine's own certificate, signed by the issuing CA.
 	CreateDeviceCA(context.Context, *CreateDeviceCARequest) (*CreateDeviceCAResponse, error)
 	AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error)
 	GetTrustRelationships(context.Context, *emptypb.Empty) (*TrustRelationshipsResponse, error)

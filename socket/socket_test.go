@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -113,6 +114,28 @@ func TestServeUsesTheInheritedSocket(t *testing.T) {
 	}
 	if got.response.GetUla() != "fd00::/48" {
 		t.Fatalf("ula = %q", got.response.GetUla())
+	}
+}
+
+func TestServeSaysThatItGotTwoSockets(t *testing.T) {
+	child := exec.Command(os.Args[0])
+	child.Env = append(os.Environ(), childVariable+"=1", "LISTEN_FDS=2")
+	for range 2 {
+		listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: shortSocketPath(t), Net: "unix"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = listener.Close() }()
+		file, err := listener.File()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = file.Close() }()
+		child.ExtraFiles = append(child.ExtraFiles, file)
+	}
+	output, err := child.CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "systemd passed 2 sockets, want 1") {
+		t.Fatalf("Serve() with two sockets: %v: %s", err, output)
 	}
 }
 
