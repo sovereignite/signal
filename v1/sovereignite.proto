@@ -11,6 +11,63 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 
+// The machine's services call each other on their Unix sockets. The user's
+// application calls three of them itself, each for its own part, and only these
+// calls:
+//
+//   armory     KeyHardware, every call
+//   admiralty  Trust.AdoptDevice
+//   drydock    Bootstrap.GetStatus
+//
+// It connects to the service's own TCP port with TLS 1.3, and both sides prove
+// their keys.
+//
+// The application has a P-256 key and a certificate that this key signed itself.
+// The certificate is for client authentication and digital signatures, not for a
+// CA, and its only name is
+//
+//   spiffe://<IPNS name>/device/<peer ID>
+//
+// where both parts are made from the key. While the machine has no owner, any
+// application on the machine's local network may call. Afterwards only the owner's
+// key may.
+//
+// The name in the service's first certificate says which key the service has:
+//
+//   spiffe://<IPNS name>/device/<peer ID>  The machine's identity key. Both parts
+//                                          are made from it.
+//   spiffe://<IPNS name>/unlock            Only armory, while the key hardware is
+//                                          locked. The application may only send
+//                                          the PIN there. The identity key signed
+//                                          this certificate, and a certificate of
+//                                          the identity key follows it.
+//   no name                                Only armory, while the machine has no
+//                                          identity key. The key is temporary and
+//                                          only in memory.
+
+// NetworkPort is answered by these three services, on their Unix sockets.
+service NetworkPort {
+  // OpenPort opens the service's port for the application. The kernel picks the
+  // port on the first call after a start of the service. Later calls return the
+  // same one.
+  rpc OpenPort(google.protobuf.Empty) returns (ServicePort);
+}
+
+// KeyHardware is for the application. It brings the TPM or HSM to the point where
+// the Keys service can use it.
+service KeyHardware {
+  // GetKeyHardware returns every TPM and HSM of the machine.
+  rpc GetKeyHardware(google.protobuf.Empty) returns (KeyHardwareStatus);
+  // PrepareKeyHardware makes one of them ready for the machine's keys and sets its
+  // PINs. Hardware that is not new is refused, unless the request names the serial
+  // number and so confirms that everything on it is erased.
+  rpc PrepareKeyHardware(PrepareKeyHardwareRequest) returns (KeyHardwareStatus);
+  // UnlockKeyHardware gives the Keys service the PIN, which it needs after every
+  // start and keeps in memory only. A wrong PIN is an error with the reason
+  // ERROR_REASON_PIN_REFUSED.
+  rpc UnlockKeyHardware(UnlockKeyHardwareRequest) returns (KeyHardwareStatus);
+}
+
 // Keys is the only service that talks to the TPM or HSM. Every other service
 // asks it for public keys, certificates and the signature of a TLS handshake.
 service Keys {
@@ -39,7 +96,8 @@ service Address {
 }
 
 service Discovery {
-  // StartBroadcast announces the identity and the adoption port in the request.
+  // StartBroadcast announces what is in the request, and replaces what an earlier
+  // call announced.
   rpc StartBroadcast(StartBroadcastRequest) returns (google.protobuf.Empty);
   rpc StopBroadcast(google.protobuf.Empty) returns (google.protobuf.Empty);
   rpc ListDevices(google.protobuf.Empty) returns (ListDevicesResponse);
@@ -49,6 +107,20 @@ service Trust {
   // CreateDeviceCA returns the device root CA, the issuing CA below it and the
   // machine's own certificate, signed by the issuing CA.
   rpc CreateDeviceCA(CreateDeviceCARequest) returns (CreateDeviceCAResponse);
+  // GetOwner returns who owns the machine, for the services that answer the
+  // application. It also answers before the machine has a name and while the key
+  // hardware is locked.
+  rpc GetOwner(google.protobuf.Empty) returns (GetOwnerResponse);
+  // GetMachineCertificate returns the certificates of the last CreateDeviceCA call,
+  // for the port of a service. It is an error before the first such call.
+  rpc GetMachineCertificate(google.protobuf.Empty) returns (GetMachineCertificateResponse);
+  // IssueMeshCA signs the CA of the cluster's mesh with the device root CA. The
+  // mesh CA's private key is made in the cluster and stays there. The same key gets
+  // the same certificate until that is due for renewal.
+  rpc IssueMeshCA(IssueMeshCARequest) returns (IssueMeshCAResponse);
+  // AdoptDevice is for the application. It makes the caller the owner of a machine
+  // that has none. Afterwards the owner gets the same answer again, and everybody
+  // else is refused.
   rpc AdoptDevice(AdoptDeviceRequest) returns (AdoptDeviceResponse);
   rpc GetTrustRelationships(google.protobuf.Empty) returns (TrustRelationshipsResponse);
   rpc RevokeTrust(RevokeTrustRequest) returns (google.protobuf.Empty);
@@ -56,8 +128,10 @@ service Trust {
 }
 
 service Bootstrap {
+  // GetStatus is for the application. It returns every step of the cluster setup.
   rpc GetStatus(google.protobuf.Empty) returns (BootstrapStatus);
-  // StartBootstrap sets up the cluster and returns the result of each step.
+  // StartBootstrap sets up the cluster and returns the result of each step. On a
+  // running cluster it renews the certificate of the mesh CA if that is due.
   rpc StartBootstrap(StartBootstrapRequest) returns (StartBootstrapResponse);
 }
 
@@ -92,6 +166,33 @@ enum AdoptionState {
   ADOPTION_STATE_UNSPECIFIED = 0;
   ADOPTION_STATE_UNADOPTED = 1;
   ADOPTION_STATE_ADOPTED = 2;
+}
+
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // No TPM or HSM is prepared for this machine: it waits for PrepareKeyHardware.
+  ERROR_REASON_KEY_HARDWARE_NOT_PREPARED = 1;
+  // The Keys service has no PIN: it waits for UnlockKeyHardware.
+  ERROR_REASON_KEY_HARDWARE_LOCKED = 2;
+  // The hardware did not accept the PIN.
+  ERROR_REASON_PIN_REFUSED = 3;
+}
+
+enum KeyHardwareKind {
+  KEY_HARDWARE_KIND_UNSPECIFIED = 0;
+  KEY_HARDWARE_KIND_TPM = 1;
+  // A SmartCard-HSM such as the Nitrokey HSM 2.
+  KEY_HARDWARE_KIND_HSM = 2;
+}
+
+enum KeyHardwareState {
+  KEY_HARDWARE_STATE_UNSPECIFIED = 0;
+  // Nothing has used it yet.
+  KEY_HARDWARE_STATE_NEW = 1;
+  // It was prepared for this machine.
+  KEY_HARDWARE_STATE_OURS = 2;
+  // Something else uses it.
+  KEY_HARDWARE_STATE_OTHER = 3;
 }
 
 enum BootstrapState {
@@ -184,6 +285,59 @@ message SignHandshakeResponse {
   bytes signature = 1;
 }
 
+// ErrorDetail is attached to an error that callers have to tell apart from others
+// with the same code. A service that gets such an error from another one passes it
+// on with the detail.
+message ErrorDetail {
+  ErrorReason reason = 1;
+  // With ERROR_REASON_PIN_REFUSED: the state afterwards, with the tries left.
+  KeyHardwareStatus key_hardware = 2;
+}
+
+message KeyHardwareStatus {
+  repeated KeyHardwareDevice devices = 1;
+}
+
+message KeyHardwareDevice {
+  KeyHardwareKind kind = 1;
+  // Empty for a TPM.
+  string serial_number = 2;
+  KeyHardwareState state = 3;
+  // Whether the Keys service can use it now.
+  bool unlocked = 4;
+  // How many more wrong PINs it takes before it locks itself. 3 means 3 or more,
+  // because an HSM does not say it more exactly. The Keys service never uses the
+  // last try. Not set for a TPM, which does not count them.
+  optional uint32 pin_tries_left = 5;
+}
+
+message PrepareKeyHardwareRequest {
+  KeyHardwareKind kind = 1;
+  // The PIN that UnlockKeyHardware takes from then on: 6 to 15 characters for an
+  // HSM. For a TPM it is the owner authorization, as 64 hexadecimal digits.
+  string pin = 2;
+  // Only for an HSM: the PIN with which it can be erased again, 16 hexadecimal
+  // digits. Only the user keeps it.
+  string so_pin = 3;
+  // Only for an HSM that is not new: the so_pin it has now.
+  string current_so_pin = 4;
+  // Only for an HSM that is not new: its serial number, to confirm that everything
+  // on it is erased.
+  string erase_serial_number = 5;
+}
+
+message UnlockKeyHardwareRequest {
+  // The pin of PrepareKeyHardwareRequest.
+  string pin = 1;
+}
+
+// ServicePort is the TCP port on which a service answers the application.
+message ServicePort {
+  // As in the name of the service's Unix socket: armory, admiralty or drydock.
+  string service = 1;
+  uint32 port = 2;
+}
+
 message IdentityCondition {
   string type = 1;
   ConditionStatus status = 2;
@@ -231,11 +385,30 @@ message CreateDeviceCAResponse {
   bytes device_certificate_der = 2;
   // Whether the machine has an owner, for Discovery.StartBroadcast.
   AdoptionState adoption_state = 3;
-  // The TCP port on which the Trust service takes AdoptDevice, for
-  // Discovery.StartBroadcast. The kernel picks it when the service starts.
-  uint32 adoption_port = 4;
   // The CA below ca_certificate_der that signed device_certificate_der.
   bytes issuing_ca_certificate_der = 5;
+  reserved 4;
+}
+
+message GetOwnerResponse {
+  // The name of the owner's key. Empty if the machine has no owner.
+  string owner_spiffe_id = 1;
+}
+
+message GetMachineCertificateResponse {
+  // The machine's own certificate, then that of the issuing CA.
+  repeated bytes certificate_chain_der = 1;
+}
+
+message IssueMeshCARequest {
+  // A PKCS #10 request, signed with the mesh CA's key. Only the key is taken from
+  // it.
+  bytes certificate_request_der = 1;
+}
+
+message IssueMeshCAResponse {
+  // The mesh CA's certificate, then that of the device root CA.
+  repeated bytes certificate_chain_der = 1;
 }
 
 message IdentityResponse {
@@ -247,10 +420,12 @@ message TrustDomainResponse {
 }
 
 message StartBroadcastRequest {
+  // Empty as long as the machine has no name.
   string ipns_name = 1;
   AdoptionState adoption_state = 2;
-  // The adoption_port of CreateDeviceCAResponse.
-  uint32 adoption_port = 3;
+  // The answers of NetworkPort.OpenPort, each service once.
+  repeated ServicePort services = 4;
+  reserved 3;
 }
 
 message DiscoveredDevice {
@@ -309,15 +484,22 @@ message BootstrapStatus {
   string current_step = 2;
   string message = 3;
   google.protobuf.Timestamp updated_at = 4;
+  // Every step in its order, also those that have not started.
+  repeated BootstrapStep steps = 5;
 }
 
 message StartBootstrapRequest {
   string ula = 1;
+  // The machine's name, which is the trust domain of the mesh.
+  string ipns_name = 2;
 }
 
 message BootstrapStep {
   string name = 1;
   google.protobuf.Timestamp completed_at = 2;
+  BootstrapState state = 3;
+  // Why the step failed.
+  string error = 4;
 }
 
 message StartBootstrapResponse {

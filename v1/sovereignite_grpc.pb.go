@@ -24,6 +24,316 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	NetworkPort_OpenPort_FullMethodName = "/sovereignite.v1.NetworkPort/OpenPort"
+)
+
+// NetworkPortClient is the client API for NetworkPort service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// NetworkPort is answered by these three services, on their Unix sockets.
+type NetworkPortClient interface {
+	// OpenPort opens the service's port for the application. The kernel picks the
+	// port on the first call after a start of the service. Later calls return the
+	// same one.
+	OpenPort(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ServicePort, error)
+}
+
+type networkPortClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewNetworkPortClient(cc grpc.ClientConnInterface) NetworkPortClient {
+	return &networkPortClient{cc}
+}
+
+func (c *networkPortClient) OpenPort(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ServicePort, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServicePort)
+	err := c.cc.Invoke(ctx, NetworkPort_OpenPort_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// NetworkPortServer is the server API for NetworkPort service.
+// All implementations must embed UnimplementedNetworkPortServer
+// for forward compatibility.
+//
+// NetworkPort is answered by these three services, on their Unix sockets.
+type NetworkPortServer interface {
+	// OpenPort opens the service's port for the application. The kernel picks the
+	// port on the first call after a start of the service. Later calls return the
+	// same one.
+	OpenPort(context.Context, *emptypb.Empty) (*ServicePort, error)
+	mustEmbedUnimplementedNetworkPortServer()
+}
+
+// UnimplementedNetworkPortServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedNetworkPortServer struct{}
+
+func (UnimplementedNetworkPortServer) OpenPort(context.Context, *emptypb.Empty) (*ServicePort, error) {
+	return nil, status.Error(codes.Unimplemented, "method OpenPort not implemented")
+}
+func (UnimplementedNetworkPortServer) mustEmbedUnimplementedNetworkPortServer() {}
+func (UnimplementedNetworkPortServer) testEmbeddedByValue()                     {}
+
+// UnsafeNetworkPortServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to NetworkPortServer will
+// result in compilation errors.
+type UnsafeNetworkPortServer interface {
+	mustEmbedUnimplementedNetworkPortServer()
+}
+
+func RegisterNetworkPortServer(s grpc.ServiceRegistrar, srv NetworkPortServer) {
+	// If the following call panics, it indicates UnimplementedNetworkPortServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&NetworkPort_ServiceDesc, srv)
+}
+
+func _NetworkPort_OpenPort_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NetworkPortServer).OpenPort(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NetworkPort_OpenPort_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NetworkPortServer).OpenPort(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// NetworkPort_ServiceDesc is the grpc.ServiceDesc for NetworkPort service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var NetworkPort_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "sovereignite.v1.NetworkPort",
+	HandlerType: (*NetworkPortServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "OpenPort",
+			Handler:    _NetworkPort_OpenPort_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "v1/sovereignite.proto",
+}
+
+const (
+	KeyHardware_GetKeyHardware_FullMethodName     = "/sovereignite.v1.KeyHardware/GetKeyHardware"
+	KeyHardware_PrepareKeyHardware_FullMethodName = "/sovereignite.v1.KeyHardware/PrepareKeyHardware"
+	KeyHardware_UnlockKeyHardware_FullMethodName  = "/sovereignite.v1.KeyHardware/UnlockKeyHardware"
+)
+
+// KeyHardwareClient is the client API for KeyHardware service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// KeyHardware is for the application. It brings the TPM or HSM to the point where
+// the Keys service can use it.
+type KeyHardwareClient interface {
+	// GetKeyHardware returns every TPM and HSM of the machine.
+	GetKeyHardware(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
+	// PrepareKeyHardware makes one of them ready for the machine's keys and sets its
+	// PINs. Hardware that is not new is refused, unless the request names the serial
+	// number and so confirms that everything on it is erased.
+	PrepareKeyHardware(ctx context.Context, in *PrepareKeyHardwareRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
+	// UnlockKeyHardware gives the Keys service the PIN, which it needs after every
+	// start and keeps in memory only. A wrong PIN is an error with the reason
+	// ERROR_REASON_PIN_REFUSED.
+	UnlockKeyHardware(ctx context.Context, in *UnlockKeyHardwareRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
+}
+
+type keyHardwareClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewKeyHardwareClient(cc grpc.ClientConnInterface) KeyHardwareClient {
+	return &keyHardwareClient{cc}
+}
+
+func (c *keyHardwareClient) GetKeyHardware(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*KeyHardwareStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(KeyHardwareStatus)
+	err := c.cc.Invoke(ctx, KeyHardware_GetKeyHardware_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *keyHardwareClient) PrepareKeyHardware(ctx context.Context, in *PrepareKeyHardwareRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(KeyHardwareStatus)
+	err := c.cc.Invoke(ctx, KeyHardware_PrepareKeyHardware_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *keyHardwareClient) UnlockKeyHardware(ctx context.Context, in *UnlockKeyHardwareRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(KeyHardwareStatus)
+	err := c.cc.Invoke(ctx, KeyHardware_UnlockKeyHardware_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// KeyHardwareServer is the server API for KeyHardware service.
+// All implementations must embed UnimplementedKeyHardwareServer
+// for forward compatibility.
+//
+// KeyHardware is for the application. It brings the TPM or HSM to the point where
+// the Keys service can use it.
+type KeyHardwareServer interface {
+	// GetKeyHardware returns every TPM and HSM of the machine.
+	GetKeyHardware(context.Context, *emptypb.Empty) (*KeyHardwareStatus, error)
+	// PrepareKeyHardware makes one of them ready for the machine's keys and sets its
+	// PINs. Hardware that is not new is refused, unless the request names the serial
+	// number and so confirms that everything on it is erased.
+	PrepareKeyHardware(context.Context, *PrepareKeyHardwareRequest) (*KeyHardwareStatus, error)
+	// UnlockKeyHardware gives the Keys service the PIN, which it needs after every
+	// start and keeps in memory only. A wrong PIN is an error with the reason
+	// ERROR_REASON_PIN_REFUSED.
+	UnlockKeyHardware(context.Context, *UnlockKeyHardwareRequest) (*KeyHardwareStatus, error)
+	mustEmbedUnimplementedKeyHardwareServer()
+}
+
+// UnimplementedKeyHardwareServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedKeyHardwareServer struct{}
+
+func (UnimplementedKeyHardwareServer) GetKeyHardware(context.Context, *emptypb.Empty) (*KeyHardwareStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetKeyHardware not implemented")
+}
+func (UnimplementedKeyHardwareServer) PrepareKeyHardware(context.Context, *PrepareKeyHardwareRequest) (*KeyHardwareStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method PrepareKeyHardware not implemented")
+}
+func (UnimplementedKeyHardwareServer) UnlockKeyHardware(context.Context, *UnlockKeyHardwareRequest) (*KeyHardwareStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnlockKeyHardware not implemented")
+}
+func (UnimplementedKeyHardwareServer) mustEmbedUnimplementedKeyHardwareServer() {}
+func (UnimplementedKeyHardwareServer) testEmbeddedByValue()                     {}
+
+// UnsafeKeyHardwareServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to KeyHardwareServer will
+// result in compilation errors.
+type UnsafeKeyHardwareServer interface {
+	mustEmbedUnimplementedKeyHardwareServer()
+}
+
+func RegisterKeyHardwareServer(s grpc.ServiceRegistrar, srv KeyHardwareServer) {
+	// If the following call panics, it indicates UnimplementedKeyHardwareServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&KeyHardware_ServiceDesc, srv)
+}
+
+func _KeyHardware_GetKeyHardware_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeyHardwareServer).GetKeyHardware(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KeyHardware_GetKeyHardware_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeyHardwareServer).GetKeyHardware(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KeyHardware_PrepareKeyHardware_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrepareKeyHardwareRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeyHardwareServer).PrepareKeyHardware(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KeyHardware_PrepareKeyHardware_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeyHardwareServer).PrepareKeyHardware(ctx, req.(*PrepareKeyHardwareRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KeyHardware_UnlockKeyHardware_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnlockKeyHardwareRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeyHardwareServer).UnlockKeyHardware(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KeyHardware_UnlockKeyHardware_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeyHardwareServer).UnlockKeyHardware(ctx, req.(*UnlockKeyHardwareRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// KeyHardware_ServiceDesc is the grpc.ServiceDesc for KeyHardware service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var KeyHardware_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "sovereignite.v1.KeyHardware",
+	HandlerType: (*KeyHardwareServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetKeyHardware",
+			Handler:    _KeyHardware_GetKeyHardware_Handler,
+		},
+		{
+			MethodName: "PrepareKeyHardware",
+			Handler:    _KeyHardware_PrepareKeyHardware_Handler,
+		},
+		{
+			MethodName: "UnlockKeyHardware",
+			Handler:    _KeyHardware_UnlockKeyHardware_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "v1/sovereignite.proto",
+}
+
+const (
 	Keys_CreateKeys_FullMethodName       = "/sovereignite.v1.Keys/CreateKeys"
 	Keys_GetKey_FullMethodName           = "/sovereignite.v1.Keys/GetKey"
 	Keys_IssueCertificate_FullMethodName = "/sovereignite.v1.Keys/IssueCertificate"
@@ -551,7 +861,8 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DiscoveryClient interface {
-	// StartBroadcast announces the identity and the adoption port in the request.
+	// StartBroadcast announces what is in the request, and replaces what an earlier
+	// call announced.
 	StartBroadcast(ctx context.Context, in *StartBroadcastRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	StopBroadcast(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ListDevices(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListDevicesResponse, error)
@@ -599,7 +910,8 @@ func (c *discoveryClient) ListDevices(ctx context.Context, in *emptypb.Empty, op
 // All implementations must embed UnimplementedDiscoveryServer
 // for forward compatibility.
 type DiscoveryServer interface {
-	// StartBroadcast announces the identity and the adoption port in the request.
+	// StartBroadcast announces what is in the request, and replaces what an earlier
+	// call announced.
 	StartBroadcast(context.Context, *StartBroadcastRequest) (*emptypb.Empty, error)
 	StopBroadcast(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	ListDevices(context.Context, *emptypb.Empty) (*ListDevicesResponse, error)
@@ -723,6 +1035,9 @@ var Discovery_ServiceDesc = grpc.ServiceDesc{
 
 const (
 	Trust_CreateDeviceCA_FullMethodName        = "/sovereignite.v1.Trust/CreateDeviceCA"
+	Trust_GetOwner_FullMethodName              = "/sovereignite.v1.Trust/GetOwner"
+	Trust_GetMachineCertificate_FullMethodName = "/sovereignite.v1.Trust/GetMachineCertificate"
+	Trust_IssueMeshCA_FullMethodName           = "/sovereignite.v1.Trust/IssueMeshCA"
 	Trust_AdoptDevice_FullMethodName           = "/sovereignite.v1.Trust/AdoptDevice"
 	Trust_GetTrustRelationships_FullMethodName = "/sovereignite.v1.Trust/GetTrustRelationships"
 	Trust_RevokeTrust_FullMethodName           = "/sovereignite.v1.Trust/RevokeTrust"
@@ -736,6 +1051,20 @@ type TrustClient interface {
 	// CreateDeviceCA returns the device root CA, the issuing CA below it and the
 	// machine's own certificate, signed by the issuing CA.
 	CreateDeviceCA(ctx context.Context, in *CreateDeviceCARequest, opts ...grpc.CallOption) (*CreateDeviceCAResponse, error)
+	// GetOwner returns who owns the machine, for the services that answer the
+	// application. It also answers before the machine has a name and while the key
+	// hardware is locked.
+	GetOwner(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetOwnerResponse, error)
+	// GetMachineCertificate returns the certificates of the last CreateDeviceCA call,
+	// for the port of a service. It is an error before the first such call.
+	GetMachineCertificate(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetMachineCertificateResponse, error)
+	// IssueMeshCA signs the CA of the cluster's mesh with the device root CA. The
+	// mesh CA's private key is made in the cluster and stays there. The same key gets
+	// the same certificate until that is due for renewal.
+	IssueMeshCA(ctx context.Context, in *IssueMeshCARequest, opts ...grpc.CallOption) (*IssueMeshCAResponse, error)
+	// AdoptDevice is for the application. It makes the caller the owner of a machine
+	// that has none. Afterwards the owner gets the same answer again, and everybody
+	// else is refused.
 	AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, opts ...grpc.CallOption) (*AdoptDeviceResponse, error)
 	GetTrustRelationships(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*TrustRelationshipsResponse, error)
 	RevokeTrust(ctx context.Context, in *RevokeTrustRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
@@ -754,6 +1083,36 @@ func (c *trustClient) CreateDeviceCA(ctx context.Context, in *CreateDeviceCARequ
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateDeviceCAResponse)
 	err := c.cc.Invoke(ctx, Trust_CreateDeviceCA_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trustClient) GetOwner(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetOwnerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetOwnerResponse)
+	err := c.cc.Invoke(ctx, Trust_GetOwner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trustClient) GetMachineCertificate(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetMachineCertificateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMachineCertificateResponse)
+	err := c.cc.Invoke(ctx, Trust_GetMachineCertificate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trustClient) IssueMeshCA(ctx context.Context, in *IssueMeshCARequest, opts ...grpc.CallOption) (*IssueMeshCAResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IssueMeshCAResponse)
+	err := c.cc.Invoke(ctx, Trust_IssueMeshCA_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -807,6 +1166,20 @@ type TrustServer interface {
 	// CreateDeviceCA returns the device root CA, the issuing CA below it and the
 	// machine's own certificate, signed by the issuing CA.
 	CreateDeviceCA(context.Context, *CreateDeviceCARequest) (*CreateDeviceCAResponse, error)
+	// GetOwner returns who owns the machine, for the services that answer the
+	// application. It also answers before the machine has a name and while the key
+	// hardware is locked.
+	GetOwner(context.Context, *emptypb.Empty) (*GetOwnerResponse, error)
+	// GetMachineCertificate returns the certificates of the last CreateDeviceCA call,
+	// for the port of a service. It is an error before the first such call.
+	GetMachineCertificate(context.Context, *emptypb.Empty) (*GetMachineCertificateResponse, error)
+	// IssueMeshCA signs the CA of the cluster's mesh with the device root CA. The
+	// mesh CA's private key is made in the cluster and stays there. The same key gets
+	// the same certificate until that is due for renewal.
+	IssueMeshCA(context.Context, *IssueMeshCARequest) (*IssueMeshCAResponse, error)
+	// AdoptDevice is for the application. It makes the caller the owner of a machine
+	// that has none. Afterwards the owner gets the same answer again, and everybody
+	// else is refused.
 	AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error)
 	GetTrustRelationships(context.Context, *emptypb.Empty) (*TrustRelationshipsResponse, error)
 	RevokeTrust(context.Context, *RevokeTrustRequest) (*emptypb.Empty, error)
@@ -823,6 +1196,15 @@ type UnimplementedTrustServer struct{}
 
 func (UnimplementedTrustServer) CreateDeviceCA(context.Context, *CreateDeviceCARequest) (*CreateDeviceCAResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateDeviceCA not implemented")
+}
+func (UnimplementedTrustServer) GetOwner(context.Context, *emptypb.Empty) (*GetOwnerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOwner not implemented")
+}
+func (UnimplementedTrustServer) GetMachineCertificate(context.Context, *emptypb.Empty) (*GetMachineCertificateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMachineCertificate not implemented")
+}
+func (UnimplementedTrustServer) IssueMeshCA(context.Context, *IssueMeshCARequest) (*IssueMeshCAResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method IssueMeshCA not implemented")
 }
 func (UnimplementedTrustServer) AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdoptDevice not implemented")
@@ -871,6 +1253,60 @@ func _Trust_CreateDeviceCA_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TrustServer).CreateDeviceCA(ctx, req.(*CreateDeviceCARequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trust_GetOwner_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrustServer).GetOwner(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trust_GetOwner_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrustServer).GetOwner(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trust_GetMachineCertificate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrustServer).GetMachineCertificate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trust_GetMachineCertificate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrustServer).GetMachineCertificate(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trust_IssueMeshCA_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssueMeshCARequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrustServer).IssueMeshCA(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trust_IssueMeshCA_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrustServer).IssueMeshCA(ctx, req.(*IssueMeshCARequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -959,6 +1395,18 @@ var Trust_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Trust_CreateDeviceCA_Handler,
 		},
 		{
+			MethodName: "GetOwner",
+			Handler:    _Trust_GetOwner_Handler,
+		},
+		{
+			MethodName: "GetMachineCertificate",
+			Handler:    _Trust_GetMachineCertificate_Handler,
+		},
+		{
+			MethodName: "IssueMeshCA",
+			Handler:    _Trust_IssueMeshCA_Handler,
+		},
+		{
 			MethodName: "AdoptDevice",
 			Handler:    _Trust_AdoptDevice_Handler,
 		},
@@ -988,8 +1436,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type BootstrapClient interface {
+	// GetStatus is for the application. It returns every step of the cluster setup.
 	GetStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*BootstrapStatus, error)
-	// StartBootstrap sets up the cluster and returns the result of each step.
+	// StartBootstrap sets up the cluster and returns the result of each step. On a
+	// running cluster it renews the certificate of the mesh CA if that is due.
 	StartBootstrap(ctx context.Context, in *StartBootstrapRequest, opts ...grpc.CallOption) (*StartBootstrapResponse, error)
 }
 
@@ -1025,8 +1475,10 @@ func (c *bootstrapClient) StartBootstrap(ctx context.Context, in *StartBootstrap
 // All implementations must embed UnimplementedBootstrapServer
 // for forward compatibility.
 type BootstrapServer interface {
+	// GetStatus is for the application. It returns every step of the cluster setup.
 	GetStatus(context.Context, *emptypb.Empty) (*BootstrapStatus, error)
-	// StartBootstrap sets up the cluster and returns the result of each step.
+	// StartBootstrap sets up the cluster and returns the result of each step. On a
+	// running cluster it renews the certificate of the mesh CA if that is due.
 	StartBootstrap(context.Context, *StartBootstrapRequest) (*StartBootstrapResponse, error)
 	mustEmbedUnimplementedBootstrapServer()
 }
