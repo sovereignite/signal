@@ -277,6 +277,10 @@ message IssueCertificateRequest {
   CertificateTemplate template = 3;
   bytes parent_certificate_der = 4;
   bytes subject_public_key_der = 5;
+  // The PKCS #10 request of IssueMeshCA, signed with the key in
+  // subject_public_key_der. It only proves that its sender has that key. The
+  // profile sovereignite-mesh-ca-v1 needs it, and every other profile refuses it.
+  bytes certificate_request_der = 6;
 }
 
 message IssueCertificateResponse {

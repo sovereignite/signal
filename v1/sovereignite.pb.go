@@ -969,8 +969,12 @@ type IssueCertificateRequest struct {
 	Template             *CertificateTemplate   `protobuf:"bytes,3,opt,name=template,proto3" json:"template,omitempty"`
 	ParentCertificateDer []byte                 `protobuf:"bytes,4,opt,name=parent_certificate_der,json=parentCertificateDer,proto3" json:"parent_certificate_der,omitempty"`
 	SubjectPublicKeyDer  []byte                 `protobuf:"bytes,5,opt,name=subject_public_key_der,json=subjectPublicKeyDer,proto3" json:"subject_public_key_der,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The PKCS #10 request of IssueMeshCA, signed with the key in
+	// subject_public_key_der. It only proves that its sender has that key. The
+	// profile sovereignite-mesh-ca-v1 needs it, and every other profile refuses it.
+	CertificateRequestDer []byte `protobuf:"bytes,6,opt,name=certificate_request_der,json=certificateRequestDer,proto3" json:"certificate_request_der,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *IssueCertificateRequest) Reset() {
@@ -1034,6 +1038,13 @@ func (x *IssueCertificateRequest) GetParentCertificateDer() []byte {
 func (x *IssueCertificateRequest) GetSubjectPublicKeyDer() []byte {
 	if x != nil {
 		return x.SubjectPublicKeyDer
+	}
+	return nil
+}
+
+func (x *IssueCertificateRequest) GetCertificateRequestDer() []byte {
+	if x != nil {
+		return x.CertificateRequestDer
 	}
 	return nil
 }
@@ -3549,13 +3560,14 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x11max_path_len_zero\x18\t \x01(\bR\x0emaxPathLenZero\x12\x12\n" +
 	"\x04uris\x18\n" +
 	" \x03(\tR\x04uris\x12$\n" +
-	"\x0esubject_key_id\x18\v \x01(\fR\fsubjectKeyId\"\xf4\x01\n" +
+	"\x0esubject_key_id\x18\v \x01(\fR\fsubjectKeyId\"\xac\x02\n" +
 	"\x17IssueCertificateRequest\x12\x12\n" +
 	"\x04role\x18\x01 \x01(\tR\x04role\x12\x18\n" +
 	"\aprofile\x18\x02 \x01(\tR\aprofile\x12@\n" +
 	"\btemplate\x18\x03 \x01(\v2$.sovereignite.v1.CertificateTemplateR\btemplate\x124\n" +
 	"\x16parent_certificate_der\x18\x04 \x01(\fR\x14parentCertificateDer\x123\n" +
-	"\x16subject_public_key_der\x18\x05 \x01(\fR\x13subjectPublicKeyDer\"C\n" +
+	"\x16subject_public_key_der\x18\x05 \x01(\fR\x13subjectPublicKeyDer\x126\n" +
+	"\x17certificate_request_der\x18\x06 \x01(\fR\x15certificateRequestDer\"C\n" +
 	"\x18IssueCertificateResponse\x12'\n" +
 	"\x0fcertificate_der\x18\x01 \x01(\fR\x0ecertificateDer\"?\n" +
 	"\x14SignHandshakeRequest\x12'\n" +
