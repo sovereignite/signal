@@ -24,11 +24,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Setup_GetStatus_FullMethodName          = "/sovereignite.v1.Setup/GetStatus"
-	Setup_GetKeyHardware_FullMethodName     = "/sovereignite.v1.Setup/GetKeyHardware"
-	Setup_PrepareKeyHardware_FullMethodName = "/sovereignite.v1.Setup/PrepareKeyHardware"
-	Setup_UnlockKeyHardware_FullMethodName  = "/sovereignite.v1.Setup/UnlockKeyHardware"
-	Setup_AdoptDevice_FullMethodName        = "/sovereignite.v1.Setup/AdoptDevice"
+	Setup_GetStatus_FullMethodName           = "/sovereignite.v1.Setup/GetStatus"
+	Setup_GetKeyHardware_FullMethodName      = "/sovereignite.v1.Setup/GetKeyHardware"
+	Setup_PrepareKeyHardware_FullMethodName  = "/sovereignite.v1.Setup/PrepareKeyHardware"
+	Setup_UnlockKeyHardware_FullMethodName   = "/sovereignite.v1.Setup/UnlockKeyHardware"
+	Setup_ResetKeyHardwarePIN_FullMethodName = "/sovereignite.v1.Setup/ResetKeyHardwarePIN"
+	Setup_RetrySetup_FullMethodName          = "/sovereignite.v1.Setup/RetrySetup"
+	Setup_AdoptDevice_FullMethodName         = "/sovereignite.v1.Setup/AdoptDevice"
 )
 
 // SetupClient is the client API for Setup service.
@@ -39,10 +41,14 @@ const (
 type SetupClient interface {
 	// GetStatus returns how far the machine's setup is.
 	GetStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*SetupStatus, error)
-	// The next three are the calls of the KeyHardware service.
+	// The next four are the calls of the KeyHardware service.
 	GetKeyHardware(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
 	PrepareKeyHardware(ctx context.Context, in *PrepareKeyHardwareRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
 	UnlockKeyHardware(ctx context.Context, in *UnlockKeyHardwareRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
+	ResetKeyHardwarePIN(ctx context.Context, in *ResetKeyHardwarePINRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
+	// RetrySetup runs the setup again after a step failed. The steps that use the key
+	// hardware are not repeated without it, because every run asks the hardware.
+	RetrySetup(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// AdoptDevice is the call of the Trust service.
 	AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, opts ...grpc.CallOption) (*AdoptDeviceResponse, error)
 }
@@ -95,6 +101,26 @@ func (c *setupClient) UnlockKeyHardware(ctx context.Context, in *UnlockKeyHardwa
 	return out, nil
 }
 
+func (c *setupClient) ResetKeyHardwarePIN(ctx context.Context, in *ResetKeyHardwarePINRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(KeyHardwareStatus)
+	err := c.cc.Invoke(ctx, Setup_ResetKeyHardwarePIN_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *setupClient) RetrySetup(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, Setup_RetrySetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *setupClient) AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, opts ...grpc.CallOption) (*AdoptDeviceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AdoptDeviceResponse)
@@ -113,10 +139,14 @@ func (c *setupClient) AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, o
 type SetupServer interface {
 	// GetStatus returns how far the machine's setup is.
 	GetStatus(context.Context, *emptypb.Empty) (*SetupStatus, error)
-	// The next three are the calls of the KeyHardware service.
+	// The next four are the calls of the KeyHardware service.
 	GetKeyHardware(context.Context, *emptypb.Empty) (*KeyHardwareStatus, error)
 	PrepareKeyHardware(context.Context, *PrepareKeyHardwareRequest) (*KeyHardwareStatus, error)
 	UnlockKeyHardware(context.Context, *UnlockKeyHardwareRequest) (*KeyHardwareStatus, error)
+	ResetKeyHardwarePIN(context.Context, *ResetKeyHardwarePINRequest) (*KeyHardwareStatus, error)
+	// RetrySetup runs the setup again after a step failed. The steps that use the key
+	// hardware are not repeated without it, because every run asks the hardware.
+	RetrySetup(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	// AdoptDevice is the call of the Trust service.
 	AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error)
 	mustEmbedUnimplementedSetupServer()
@@ -140,6 +170,12 @@ func (UnimplementedSetupServer) PrepareKeyHardware(context.Context, *PrepareKeyH
 }
 func (UnimplementedSetupServer) UnlockKeyHardware(context.Context, *UnlockKeyHardwareRequest) (*KeyHardwareStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnlockKeyHardware not implemented")
+}
+func (UnimplementedSetupServer) ResetKeyHardwarePIN(context.Context, *ResetKeyHardwarePINRequest) (*KeyHardwareStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetKeyHardwarePIN not implemented")
+}
+func (UnimplementedSetupServer) RetrySetup(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method RetrySetup not implemented")
 }
 func (UnimplementedSetupServer) AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdoptDevice not implemented")
@@ -237,6 +273,42 @@ func _Setup_UnlockKeyHardware_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Setup_ResetKeyHardwarePIN_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetKeyHardwarePINRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SetupServer).ResetKeyHardwarePIN(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Setup_ResetKeyHardwarePIN_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SetupServer).ResetKeyHardwarePIN(ctx, req.(*ResetKeyHardwarePINRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Setup_RetrySetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SetupServer).RetrySetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Setup_RetrySetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SetupServer).RetrySetup(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Setup_AdoptDevice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AdoptDeviceRequest)
 	if err := dec(in); err != nil {
@@ -277,6 +349,14 @@ var Setup_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnlockKeyHardware",
 			Handler:    _Setup_UnlockKeyHardware_Handler,
+		},
+		{
+			MethodName: "ResetKeyHardwarePIN",
+			Handler:    _Setup_ResetKeyHardwarePIN_Handler,
+		},
+		{
+			MethodName: "RetrySetup",
+			Handler:    _Setup_RetrySetup_Handler,
 		},
 		{
 			MethodName: "AdoptDevice",
@@ -400,9 +480,11 @@ var NetworkPort_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	KeyHardware_GetKeyHardware_FullMethodName     = "/sovereignite.v1.KeyHardware/GetKeyHardware"
-	KeyHardware_PrepareKeyHardware_FullMethodName = "/sovereignite.v1.KeyHardware/PrepareKeyHardware"
-	KeyHardware_UnlockKeyHardware_FullMethodName  = "/sovereignite.v1.KeyHardware/UnlockKeyHardware"
+	KeyHardware_GetKeyHardware_FullMethodName      = "/sovereignite.v1.KeyHardware/GetKeyHardware"
+	KeyHardware_PrepareKeyHardware_FullMethodName  = "/sovereignite.v1.KeyHardware/PrepareKeyHardware"
+	KeyHardware_UnlockKeyHardware_FullMethodName   = "/sovereignite.v1.KeyHardware/UnlockKeyHardware"
+	KeyHardware_ResetKeyHardwarePIN_FullMethodName = "/sovereignite.v1.KeyHardware/ResetKeyHardwarePIN"
+	KeyHardware_WatchKeyHardware_FullMethodName    = "/sovereignite.v1.KeyHardware/WatchKeyHardware"
 )
 
 // KeyHardwareClient is the client API for KeyHardware service.
@@ -422,6 +504,12 @@ type KeyHardwareClient interface {
 	// start and keeps in memory only. A wrong PIN is an error with the reason
 	// ERROR_REASON_PIN_REFUSED.
 	UnlockKeyHardware(ctx context.Context, in *UnlockKeyHardwareRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
+	// ResetKeyHardwarePIN gives the machine's HSM a new PIN when the old one is
+	// forgotten or locked, and unlocks it. The keys stay. A TPM is refused.
+	ResetKeyHardwarePIN(ctx context.Context, in *ResetKeyHardwarePINRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error)
+	// WatchKeyHardware returns the state at once and then after every change. Only
+	// the Unix socket answers it.
+	WatchKeyHardware(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[KeyHardwareStatus], error)
 }
 
 type keyHardwareClient struct {
@@ -462,6 +550,35 @@ func (c *keyHardwareClient) UnlockKeyHardware(ctx context.Context, in *UnlockKey
 	return out, nil
 }
 
+func (c *keyHardwareClient) ResetKeyHardwarePIN(ctx context.Context, in *ResetKeyHardwarePINRequest, opts ...grpc.CallOption) (*KeyHardwareStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(KeyHardwareStatus)
+	err := c.cc.Invoke(ctx, KeyHardware_ResetKeyHardwarePIN_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *keyHardwareClient) WatchKeyHardware(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[KeyHardwareStatus], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &KeyHardware_ServiceDesc.Streams[0], KeyHardware_WatchKeyHardware_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[emptypb.Empty, KeyHardwareStatus]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type KeyHardware_WatchKeyHardwareClient = grpc.ServerStreamingClient[KeyHardwareStatus]
+
 // KeyHardwareServer is the server API for KeyHardware service.
 // All implementations must embed UnimplementedKeyHardwareServer
 // for forward compatibility.
@@ -479,6 +596,12 @@ type KeyHardwareServer interface {
 	// start and keeps in memory only. A wrong PIN is an error with the reason
 	// ERROR_REASON_PIN_REFUSED.
 	UnlockKeyHardware(context.Context, *UnlockKeyHardwareRequest) (*KeyHardwareStatus, error)
+	// ResetKeyHardwarePIN gives the machine's HSM a new PIN when the old one is
+	// forgotten or locked, and unlocks it. The keys stay. A TPM is refused.
+	ResetKeyHardwarePIN(context.Context, *ResetKeyHardwarePINRequest) (*KeyHardwareStatus, error)
+	// WatchKeyHardware returns the state at once and then after every change. Only
+	// the Unix socket answers it.
+	WatchKeyHardware(*emptypb.Empty, grpc.ServerStreamingServer[KeyHardwareStatus]) error
 	mustEmbedUnimplementedKeyHardwareServer()
 }
 
@@ -497,6 +620,12 @@ func (UnimplementedKeyHardwareServer) PrepareKeyHardware(context.Context, *Prepa
 }
 func (UnimplementedKeyHardwareServer) UnlockKeyHardware(context.Context, *UnlockKeyHardwareRequest) (*KeyHardwareStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnlockKeyHardware not implemented")
+}
+func (UnimplementedKeyHardwareServer) ResetKeyHardwarePIN(context.Context, *ResetKeyHardwarePINRequest) (*KeyHardwareStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetKeyHardwarePIN not implemented")
+}
+func (UnimplementedKeyHardwareServer) WatchKeyHardware(*emptypb.Empty, grpc.ServerStreamingServer[KeyHardwareStatus]) error {
+	return status.Error(codes.Unimplemented, "method WatchKeyHardware not implemented")
 }
 func (UnimplementedKeyHardwareServer) mustEmbedUnimplementedKeyHardwareServer() {}
 func (UnimplementedKeyHardwareServer) testEmbeddedByValue()                     {}
@@ -573,6 +702,35 @@ func _KeyHardware_UnlockKeyHardware_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _KeyHardware_ResetKeyHardwarePIN_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetKeyHardwarePINRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeyHardwareServer).ResetKeyHardwarePIN(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KeyHardware_ResetKeyHardwarePIN_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeyHardwareServer).ResetKeyHardwarePIN(ctx, req.(*ResetKeyHardwarePINRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KeyHardware_WatchKeyHardware_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(emptypb.Empty)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(KeyHardwareServer).WatchKeyHardware(m, &grpc.GenericServerStream[emptypb.Empty, KeyHardwareStatus]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type KeyHardware_WatchKeyHardwareServer = grpc.ServerStreamingServer[KeyHardwareStatus]
+
 // KeyHardware_ServiceDesc is the grpc.ServiceDesc for KeyHardware service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -592,8 +750,18 @@ var KeyHardware_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "UnlockKeyHardware",
 			Handler:    _KeyHardware_UnlockKeyHardware_Handler,
 		},
+		{
+			MethodName: "ResetKeyHardwarePIN",
+			Handler:    _KeyHardware_ResetKeyHardwarePIN_Handler,
+		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchKeyHardware",
+			Handler:       _KeyHardware_WatchKeyHardware_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "v1/sovereignite.proto",
 }
 

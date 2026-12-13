@@ -548,6 +548,10 @@ func TestSPIFFEID(t *testing.T) {
 		if want := "spiffe://" + test.ipnsName + "/unlock"; err != nil || got != want {
 			t.Errorf("UnlockSPIFFEID() = %s, %v, want %s", got, err, want)
 		}
+		got, err = SessionSPIFFEID(key.(*ecdsa.PublicKey))
+		if want := "spiffe://" + test.ipnsName + "/session"; err != nil || got != want {
+			t.Errorf("SessionSPIFFEID() = %s, %v, want %s", got, err, want)
+		}
 	}
 	p384, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {

@@ -56,10 +56,14 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 service Setup {
   // GetStatus returns how far the machine's setup is.
   rpc GetStatus(google.protobuf.Empty) returns (SetupStatus);
-  // The next three are the calls of the KeyHardware service.
+  // The next four are the calls of the KeyHardware service.
   rpc GetKeyHardware(google.protobuf.Empty) returns (KeyHardwareStatus);
   rpc PrepareKeyHardware(PrepareKeyHardwareRequest) returns (KeyHardwareStatus);
   rpc UnlockKeyHardware(UnlockKeyHardwareRequest) returns (KeyHardwareStatus);
+  rpc ResetKeyHardwarePIN(ResetKeyHardwarePINRequest) returns (KeyHardwareStatus);
+  // RetrySetup runs the setup again after a step failed. The steps that use the key
+  // hardware are not repeated without it, because every run asks the hardware.
+  rpc RetrySetup(google.protobuf.Empty) returns (google.protobuf.Empty);
   // AdoptDevice is the call of the Trust service.
   rpc AdoptDevice(AdoptDeviceRequest) returns (AdoptDeviceResponse);
 }
@@ -85,6 +89,12 @@ service KeyHardware {
   // start and keeps in memory only. A wrong PIN is an error with the reason
   // ERROR_REASON_PIN_REFUSED.
   rpc UnlockKeyHardware(UnlockKeyHardwareRequest) returns (KeyHardwareStatus);
+  // ResetKeyHardwarePIN gives the machine's HSM a new PIN when the old one is
+  // forgotten or locked, and unlocks it. The keys stay. A TPM is refused.
+  rpc ResetKeyHardwarePIN(ResetKeyHardwarePINRequest) returns (KeyHardwareStatus);
+  // WatchKeyHardware returns the state at once and then after every change. Only
+  // the Unix socket answers it.
+  rpc WatchKeyHardware(google.protobuf.Empty) returns (stream KeyHardwareStatus);
 }
 
 // Keys is the only service that talks to the TPM or HSM. Every other service
@@ -173,6 +183,8 @@ message SetupStatus {
   repeated BootstrapStep steps = 3;
   // The answer of Bootstrap.GetStatus. Not set if drydock does not answer.
   BootstrapStatus cluster = 4;
+  // The last state from KeyHardware.WatchKeyHardware. Not set before the first one.
+  KeyHardwareStatus key_hardware = 5;
 }
 
 enum PublicKeyType {
@@ -228,6 +240,8 @@ enum KeyHardwareState {
   KEY_HARDWARE_STATE_OURS = 2;
   // Something else uses it.
   KEY_HARDWARE_STATE_OTHER = 3;
+  // It was prepared for this machine, but it is not plugged in.
+  KEY_HARDWARE_STATE_MISSING = 4;
 }
 
 enum BootstrapState {
@@ -352,6 +366,12 @@ message KeyHardwareDevice {
   // because an HSM does not say it more exactly. The Keys service never uses the
   // last try. Not set for a TPM, which does not count them.
   optional uint32 pin_tries_left = 5;
+  // How many more wrong SO-PINs it takes before the SO-PIN locks itself, which
+  // nothing can undo. The Keys service never uses the last try. Not set for a TPM,
+  // which has no SO-PIN, or if the number is not known.
+  optional uint32 so_pin_tries_left = 6;
+  // Empty for a TPM.
+  string firmware_version = 7;
 }
 
 message PrepareKeyHardwareRequest {
@@ -367,11 +387,25 @@ message PrepareKeyHardwareRequest {
   // Only for an HSM that is not new: its serial number, to confirm that everything
   // on it is erased.
   string erase_serial_number = 5;
+  // Allows it also while the key hardware is locked, or when the machine was
+  // prepared with other hardware, for example an HSM that is lost. The machine gets
+  // new keys. An HSM that is not new still needs the two fields above.
+  bool start_over = 6;
 }
 
 message UnlockKeyHardwareRequest {
-  // The pin of PrepareKeyHardwareRequest.
+  // The pin of PrepareKeyHardwareRequest, or the new_pin of the last
+  // ResetKeyHardwarePINRequest.
   string pin = 1;
+}
+
+message ResetKeyHardwarePINRequest {
+  // The HSM that was prepared for this machine.
+  string serial_number = 1;
+  // The so_pin of PrepareKeyHardwareRequest. A wrong one costs one of its tries.
+  string so_pin = 2;
+  // 6 to 15 characters, as the pin of PrepareKeyHardwareRequest.
+  string new_pin = 3;
 }
 
 // ServicePort is the TCP port on which a service answers the application.

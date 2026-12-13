@@ -34,6 +34,17 @@ func UnlockSPIFFEID(identity *ecdsa.PublicKey) (string, error) {
 	return "spiffe://" + ipnsName(hash) + "/unlock", nil
 }
 
+// SessionSPIFFEID returns the name in the certificate of the key that armory makes
+// in memory after the key hardware is unlocked: spiffe://<IPNS name>/session. The
+// key in the argument is the machine's identity key, which signs that certificate.
+func SessionSPIFFEID(identity *ecdsa.PublicKey) (string, error) {
+	hash, err := keyHash(identity)
+	if err != nil {
+		return "", err
+	}
+	return "spiffe://" + ipnsName(hash) + "/session", nil
+}
+
 // keyHash returns the bytes of the key's peer ID: the multihash, with SHA-256, of
 // the public key in the protobuf message of libp2p.
 func keyHash(key *ecdsa.PublicKey) ([]byte, error) {
