@@ -212,6 +212,8 @@ message CreateDeviceCARequest {
 message CreateDeviceCAResponse {
   bytes ca_certificate_der = 1;
   bytes device_certificate_der = 2;
+  // Whether the machine has an owner, for Discovery.StartBroadcast.
+  AdoptionState adoption_state = 3;
 }
 
 message IdentityResponse {
