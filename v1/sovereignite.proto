@@ -214,6 +214,8 @@ message CreateDeviceCAResponse {
   bytes device_certificate_der = 2;
   // Whether the machine has an owner, for Discovery.StartBroadcast.
   AdoptionState adoption_state = 3;
+  // The CA below ca_certificate_der that signed device_certificate_der.
+  bytes issuing_ca_certificate_der = 5;
 }
 
 message IdentityResponse {

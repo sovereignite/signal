@@ -1348,8 +1348,10 @@ type CreateDeviceCAResponse struct {
 	DeviceCertificateDer []byte                 `protobuf:"bytes,2,opt,name=device_certificate_der,json=deviceCertificateDer,proto3" json:"device_certificate_der,omitempty"`
 	// Whether the machine has an owner, for Discovery.StartBroadcast.
 	AdoptionState AdoptionState `protobuf:"varint,3,opt,name=adoption_state,json=adoptionState,proto3,enum=sovereignite.v1.AdoptionState" json:"adoption_state,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The CA below ca_certificate_der that signed device_certificate_der.
+	IssuingCaCertificateDer []byte `protobuf:"bytes,5,opt,name=issuing_ca_certificate_der,json=issuingCaCertificateDer,proto3" json:"issuing_ca_certificate_der,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *CreateDeviceCAResponse) Reset() {
@@ -1401,6 +1403,13 @@ func (x *CreateDeviceCAResponse) GetAdoptionState() AdoptionState {
 		return x.AdoptionState
 	}
 	return AdoptionState_ADOPTION_STATE_UNSPECIFIED
+}
+
+func (x *CreateDeviceCAResponse) GetIssuingCaCertificateDer() []byte {
+	if x != nil {
+		return x.IssuingCaCertificateDer
+	}
+	return nil
 }
 
 type IdentityResponse struct {
@@ -2742,11 +2751,12 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x03ula\x18\x01 \x01(\tR\x03ula\"M\n" +
 	"\x15CreateDeviceCARequest\x12\x1b\n" +
 	"\tipns_name\x18\x01 \x01(\tR\bipnsName\x12\x17\n" +
-	"\apeer_id\x18\x02 \x01(\tR\x06peerId\"\xc3\x01\n" +
+	"\apeer_id\x18\x02 \x01(\tR\x06peerId\"\x80\x02\n" +
 	"\x16CreateDeviceCAResponse\x12,\n" +
 	"\x12ca_certificate_der\x18\x01 \x01(\fR\x10caCertificateDer\x124\n" +
 	"\x16device_certificate_der\x18\x02 \x01(\fR\x14deviceCertificateDer\x12E\n" +
-	"\x0eadoption_state\x18\x03 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\"O\n" +
+	"\x0eadoption_state\x18\x03 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\x12;\n" +
+	"\x1aissuing_ca_certificate_der\x18\x05 \x01(\fR\x17issuingCaCertificateDer\"O\n" +
 	"\x10IdentityResponse\x12;\n" +
 	"\bidentity\x18\x01 \x01(\v2\x1f.sovereignite.v1.DeviceIdentityR\bidentity\"8\n" +
 	"\x13TrustDomainResponse\x12!\n" +
