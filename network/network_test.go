@@ -681,6 +681,133 @@ func TestOpenPortReturnsTheSamePort(t *testing.T) {
 	}
 }
 
+func TestOpenReturnsTheSameNumber(t *testing.T) {
+	config := newMachine(t, nil).config
+	config.Service = ""
+	port, err := NewPort(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(port.Close)
+	first, err := port.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := port.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if open := port.listener.Addr().(*net.TCPAddr).Port; first != uint32(open) || second != first {
+		t.Errorf("Open() = %d, then %d, want %d", first, second, open)
+	}
+	port.Close()
+	if number, err := port.Open(); err == nil {
+		t.Errorf("Open() after Close() = %d", number)
+	}
+}
+
+// named is admiralty. It keeps the name of its caller.
+type named struct {
+	pb.UnimplementedTrustServer
+
+	name string
+	err  error
+}
+
+func (s *named) AdoptDevice(ctx context.Context, _ *pb.AdoptDeviceRequest) (*pb.AdoptDeviceResponse, error) {
+	s.name, s.err = Application(ctx)
+	return &pb.AdoptDeviceResponse{}, nil
+}
+
+func TestApplicationIsTheCaller(t *testing.T) {
+	service := &named{}
+	m := newMachine(t, func(m *machine) {
+		m.config.Register = func(server *grpc.Server) { pb.RegisterTrustServer(server, service) }
+	})
+	for range 2 {
+		key := newKey(t)
+		if err := adopt(t, m.dialAs(t, key)); err != nil {
+			t.Fatal(err)
+		}
+		if want := nameOf(t, key); service.err != nil || service.name != want {
+			t.Errorf("Application() = %q, %v, want %q", service.name, service.err, want)
+		}
+	}
+	for name, ctx := range map[string]context.Context{
+		"a caller":      t.Context(),
+		"TLS":           peer.NewContext(t.Context(), &peer.Peer{Addr: &net.UnixAddr{}}),
+		"a certificate": peer.NewContext(t.Context(), &peer.Peer{AuthInfo: credentials.TLSInfo{}}),
+	} {
+		if got, err := Application(ctx); status.Code(err) != codes.Unauthenticated || got != "" {
+			t.Errorf("Application() without %s = %q, %v, want Unauthenticated", name, got, err)
+		}
+	}
+}
+
+// portKeys is armory with these certificates for the port.
+type portKeys struct {
+	pb.KeysClient
+
+	key   *ecdsa.PrivateKey
+	chain [][]byte
+	err   error
+}
+
+func (k *portKeys) GetPortCertificate(
+	context.Context, *emptypb.Empty, ...grpc.CallOption,
+) (*pb.GetPortCertificateResponse, error) {
+	return &pb.GetPortCertificateResponse{CertificateChainDer: k.chain}, k.err
+}
+
+func (k *portKeys) SignHandshake(
+	ctx context.Context, request *pb.SignHandshakeRequest, _ ...grpc.CallOption,
+) (*pb.SignHandshakeResponse, error) {
+	signature, err := signWith(k.key)(ctx, request.GetTranscriptHash())
+	return &pb.SignHandshakeResponse{Signature: signature}, err
+}
+
+func TestPortCertificate(t *testing.T) {
+	t.Parallel()
+	armory := &portKeys{key: newKey(t)}
+	certificate := PortCertificate(armory)
+
+	first, err := certificate(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := certificate(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(first.Certificate[0], second.Certificate[0]) {
+		t.Error("two connections got different temporary certificates")
+	}
+
+	armory.chain = [][]byte{application(t, armory.key).Certificate[0], {1}}
+	shown, err := certificate(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.EqualFunc(shown.Certificate, armory.chain, bytes.Equal) ||
+		!armory.key.PublicKey.Equal(shown.Leaf.PublicKey) {
+		t.Error("the port does not show armory's certificates")
+	}
+	message := slices.Concat(serverHandshakeText, make([]byte, 32))
+	signature, err := crypto.SignMessage(shown.PrivateKey.(crypto.Signer), rand.Reader, message, crypto.SHA256)
+	if digest := sha256.Sum256(message); err != nil || !ecdsa.VerifyASN1(&armory.key.PublicKey, digest[:], signature) {
+		t.Errorf("the handshake is not signed with armory's key: %v", err)
+	}
+
+	armory.err = pb.NewError(codes.FailedPrecondition, "not prepared", &pb.ErrorDetail{
+		Reason: pb.ErrorReason_ERROR_REASON_KEY_HARDWARE_NOT_PREPARED,
+	})
+	got, err := certificate(t.Context())
+	if got != nil ||
+		pb.ErrorDetailOf(err).GetReason() != pb.ErrorReason_ERROR_REASON_KEY_HARDWARE_NOT_PREPARED {
+		t.Errorf("the certificate after an error of armory = %v, %v", got, err)
+	}
+}
+
 func TestWithoutListenThePortTakesIPv4AndIPv6(t *testing.T) {
 	m := newMachine(t, func(m *machine) {
 		config := m.config
@@ -735,7 +862,6 @@ func TestNewPortNeedsEveryField(t *testing.T) {
 		t.Errorf("the time limit is %v, want 10 seconds", port.limit)
 	}
 	for name, remove := range map[string]func(*Config){
-		"Service":     func(c *Config) { c.Service = "" },
 		"Register":    func(c *Config) { c.Register = nil },
 		"Calls":       func(c *Config) { c.Calls = nil },
 		"Certificate": func(c *Config) { c.Certificate = nil },

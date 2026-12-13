@@ -20,6 +20,7 @@ import (
 	"math/big"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -69,7 +70,7 @@ func CheckApplication(certificate *x509.Certificate) (string, error) {
 }
 
 // TemporaryCertificate makes a key that is only in memory and a certificate without
-// a name for it. armory answers with it while the machine has no identity key.
+// a name for it. The port shows it while the machine has no identity key.
 func TemporaryCertificate() (*tls.Certificate, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -91,6 +92,32 @@ func TemporaryCertificate() (*tls.Certificate, error) {
 	return &tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}, nil
 }
 
+// PortCertificate returns a Config.Certificate with the certificates and the key
+// that armory has for the port. While armory has none, it is a temporary
+// certificate, the same one for every connection.
+func PortCertificate(keys pb.KeysClient) func(context.Context) (*tls.Certificate, error) {
+	temporary := sync.OnceValues(TemporaryCertificate)
+	machine := MachineCertificate(
+		func(ctx context.Context) ([][]byte, error) {
+			answer, err := keys.GetPortCertificate(ctx, &emptypb.Empty{})
+			if err != nil {
+				return nil, fmt.Errorf("ask armory for the certificate of the port: %w", err)
+			}
+			return answer.GetCertificateChainDer(), nil
+		},
+		Sign(keys),
+	)
+	return func(ctx context.Context) (*tls.Certificate, error) {
+		certificate, err := machine(ctx)
+		if errors.Is(err, errNoCertificate) {
+			return temporary()
+		}
+		return certificate, err
+	}
+}
+
+var errNoCertificate = errors.New("the machine has no certificate")
+
 // MachineCertificate returns a Config.Certificate for the machine's identity key.
 // chain returns the certificates, first the one of the identity key. sign is
 // armory's SignHandshake.
@@ -105,7 +132,7 @@ func MachineCertificate(
 			return nil, err
 		}
 		if len(certificates) == 0 {
-			return nil, errors.New("the machine has no certificate")
+			return nil, errNoCertificate
 		}
 		machine, err := x509.ParseCertificate(certificates[0])
 		if err != nil {

@@ -2,7 +2,7 @@
 //
 // Copyright (C) 2026 Sovereignite contributors
 
-// Package network answers the user's application on a TCP port of a service. The
+// Package network answers the user's application on a TCP port. The
 // comment at the top of v1/sovereignite.proto says who may call and how both sides
 // prove their keys.
 package network
@@ -33,9 +33,10 @@ import (
 const waitLimit = 10 * time.Second
 
 // Config says what a port answers, with which key, and to whom. Listen and Local
-// are for tests, and every other field is needed.
+// are for tests, Service is only for OpenPort, and every other field is needed.
 type Config struct {
-	// Service is the name of the service, as in socket.Path.
+	// Service is the name of the service, as in socket.Path. It is empty for a port
+	// that Open opens.
 	Service string
 	// Register registers the service's calls, as for socket.Serve.
 	Register func(*grpc.Server)
@@ -88,9 +89,9 @@ type Port struct {
 	number   uint32
 }
 
-// NewPort returns the port of a service. OpenPort opens it.
+// NewPort returns the port of a service. Open or OpenPort opens it.
 func NewPort(config Config) (*Port, error) {
-	if config.Service == "" || config.Register == nil || len(config.Calls) == 0 ||
+	if config.Register == nil || len(config.Calls) == 0 ||
 		config.Certificate == nil || config.Owner == nil {
 		return nil, errors.New("the configuration of the network port is incomplete")
 	}
@@ -103,6 +104,13 @@ func NewPort(config Config) (*Port, error) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Port{config: config, ctx: ctx, cancel: cancel, limit: waitLimit}, nil
+}
+
+// Open opens the port and returns its number. If it is open already, the number
+// stays the same.
+func (p *Port) Open() (uint32, error) {
+	answer, err := p.OpenPort(p.ctx, &emptypb.Empty{})
+	return answer.GetPort(), err
 }
 
 // OpenPort implements the NetworkPort service. The first call opens the port.
@@ -208,20 +216,30 @@ func refuseCall(method string) error {
 	return status.Errorf(codes.Unimplemented, "%s is not answered on the network", method)
 }
 
-// checkCaller refuses everybody but the owner. Without an owner it refuses callers
-// from outside the machine's local network.
-func (p *Port) checkCaller(ctx context.Context) error {
+// Application returns the SPIFFE ID of the application that makes a call. ctx is the
+// one of the call.
+func Application(ctx context.Context) (string, error) {
 	caller, ok := peer.FromContext(ctx)
 	if !ok {
-		return status.Error(codes.Unauthenticated, "the caller is not known")
+		return "", status.Error(codes.Unauthenticated, "the caller is not known")
 	}
 	connection, ok := caller.AuthInfo.(credentials.TLSInfo)
 	if !ok || len(connection.State.PeerCertificates) == 0 {
-		return status.Error(codes.Unauthenticated, "the caller has no certificate")
+		return "", status.Error(codes.Unauthenticated, "the caller has no certificate")
 	}
 	name, err := CheckApplication(connection.State.PeerCertificates[0])
 	if err != nil {
-		return status.Error(codes.Unauthenticated, err.Error())
+		return "", status.Error(codes.Unauthenticated, err.Error())
+	}
+	return name, nil
+}
+
+// checkCaller refuses everybody but the owner. Without an owner it refuses callers
+// from outside the machine's local network.
+func (p *Port) checkCaller(ctx context.Context) error {
+	name, err := Application(ctx)
+	if err != nil {
+		return err
 	}
 	owner, err := p.owner(ctx)
 	if err != nil {
@@ -233,6 +251,8 @@ func (p *Port) checkCaller(ctx context.Context) error {
 		}
 		return nil
 	}
+	// Application has found the caller.
+	caller, _ := peer.FromContext(ctx)
 	local, err := p.config.Local(caller.LocalAddr, caller.Addr)
 	if err != nil {
 		return status.Errorf(codes.Unavailable, "read the machine's networks: %v", err)
