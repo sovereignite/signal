@@ -34,7 +34,7 @@ service Address {
 }
 
 service Discovery {
-  // StartBroadcast announces the identity in the request.
+  // StartBroadcast announces the identity and the adoption port in the request.
   rpc StartBroadcast(StartBroadcastRequest) returns (google.protobuf.Empty);
   rpc StopBroadcast(google.protobuf.Empty) returns (google.protobuf.Empty);
   rpc ListDevices(google.protobuf.Empty) returns (ListDevicesResponse);
@@ -215,6 +215,9 @@ message CreateDeviceCAResponse {
   bytes device_certificate_der = 2;
   // Whether the machine has an owner, for Discovery.StartBroadcast.
   AdoptionState adoption_state = 3;
+  // The TCP port on which the Trust service takes AdoptDevice, for
+  // Discovery.StartBroadcast. The kernel picks it when the service starts.
+  uint32 adoption_port = 4;
   // The CA below ca_certificate_der that signed device_certificate_der.
   bytes issuing_ca_certificate_der = 5;
 }
@@ -230,6 +233,8 @@ message TrustDomainResponse {
 message StartBroadcastRequest {
   string ipns_name = 1;
   AdoptionState adoption_state = 2;
+  // The adoption_port of CreateDeviceCAResponse.
+  uint32 adoption_port = 3;
 }
 
 message DiscoveredDevice {

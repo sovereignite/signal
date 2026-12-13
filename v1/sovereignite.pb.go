@@ -1348,6 +1348,9 @@ type CreateDeviceCAResponse struct {
 	DeviceCertificateDer []byte                 `protobuf:"bytes,2,opt,name=device_certificate_der,json=deviceCertificateDer,proto3" json:"device_certificate_der,omitempty"`
 	// Whether the machine has an owner, for Discovery.StartBroadcast.
 	AdoptionState AdoptionState `protobuf:"varint,3,opt,name=adoption_state,json=adoptionState,proto3,enum=sovereignite.v1.AdoptionState" json:"adoption_state,omitempty"`
+	// The TCP port on which the Trust service takes AdoptDevice, for
+	// Discovery.StartBroadcast. The kernel picks it when the service starts.
+	AdoptionPort uint32 `protobuf:"varint,4,opt,name=adoption_port,json=adoptionPort,proto3" json:"adoption_port,omitempty"`
 	// The CA below ca_certificate_der that signed device_certificate_der.
 	IssuingCaCertificateDer []byte `protobuf:"bytes,5,opt,name=issuing_ca_certificate_der,json=issuingCaCertificateDer,proto3" json:"issuing_ca_certificate_der,omitempty"`
 	unknownFields           protoimpl.UnknownFields
@@ -1403,6 +1406,13 @@ func (x *CreateDeviceCAResponse) GetAdoptionState() AdoptionState {
 		return x.AdoptionState
 	}
 	return AdoptionState_ADOPTION_STATE_UNSPECIFIED
+}
+
+func (x *CreateDeviceCAResponse) GetAdoptionPort() uint32 {
+	if x != nil {
+		return x.AdoptionPort
+	}
+	return 0
 }
 
 func (x *CreateDeviceCAResponse) GetIssuingCaCertificateDer() []byte {
@@ -1504,6 +1514,8 @@ type StartBroadcastRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	IpnsName      string                 `protobuf:"bytes,1,opt,name=ipns_name,json=ipnsName,proto3" json:"ipns_name,omitempty"`
 	AdoptionState AdoptionState          `protobuf:"varint,2,opt,name=adoption_state,json=adoptionState,proto3,enum=sovereignite.v1.AdoptionState" json:"adoption_state,omitempty"`
+	// The adoption_port of CreateDeviceCAResponse.
+	AdoptionPort  uint32 `protobuf:"varint,3,opt,name=adoption_port,json=adoptionPort,proto3" json:"adoption_port,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1550,6 +1562,13 @@ func (x *StartBroadcastRequest) GetAdoptionState() AdoptionState {
 		return x.AdoptionState
 	}
 	return AdoptionState_ADOPTION_STATE_UNSPECIFIED
+}
+
+func (x *StartBroadcastRequest) GetAdoptionPort() uint32 {
+	if x != nil {
+		return x.AdoptionPort
+	}
+	return 0
 }
 
 type DiscoveredDevice struct {
@@ -2751,19 +2770,21 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x03ula\x18\x01 \x01(\tR\x03ula\"M\n" +
 	"\x15CreateDeviceCARequest\x12\x1b\n" +
 	"\tipns_name\x18\x01 \x01(\tR\bipnsName\x12\x17\n" +
-	"\apeer_id\x18\x02 \x01(\tR\x06peerId\"\x80\x02\n" +
+	"\apeer_id\x18\x02 \x01(\tR\x06peerId\"\xa5\x02\n" +
 	"\x16CreateDeviceCAResponse\x12,\n" +
 	"\x12ca_certificate_der\x18\x01 \x01(\fR\x10caCertificateDer\x124\n" +
 	"\x16device_certificate_der\x18\x02 \x01(\fR\x14deviceCertificateDer\x12E\n" +
-	"\x0eadoption_state\x18\x03 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\x12;\n" +
+	"\x0eadoption_state\x18\x03 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\x12#\n" +
+	"\radoption_port\x18\x04 \x01(\rR\fadoptionPort\x12;\n" +
 	"\x1aissuing_ca_certificate_der\x18\x05 \x01(\fR\x17issuingCaCertificateDer\"O\n" +
 	"\x10IdentityResponse\x12;\n" +
 	"\bidentity\x18\x01 \x01(\v2\x1f.sovereignite.v1.DeviceIdentityR\bidentity\"8\n" +
 	"\x13TrustDomainResponse\x12!\n" +
-	"\ftrust_domain\x18\x01 \x01(\tR\vtrustDomain\"{\n" +
+	"\ftrust_domain\x18\x01 \x01(\tR\vtrustDomain\"\xa0\x01\n" +
 	"\x15StartBroadcastRequest\x12\x1b\n" +
 	"\tipns_name\x18\x01 \x01(\tR\bipnsName\x12E\n" +
-	"\x0eadoption_state\x18\x02 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\"\xd4\x01\n" +
+	"\x0eadoption_state\x18\x02 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\x12#\n" +
+	"\radoption_port\x18\x03 \x01(\rR\fadoptionPort\"\xd4\x01\n" +
 	"\x10DiscoveredDevice\x12;\n" +
 	"\bidentity\x18\x01 \x01(\v2\x1f.sovereignite.v1.DeviceIdentityR\bidentity\x12E\n" +
 	"\x0eadoption_state\x18\x02 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\x12<\n" +

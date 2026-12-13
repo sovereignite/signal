@@ -505,7 +505,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DiscoveryClient interface {
-	// StartBroadcast announces the identity in the request.
+	// StartBroadcast announces the identity and the adoption port in the request.
 	StartBroadcast(ctx context.Context, in *StartBroadcastRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	StopBroadcast(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ListDevices(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListDevicesResponse, error)
@@ -553,7 +553,7 @@ func (c *discoveryClient) ListDevices(ctx context.Context, in *emptypb.Empty, op
 // All implementations must embed UnimplementedDiscoveryServer
 // for forward compatibility.
 type DiscoveryServer interface {
-	// StartBroadcast announces the identity in the request.
+	// StartBroadcast announces the identity and the adoption port in the request.
 	StartBroadcast(context.Context, *StartBroadcastRequest) (*emptypb.Empty, error)
 	StopBroadcast(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	ListDevices(context.Context, *emptypb.Empty) (*ListDevicesResponse, error)
