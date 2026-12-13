@@ -27,19 +27,25 @@ const (
 	Keys_CreateKeys_FullMethodName       = "/sovereignite.v1.Keys/CreateKeys"
 	Keys_GetKey_FullMethodName           = "/sovereignite.v1.Keys/GetKey"
 	Keys_IssueCertificate_FullMethodName = "/sovereignite.v1.Keys/IssueCertificate"
+	Keys_SignHandshake_FullMethodName    = "/sovereignite.v1.Keys/SignHandshake"
 )
 
 // KeysClient is the client API for Keys service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// Keys is the only service that talks to the TPM. Every other service asks it
-// for public keys and certificates.
+// Keys is the only service that talks to the TPM or HSM. Every other service
+// asks it for public keys, certificates and the signature of a TLS handshake.
 type KeysClient interface {
 	// CreateKeys creates every device key, or returns the ones that exist.
 	CreateKeys(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*CreateKeysResponse, error)
 	GetKey(ctx context.Context, in *GetKeyRequest, opts ...grpc.CallOption) (*DeviceKey, error)
 	IssueCertificate(ctx context.Context, in *IssueCertificateRequest, opts ...grpc.CallOption) (*IssueCertificateResponse, error)
+	// SignHandshake signs the CertificateVerify message of a TLS 1.3 server
+	// (RFC 8446, section 4.4.3) with the machine's identity key. The Keys service
+	// puts the fixed text for servers in front of the hash itself, so that the
+	// signature is good for nothing else.
+	SignHandshake(ctx context.Context, in *SignHandshakeRequest, opts ...grpc.CallOption) (*SignHandshakeResponse, error)
 }
 
 type keysClient struct {
@@ -80,17 +86,32 @@ func (c *keysClient) IssueCertificate(ctx context.Context, in *IssueCertificateR
 	return out, nil
 }
 
+func (c *keysClient) SignHandshake(ctx context.Context, in *SignHandshakeRequest, opts ...grpc.CallOption) (*SignHandshakeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SignHandshakeResponse)
+	err := c.cc.Invoke(ctx, Keys_SignHandshake_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // KeysServer is the server API for Keys service.
 // All implementations must embed UnimplementedKeysServer
 // for forward compatibility.
 //
-// Keys is the only service that talks to the TPM. Every other service asks it
-// for public keys and certificates.
+// Keys is the only service that talks to the TPM or HSM. Every other service
+// asks it for public keys, certificates and the signature of a TLS handshake.
 type KeysServer interface {
 	// CreateKeys creates every device key, or returns the ones that exist.
 	CreateKeys(context.Context, *emptypb.Empty) (*CreateKeysResponse, error)
 	GetKey(context.Context, *GetKeyRequest) (*DeviceKey, error)
 	IssueCertificate(context.Context, *IssueCertificateRequest) (*IssueCertificateResponse, error)
+	// SignHandshake signs the CertificateVerify message of a TLS 1.3 server
+	// (RFC 8446, section 4.4.3) with the machine's identity key. The Keys service
+	// puts the fixed text for servers in front of the hash itself, so that the
+	// signature is good for nothing else.
+	SignHandshake(context.Context, *SignHandshakeRequest) (*SignHandshakeResponse, error)
 	mustEmbedUnimplementedKeysServer()
 }
 
@@ -109,6 +130,9 @@ func (UnimplementedKeysServer) GetKey(context.Context, *GetKeyRequest) (*DeviceK
 }
 func (UnimplementedKeysServer) IssueCertificate(context.Context, *IssueCertificateRequest) (*IssueCertificateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method IssueCertificate not implemented")
+}
+func (UnimplementedKeysServer) SignHandshake(context.Context, *SignHandshakeRequest) (*SignHandshakeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SignHandshake not implemented")
 }
 func (UnimplementedKeysServer) mustEmbedUnimplementedKeysServer() {}
 func (UnimplementedKeysServer) testEmbeddedByValue()              {}
@@ -185,6 +209,24 @@ func _Keys_IssueCertificate_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Keys_SignHandshake_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignHandshakeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeysServer).SignHandshake(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Keys_SignHandshake_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeysServer).SignHandshake(ctx, req.(*SignHandshakeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Keys_ServiceDesc is the grpc.ServiceDesc for Keys service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -203,6 +245,10 @@ var Keys_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "IssueCertificate",
 			Handler:    _Keys_IssueCertificate_Handler,
+		},
+		{
+			MethodName: "SignHandshake",
+			Handler:    _Keys_SignHandshake_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

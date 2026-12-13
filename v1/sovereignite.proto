@@ -11,13 +11,18 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 
-// Keys is the only service that talks to the TPM. Every other service asks it
-// for public keys and certificates.
+// Keys is the only service that talks to the TPM or HSM. Every other service
+// asks it for public keys, certificates and the signature of a TLS handshake.
 service Keys {
   // CreateKeys creates every device key, or returns the ones that exist.
   rpc CreateKeys(google.protobuf.Empty) returns (CreateKeysResponse);
   rpc GetKey(GetKeyRequest) returns (DeviceKey);
   rpc IssueCertificate(IssueCertificateRequest) returns (IssueCertificateResponse);
+  // SignHandshake signs the CertificateVerify message of a TLS 1.3 server
+  // (RFC 8446, section 4.4.3) with the machine's identity key. The Keys service
+  // puts the fixed text for servers in front of the hash itself, so that the
+  // signature is good for nothing else.
+  rpc SignHandshake(SignHandshakeRequest) returns (SignHandshakeResponse);
 }
 
 service Identity {
@@ -166,6 +171,17 @@ message IssueCertificateRequest {
 
 message IssueCertificateResponse {
   bytes certificate_der = 1;
+}
+
+message SignHandshakeRequest {
+  // The hash of the handshake up to the server's certificate: 32 bytes of
+  // SHA-256 or 48 bytes of SHA-384, as the connection's cipher suite says.
+  bytes transcript_hash = 1;
+}
+
+message SignHandshakeResponse {
+  // In the encoding of TLS: ASN.1 DER for an ECDSA key.
+  bytes signature = 1;
 }
 
 message IdentityCondition {
