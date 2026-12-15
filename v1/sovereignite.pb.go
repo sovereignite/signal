@@ -4131,9 +4131,10 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x1bBOOTSTRAP_STATE_NOT_STARTED\x10\x01\x12\x1f\n" +
 	"\x1bBOOTSTRAP_STATE_IN_PROGRESS\x10\x02\x12\x1c\n" +
 	"\x18BOOTSTRAP_STATE_COMPLETE\x10\x03\x12\x1a\n" +
-	"\x16BOOTSTRAP_STATE_FAILED\x10\x042\x8b\x01\n" +
+	"\x16BOOTSTRAP_STATE_FAILED\x10\x042\xd2\x01\n" +
 	"\x05Setup\x12A\n" +
-	"\tGetStatus\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.SetupStatus\x12?\n" +
+	"\tGetStatus\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.SetupStatus\x12E\n" +
+	"\vWatchStatus\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.SetupStatus0\x01\x12?\n" +
 	"\x05SetUp\x12\x16.google.protobuf.Empty\x1a\x1e.sovereignite.v1.SetUpResponse2O\n" +
 	"\vNetworkPort\x12@\n" +
 	"\bOpenPort\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.ServicePort2\xdf\x03\n" +
@@ -4314,71 +4315,73 @@ var file_v1_sovereignite_proto_depIdxs = []int32{
 	60, // 50: sovereignite.v1.IssueJWTRequest.credential:type_name -> sovereignite.v1.PresentedCredential
 	66, // 51: sovereignite.v1.IssueJWTResponse.expires_at:type_name -> google.protobuf.Timestamp
 	67, // 52: sovereignite.v1.Setup.GetStatus:input_type -> google.protobuf.Empty
-	67, // 53: sovereignite.v1.Setup.SetUp:input_type -> google.protobuf.Empty
-	67, // 54: sovereignite.v1.NetworkPort.OpenPort:input_type -> google.protobuf.Empty
-	67, // 55: sovereignite.v1.KeyHardware.GetKeyHardware:input_type -> google.protobuf.Empty
-	27, // 56: sovereignite.v1.KeyHardware.PrepareKeyHardware:input_type -> sovereignite.v1.PrepareKeyHardwareRequest
-	28, // 57: sovereignite.v1.KeyHardware.UnlockKeyHardware:input_type -> sovereignite.v1.UnlockKeyHardwareRequest
-	29, // 58: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:input_type -> sovereignite.v1.ResetKeyHardwarePINRequest
-	67, // 59: sovereignite.v1.KeyHardware.WatchKeyHardware:input_type -> google.protobuf.Empty
-	67, // 60: sovereignite.v1.Keys.CreateKeys:input_type -> google.protobuf.Empty
-	17, // 61: sovereignite.v1.Keys.GetKey:input_type -> sovereignite.v1.GetKeyRequest
-	19, // 62: sovereignite.v1.Keys.IssueCertificate:input_type -> sovereignite.v1.IssueCertificateRequest
-	67, // 63: sovereignite.v1.Keys.GetPortCertificate:input_type -> google.protobuf.Empty
-	22, // 64: sovereignite.v1.Keys.SignHandshake:input_type -> sovereignite.v1.SignHandshakeRequest
-	33, // 65: sovereignite.v1.Identity.CreateIdentity:input_type -> sovereignite.v1.CreateIdentityRequest
-	67, // 66: sovereignite.v1.Identity.GetIdentity:input_type -> google.protobuf.Empty
-	67, // 67: sovereignite.v1.Identity.GetTrustDomain:input_type -> google.protobuf.Empty
-	35, // 68: sovereignite.v1.Address.DeriveULA:input_type -> sovereignite.v1.DeriveULARequest
-	45, // 69: sovereignite.v1.Discovery.StartBroadcast:input_type -> sovereignite.v1.StartBroadcastRequest
-	67, // 70: sovereignite.v1.Discovery.StopBroadcast:input_type -> google.protobuf.Empty
-	67, // 71: sovereignite.v1.Discovery.ListDevices:input_type -> google.protobuf.Empty
-	37, // 72: sovereignite.v1.Trust.CreateDeviceCA:input_type -> sovereignite.v1.CreateDeviceCARequest
-	67, // 73: sovereignite.v1.Trust.GetOwner:input_type -> google.protobuf.Empty
-	67, // 74: sovereignite.v1.Trust.GetMachineCertificate:input_type -> google.protobuf.Empty
-	41, // 75: sovereignite.v1.Trust.IssueMeshCA:input_type -> sovereignite.v1.IssueMeshCARequest
-	50, // 76: sovereignite.v1.Trust.AdoptDevice:input_type -> sovereignite.v1.AdoptDeviceRequest
-	67, // 77: sovereignite.v1.Trust.GetTrustRelationships:input_type -> google.protobuf.Empty
-	53, // 78: sovereignite.v1.Trust.RevokeTrust:input_type -> sovereignite.v1.RevokeTrustRequest
-	54, // 79: sovereignite.v1.Trust.Federate:input_type -> sovereignite.v1.FederateRequest
-	67, // 80: sovereignite.v1.Bootstrap.GetStatus:input_type -> google.protobuf.Empty
-	57, // 81: sovereignite.v1.Bootstrap.StartBootstrap:input_type -> sovereignite.v1.StartBootstrapRequest
-	61, // 82: sovereignite.v1.KeyValidation.ValidateKey:input_type -> sovereignite.v1.ValidateKeyRequest
-	64, // 83: sovereignite.v1.KeyValidation.IssueJWT:input_type -> sovereignite.v1.IssueJWTRequest
-	9,  // 84: sovereignite.v1.Setup.GetStatus:output_type -> sovereignite.v1.SetupStatus
-	10, // 85: sovereignite.v1.Setup.SetUp:output_type -> sovereignite.v1.SetUpResponse
-	30, // 86: sovereignite.v1.NetworkPort.OpenPort:output_type -> sovereignite.v1.ServicePort
-	25, // 87: sovereignite.v1.KeyHardware.GetKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 88: sovereignite.v1.KeyHardware.PrepareKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 89: sovereignite.v1.KeyHardware.UnlockKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 90: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 91: sovereignite.v1.KeyHardware.WatchKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	16, // 92: sovereignite.v1.Keys.CreateKeys:output_type -> sovereignite.v1.CreateKeysResponse
-	15, // 93: sovereignite.v1.Keys.GetKey:output_type -> sovereignite.v1.DeviceKey
-	20, // 94: sovereignite.v1.Keys.IssueCertificate:output_type -> sovereignite.v1.IssueCertificateResponse
-	21, // 95: sovereignite.v1.Keys.GetPortCertificate:output_type -> sovereignite.v1.GetPortCertificateResponse
-	23, // 96: sovereignite.v1.Keys.SignHandshake:output_type -> sovereignite.v1.SignHandshakeResponse
-	34, // 97: sovereignite.v1.Identity.CreateIdentity:output_type -> sovereignite.v1.CreateIdentityResponse
-	43, // 98: sovereignite.v1.Identity.GetIdentity:output_type -> sovereignite.v1.IdentityResponse
-	44, // 99: sovereignite.v1.Identity.GetTrustDomain:output_type -> sovereignite.v1.TrustDomainResponse
-	36, // 100: sovereignite.v1.Address.DeriveULA:output_type -> sovereignite.v1.DeriveULAResponse
-	67, // 101: sovereignite.v1.Discovery.StartBroadcast:output_type -> google.protobuf.Empty
-	67, // 102: sovereignite.v1.Discovery.StopBroadcast:output_type -> google.protobuf.Empty
-	47, // 103: sovereignite.v1.Discovery.ListDevices:output_type -> sovereignite.v1.ListDevicesResponse
-	38, // 104: sovereignite.v1.Trust.CreateDeviceCA:output_type -> sovereignite.v1.CreateDeviceCAResponse
-	39, // 105: sovereignite.v1.Trust.GetOwner:output_type -> sovereignite.v1.GetOwnerResponse
-	40, // 106: sovereignite.v1.Trust.GetMachineCertificate:output_type -> sovereignite.v1.GetMachineCertificateResponse
-	42, // 107: sovereignite.v1.Trust.IssueMeshCA:output_type -> sovereignite.v1.IssueMeshCAResponse
-	51, // 108: sovereignite.v1.Trust.AdoptDevice:output_type -> sovereignite.v1.AdoptDeviceResponse
-	52, // 109: sovereignite.v1.Trust.GetTrustRelationships:output_type -> sovereignite.v1.TrustRelationshipsResponse
-	67, // 110: sovereignite.v1.Trust.RevokeTrust:output_type -> google.protobuf.Empty
-	55, // 111: sovereignite.v1.Trust.Federate:output_type -> sovereignite.v1.FederateResponse
-	56, // 112: sovereignite.v1.Bootstrap.GetStatus:output_type -> sovereignite.v1.BootstrapStatus
-	59, // 113: sovereignite.v1.Bootstrap.StartBootstrap:output_type -> sovereignite.v1.StartBootstrapResponse
-	63, // 114: sovereignite.v1.KeyValidation.ValidateKey:output_type -> sovereignite.v1.ValidateKeyResponse
-	65, // 115: sovereignite.v1.KeyValidation.IssueJWT:output_type -> sovereignite.v1.IssueJWTResponse
-	84, // [84:116] is the sub-list for method output_type
-	52, // [52:84] is the sub-list for method input_type
+	67, // 53: sovereignite.v1.Setup.WatchStatus:input_type -> google.protobuf.Empty
+	67, // 54: sovereignite.v1.Setup.SetUp:input_type -> google.protobuf.Empty
+	67, // 55: sovereignite.v1.NetworkPort.OpenPort:input_type -> google.protobuf.Empty
+	67, // 56: sovereignite.v1.KeyHardware.GetKeyHardware:input_type -> google.protobuf.Empty
+	27, // 57: sovereignite.v1.KeyHardware.PrepareKeyHardware:input_type -> sovereignite.v1.PrepareKeyHardwareRequest
+	28, // 58: sovereignite.v1.KeyHardware.UnlockKeyHardware:input_type -> sovereignite.v1.UnlockKeyHardwareRequest
+	29, // 59: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:input_type -> sovereignite.v1.ResetKeyHardwarePINRequest
+	67, // 60: sovereignite.v1.KeyHardware.WatchKeyHardware:input_type -> google.protobuf.Empty
+	67, // 61: sovereignite.v1.Keys.CreateKeys:input_type -> google.protobuf.Empty
+	17, // 62: sovereignite.v1.Keys.GetKey:input_type -> sovereignite.v1.GetKeyRequest
+	19, // 63: sovereignite.v1.Keys.IssueCertificate:input_type -> sovereignite.v1.IssueCertificateRequest
+	67, // 64: sovereignite.v1.Keys.GetPortCertificate:input_type -> google.protobuf.Empty
+	22, // 65: sovereignite.v1.Keys.SignHandshake:input_type -> sovereignite.v1.SignHandshakeRequest
+	33, // 66: sovereignite.v1.Identity.CreateIdentity:input_type -> sovereignite.v1.CreateIdentityRequest
+	67, // 67: sovereignite.v1.Identity.GetIdentity:input_type -> google.protobuf.Empty
+	67, // 68: sovereignite.v1.Identity.GetTrustDomain:input_type -> google.protobuf.Empty
+	35, // 69: sovereignite.v1.Address.DeriveULA:input_type -> sovereignite.v1.DeriveULARequest
+	45, // 70: sovereignite.v1.Discovery.StartBroadcast:input_type -> sovereignite.v1.StartBroadcastRequest
+	67, // 71: sovereignite.v1.Discovery.StopBroadcast:input_type -> google.protobuf.Empty
+	67, // 72: sovereignite.v1.Discovery.ListDevices:input_type -> google.protobuf.Empty
+	37, // 73: sovereignite.v1.Trust.CreateDeviceCA:input_type -> sovereignite.v1.CreateDeviceCARequest
+	67, // 74: sovereignite.v1.Trust.GetOwner:input_type -> google.protobuf.Empty
+	67, // 75: sovereignite.v1.Trust.GetMachineCertificate:input_type -> google.protobuf.Empty
+	41, // 76: sovereignite.v1.Trust.IssueMeshCA:input_type -> sovereignite.v1.IssueMeshCARequest
+	50, // 77: sovereignite.v1.Trust.AdoptDevice:input_type -> sovereignite.v1.AdoptDeviceRequest
+	67, // 78: sovereignite.v1.Trust.GetTrustRelationships:input_type -> google.protobuf.Empty
+	53, // 79: sovereignite.v1.Trust.RevokeTrust:input_type -> sovereignite.v1.RevokeTrustRequest
+	54, // 80: sovereignite.v1.Trust.Federate:input_type -> sovereignite.v1.FederateRequest
+	67, // 81: sovereignite.v1.Bootstrap.GetStatus:input_type -> google.protobuf.Empty
+	57, // 82: sovereignite.v1.Bootstrap.StartBootstrap:input_type -> sovereignite.v1.StartBootstrapRequest
+	61, // 83: sovereignite.v1.KeyValidation.ValidateKey:input_type -> sovereignite.v1.ValidateKeyRequest
+	64, // 84: sovereignite.v1.KeyValidation.IssueJWT:input_type -> sovereignite.v1.IssueJWTRequest
+	9,  // 85: sovereignite.v1.Setup.GetStatus:output_type -> sovereignite.v1.SetupStatus
+	9,  // 86: sovereignite.v1.Setup.WatchStatus:output_type -> sovereignite.v1.SetupStatus
+	10, // 87: sovereignite.v1.Setup.SetUp:output_type -> sovereignite.v1.SetUpResponse
+	30, // 88: sovereignite.v1.NetworkPort.OpenPort:output_type -> sovereignite.v1.ServicePort
+	25, // 89: sovereignite.v1.KeyHardware.GetKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 90: sovereignite.v1.KeyHardware.PrepareKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 91: sovereignite.v1.KeyHardware.UnlockKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 92: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 93: sovereignite.v1.KeyHardware.WatchKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	16, // 94: sovereignite.v1.Keys.CreateKeys:output_type -> sovereignite.v1.CreateKeysResponse
+	15, // 95: sovereignite.v1.Keys.GetKey:output_type -> sovereignite.v1.DeviceKey
+	20, // 96: sovereignite.v1.Keys.IssueCertificate:output_type -> sovereignite.v1.IssueCertificateResponse
+	21, // 97: sovereignite.v1.Keys.GetPortCertificate:output_type -> sovereignite.v1.GetPortCertificateResponse
+	23, // 98: sovereignite.v1.Keys.SignHandshake:output_type -> sovereignite.v1.SignHandshakeResponse
+	34, // 99: sovereignite.v1.Identity.CreateIdentity:output_type -> sovereignite.v1.CreateIdentityResponse
+	43, // 100: sovereignite.v1.Identity.GetIdentity:output_type -> sovereignite.v1.IdentityResponse
+	44, // 101: sovereignite.v1.Identity.GetTrustDomain:output_type -> sovereignite.v1.TrustDomainResponse
+	36, // 102: sovereignite.v1.Address.DeriveULA:output_type -> sovereignite.v1.DeriveULAResponse
+	67, // 103: sovereignite.v1.Discovery.StartBroadcast:output_type -> google.protobuf.Empty
+	67, // 104: sovereignite.v1.Discovery.StopBroadcast:output_type -> google.protobuf.Empty
+	47, // 105: sovereignite.v1.Discovery.ListDevices:output_type -> sovereignite.v1.ListDevicesResponse
+	38, // 106: sovereignite.v1.Trust.CreateDeviceCA:output_type -> sovereignite.v1.CreateDeviceCAResponse
+	39, // 107: sovereignite.v1.Trust.GetOwner:output_type -> sovereignite.v1.GetOwnerResponse
+	40, // 108: sovereignite.v1.Trust.GetMachineCertificate:output_type -> sovereignite.v1.GetMachineCertificateResponse
+	42, // 109: sovereignite.v1.Trust.IssueMeshCA:output_type -> sovereignite.v1.IssueMeshCAResponse
+	51, // 110: sovereignite.v1.Trust.AdoptDevice:output_type -> sovereignite.v1.AdoptDeviceResponse
+	52, // 111: sovereignite.v1.Trust.GetTrustRelationships:output_type -> sovereignite.v1.TrustRelationshipsResponse
+	67, // 112: sovereignite.v1.Trust.RevokeTrust:output_type -> google.protobuf.Empty
+	55, // 113: sovereignite.v1.Trust.Federate:output_type -> sovereignite.v1.FederateResponse
+	56, // 114: sovereignite.v1.Bootstrap.GetStatus:output_type -> sovereignite.v1.BootstrapStatus
+	59, // 115: sovereignite.v1.Bootstrap.StartBootstrap:output_type -> sovereignite.v1.StartBootstrapResponse
+	63, // 116: sovereignite.v1.KeyValidation.ValidateKey:output_type -> sovereignite.v1.ValidateKeyResponse
+	65, // 117: sovereignite.v1.KeyValidation.IssueJWT:output_type -> sovereignite.v1.IssueJWTResponse
+	85, // [85:118] is the sub-list for method output_type
+	52, // [52:85] is the sub-list for method input_type
 	52, // [52:52] is the sub-list for extension type_name
 	52, // [52:52] is the sub-list for extension extendee
 	0,  // [0:52] is the sub-list for field type_name

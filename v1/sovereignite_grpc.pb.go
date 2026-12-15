@@ -24,8 +24,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Setup_GetStatus_FullMethodName = "/sovereignite.v1.Setup/GetStatus"
-	Setup_SetUp_FullMethodName     = "/sovereignite.v1.Setup/SetUp"
+	Setup_GetStatus_FullMethodName   = "/sovereignite.v1.Setup/GetStatus"
+	Setup_WatchStatus_FullMethodName = "/sovereignite.v1.Setup/WatchStatus"
+	Setup_SetUp_FullMethodName       = "/sovereignite.v1.Setup/SetUp"
 )
 
 // SetupClient is the client API for Setup service.
@@ -36,6 +37,8 @@ const (
 type SetupClient interface {
 	// GetStatus returns the state of the machine.
 	GetStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*SetupStatus, error)
+	// WatchStatus returns the state at once and then after every change.
+	WatchStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[SetupStatus], error)
 	// SetUp sets the machine up for the application that calls, which becomes its
 	// owner. The machine prepares its key hardware itself, with PINs it makes, and
 	// returns them so that the application saves them in the keychain. It returns
@@ -62,6 +65,25 @@ func (c *setupClient) GetStatus(ctx context.Context, in *emptypb.Empty, opts ...
 	return out, nil
 }
 
+func (c *setupClient) WatchStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[SetupStatus], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Setup_ServiceDesc.Streams[0], Setup_WatchStatus_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[emptypb.Empty, SetupStatus]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Setup_WatchStatusClient = grpc.ServerStreamingClient[SetupStatus]
+
 func (c *setupClient) SetUp(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*SetUpResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SetUpResponse)
@@ -80,6 +102,8 @@ func (c *setupClient) SetUp(ctx context.Context, in *emptypb.Empty, opts ...grpc
 type SetupServer interface {
 	// GetStatus returns the state of the machine.
 	GetStatus(context.Context, *emptypb.Empty) (*SetupStatus, error)
+	// WatchStatus returns the state at once and then after every change.
+	WatchStatus(*emptypb.Empty, grpc.ServerStreamingServer[SetupStatus]) error
 	// SetUp sets the machine up for the application that calls, which becomes its
 	// owner. The machine prepares its key hardware itself, with PINs it makes, and
 	// returns them so that the application saves them in the keychain. It returns
@@ -98,6 +122,9 @@ type UnimplementedSetupServer struct{}
 
 func (UnimplementedSetupServer) GetStatus(context.Context, *emptypb.Empty) (*SetupStatus, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetStatus not implemented")
+}
+func (UnimplementedSetupServer) WatchStatus(*emptypb.Empty, grpc.ServerStreamingServer[SetupStatus]) error {
+	return status.Error(codes.Unimplemented, "method WatchStatus not implemented")
 }
 func (UnimplementedSetupServer) SetUp(context.Context, *emptypb.Empty) (*SetUpResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetUp not implemented")
@@ -141,6 +168,17 @@ func _Setup_GetStatus_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Setup_WatchStatus_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(emptypb.Empty)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(SetupServer).WatchStatus(m, &grpc.GenericServerStream[emptypb.Empty, SetupStatus]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Setup_WatchStatusServer = grpc.ServerStreamingServer[SetupStatus]
+
 func _Setup_SetUp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
@@ -175,7 +213,13 @@ var Setup_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Setup_SetUp_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchStatus",
+			Handler:       _Setup_WatchStatus_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "v1/sovereignite.proto",
 }
 

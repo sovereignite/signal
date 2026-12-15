@@ -47,13 +47,15 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 //   no name                                The machine has no identity key yet. The
 //                                          key is temporary and only in memory.
 //
-// The application finds the machine, calls SetUp once and then asks GetStatus until
-// the machine is ready. Everything else the machine does by itself.
+// The application finds the machine, calls SetUp once and then watches WatchStatus
+// until the machine is ready. Everything else the machine does by itself.
 
 // Setup is for the application. Only sovereignite-setup answers it.
 service Setup {
   // GetStatus returns the state of the machine.
   rpc GetStatus(google.protobuf.Empty) returns (SetupStatus);
+  // WatchStatus returns the state at once and then after every change.
+  rpc WatchStatus(google.protobuf.Empty) returns (stream SetupStatus);
   // SetUp sets the machine up for the application that calls, which becomes its
   // owner. The machine prepares its key hardware itself, with PINs it makes, and
   // returns them so that the application saves them in the keychain. It returns
