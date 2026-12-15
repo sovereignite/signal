@@ -26,23 +26,28 @@ func interfaceWith(t *testing.T, name string, addresses ...string) networkInterf
 }
 
 // sysfs is a folder like /sys/class/net, in which only some interfaces have a
-// device.
-func sysfs(t *testing.T, interfaces []networkInterface, physical ...string) string {
+// device, and of those the wireless ones have "wireless".
+func sysfs(t *testing.T, interfaces []networkInterface, physical, wireless []string) string {
 	t.Helper()
 	folder := t.TempDir()
 	for _, one := range interfaces {
-		path := filepath.Join(folder, one.name)
+		paths := []string{filepath.Join(folder, one.name)}
 		if slices.Contains(physical, one.name) {
-			path = filepath.Join(path, "device")
+			paths = append(paths, filepath.Join(folder, one.name, "device"))
 		}
-		if err := os.MkdirAll(path, 0o755); err != nil {
-			t.Fatal(err)
+		if slices.Contains(wireless, one.name) {
+			paths = append(paths, filepath.Join(folder, one.name, "wireless"))
+		}
+		for _, path := range paths {
+			if err := os.MkdirAll(path, 0o755); err != nil {
+				t.Fatal(err)
+			}
 		}
 	}
 	return folder
 }
 
-func TestOnlyThePhysicalNetworkIsLocal(t *testing.T) {
+func TestOnlyTheWiredNetworkIsLocal(t *testing.T) {
 	t.Parallel()
 	all := []networkInterface{
 		interfaceWith(t, "lo", "127.0.0.1/8", "::1/128"),
@@ -52,20 +57,21 @@ func TestOnlyThePhysicalNetworkIsLocal(t *testing.T) {
 		interfaceWith(t, "eno1.1337", "10.13.37.7/24", "fe80::7/64"),
 		interfaceWith(t, "cni0", "10.244.0.1/16", "fe80::9/64"),
 		interfaceWith(t, "wg0", "10.99.0.1/24"),
+		interfaceWith(t, "wlp3s0", "203.0.113.7/24", "fe80::a/64"),
 	}
-	folder := sysfs(t, all, "eno1", "enp2s0")
+	folder := sysfs(t, all, []string{"eno1", "enp2s0", "wlp3s0"}, []string{"wlp3s0"})
 	var interfaces []networkInterface
 	for _, one := range all {
-		physical, err := hasDevice(folder, one.name)
+		isWired, err := wired(folder, one.name)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if physical {
+		if isWired {
 			interfaces = append(interfaces, one)
 		}
 	}
 	if len(interfaces) != 2 {
-		t.Fatalf("the physical interfaces are %v", interfaces)
+		t.Fatalf("the wired interfaces are %v", interfaces)
 	}
 	for _, test := range []struct {
 		name, own, caller string
@@ -92,6 +98,9 @@ func TestOnlyThePhysicalNetworkIsLocal(t *testing.T) {
 		{"the machine itself", "192.0.2.7", "192.0.2.7", false},
 		{"the machine itself, link-local", "fe80::7%eno1", "fe80::7%eno1", false},
 		{"the machine itself over the loopback interface", "127.0.0.1", "127.0.0.1", false},
+		{"Wi-Fi", "203.0.113.7", "203.0.113.99", false},
+		{"link-local over Wi-Fi", "fe80::a%wlp3s0", "fe80::99%wlp3s0", false},
+		{"Wi-Fi to the card's address", "192.0.2.7", "203.0.113.99", false},
 	} {
 		own, err := net.ResolveTCPAddr("tcp", net.JoinHostPort(test.own, "1"))
 		if err != nil {
@@ -112,7 +121,7 @@ func TestOnlyThePhysicalNetworkIsLocal(t *testing.T) {
 }
 
 // The interfaces and addresses are those of the machine that runs the test.
-func TestPhysicalInterfaces(t *testing.T) {
+func TestWiredInterfaces(t *testing.T) {
 	t.Parallel()
 	all, err := net.Interfaces()
 	if err != nil {
@@ -130,20 +139,20 @@ func TestPhysicalInterfaces(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	interfaces, err := physicalInterfaces(folder)
+	interfaces, err := wiredInterfaces(folder)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(interfaces) != 1 || interfaces[0].name != loopback ||
 		!interfaces[0].has(&net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)}) {
-		t.Errorf("physicalInterfaces() = %+v", interfaces)
+		t.Errorf("wiredInterfaces() = %+v", interfaces)
 	}
 	// A file where a folder has to be is an error, not an interface without a device.
 	broken := filepath.Join(t.TempDir(), "net")
 	if err := os.WriteFile(broken, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if interfaces, err := physicalInterfaces(broken); err == nil {
-		t.Errorf("physicalInterfaces() of an unreadable list = %+v", interfaces)
+	if interfaces, err := wiredInterfaces(broken); err == nil {
+		t.Errorf("wiredInterfaces() of an unreadable list = %+v", interfaces)
 	}
 }

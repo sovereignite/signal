@@ -23,28 +23,29 @@ type networkInterface struct {
 	addresses []*net.IPNet
 }
 
-// fromPhysicalNetwork says whether a connection came from a network that the machine
-// is attached to with a real device. own is the machine's address of the connection.
-func fromPhysicalNetwork(own, caller net.Addr) (bool, error) {
-	interfaces, err := physicalInterfaces(networkInterfaces)
+// fromWiredNetwork says whether a connection came from a network that the machine is
+// attached to with a wired network card. own is the machine's address of the
+// connection.
+func fromWiredNetwork(own, caller net.Addr) (bool, error) {
+	interfaces, err := wiredInterfaces(networkInterfaces)
 	if err != nil {
 		return false, err
 	}
 	return local(own, caller, interfaces), nil
 }
 
-func physicalInterfaces(folder string) ([]networkInterface, error) {
+func wiredInterfaces(folder string) ([]networkInterface, error) {
 	all, err := net.Interfaces()
 	if err != nil {
 		return nil, err
 	}
 	var interfaces []networkInterface
 	for _, one := range all {
-		physical, err := hasDevice(folder, one.Name)
+		isWired, err := wired(folder, one.Name)
 		if err != nil {
 			return nil, err
 		}
-		if !physical {
+		if !isWired {
 			continue
 		}
 		addresses, err := one.Addrs()
@@ -62,11 +63,26 @@ func physicalInterfaces(folder string) ([]networkInterface, error) {
 	return interfaces, nil
 }
 
-// hasDevice tells a network card from what is made in software: the loopback
-// interface, VLANs, bridges, tunnels and the interfaces of containers have no
-// device.
-func hasDevice(folder, name string) (bool, error) {
-	_, err := os.Stat(filepath.Join(folder, name, "device"))
+// wired tells a wired network card from a wireless one and from what is made in
+// software. The loopback interface, VLANs, bridges, tunnels and the interfaces of
+// containers have no device. A Wi-Fi card has one, and also "wireless" or
+// "phy80211".
+func wired(folder, name string) (bool, error) {
+	device, err := exists(filepath.Join(folder, name, "device"))
+	if err != nil || !device {
+		return false, err
+	}
+	for _, wireless := range []string{"wireless", "phy80211"} {
+		found, err := exists(filepath.Join(folder, name, wireless))
+		if err != nil || found {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+func exists(path string) (bool, error) {
+	_, err := os.Stat(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return false, nil
 	}

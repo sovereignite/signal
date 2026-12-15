@@ -12,7 +12,7 @@ import (
 )
 
 // OnLoopback opens the port on 127.0.0.1 only, and lets that address call while the
-// machine has no owner. On a real machine it may not: it is no physical network.
+// machine has no owner. On a real machine it may not: it is no wired network.
 func OnLoopback(config *network.Config) {
 	config.Listen = func() (net.Listener, error) { return net.Listen("tcp", "127.0.0.1:0") }
 	config.Local = func(_, caller net.Addr) (bool, error) {

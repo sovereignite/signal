@@ -56,7 +56,7 @@ type Config struct {
 	Listen func() (net.Listener, error)
 	// Local says whether a caller is on the machine's local network, which matters
 	// while it has no owner. own is the machine's address of the connection. Without
-	// it, the local network is the one of the machine's network card.
+	// it, the local network is the one of the machine's wired network card.
 	Local func(own, caller net.Addr) (bool, error)
 }
 
@@ -100,7 +100,7 @@ func NewPort(config Config) (*Port, error) {
 		config.Listen = func() (net.Listener, error) { return net.Listen("tcp", ":0") }
 	}
 	if config.Local == nil {
-		config.Local = fromPhysicalNetwork
+		config.Local = fromWiredNetwork
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Port{config: config, ctx: ctx, cancel: cancel, limit: waitLimit}, nil
@@ -235,7 +235,7 @@ func Application(ctx context.Context) (string, error) {
 }
 
 // checkCaller refuses everybody but the owner. Without an owner it refuses callers
-// from outside the machine's local network.
+// from outside the machine's wired local network.
 func (p *Port) checkCaller(ctx context.Context) error {
 	name, err := Application(ctx)
 	if err != nil {
@@ -260,7 +260,7 @@ func (p *Port) checkCaller(ctx context.Context) error {
 	if !local {
 		return status.Error(
 			codes.PermissionDenied,
-			"this machine has no owner yet and only answers on its local network",
+			"this machine has no owner yet and only answers on its wired network",
 		)
 	}
 	return nil
