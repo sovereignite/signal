@@ -41,15 +41,16 @@ type Config struct {
 	// Register registers the service's calls, as for socket.Serve.
 	Register func(*grpc.Server)
 	// Calls are the full names of the calls that the application may make, for
-	// example pb.Trust_AdoptDevice_FullMethodName. Every other call is refused.
+	// example pb.Trust_AdoptDevice_FullMethodName, and of the streams it may open.
+	// Every other call and stream is refused.
 	Calls []string
 	// Certificate returns the certificate and the key of the service. Every new
 	// connection asks for it, so it can change while the port is open. ctx ends
 	// when the connection has taken too long.
 	Certificate func(ctx context.Context) (*tls.Certificate, error)
 	// Owner returns the SPIFFE ID of the machine's owner, or "" if it has none.
-	// Every call asks for it. A call is refused if Owner returns an error or takes
-	// too long.
+	// Every call asks for it, and every message that a stream sends. A call is
+	// refused if Owner returns an error or takes too long, and a stream ends.
 	Owner func(ctx context.Context) (string, error)
 	// Listen opens the port. Without it, the kernel picks one for all of the
 	// machine's addresses.
@@ -155,9 +156,7 @@ func (p *Port) open() error {
 		})),
 		grpc.ConnectionTimeout(p.limit),
 		grpc.UnaryInterceptor(p.answer),
-		grpc.StreamInterceptor(func(_ any, _ grpc.ServerStream, info *grpc.StreamServerInfo, _ grpc.StreamHandler) error {
-			return refuseCall(info.FullMethod)
-		}),
+		grpc.StreamInterceptor(p.answerStream),
 	)
 	p.config.Register(p.server)
 	go func() {
@@ -210,6 +209,38 @@ func (p *Port) answer(
 		return nil, err
 	}
 	return handler(ctx, request)
+}
+
+// answerStream passes a stream on if the application may open it. The stream ends
+// before a message to a caller that may no longer have it, because the machine can
+// get an owner while the stream is open.
+func (p *Port) answerStream(
+	server any,
+	stream grpc.ServerStream,
+	info *grpc.StreamServerInfo,
+	handler grpc.StreamHandler,
+) error {
+	if !slices.Contains(p.config.Calls, info.FullMethod) {
+		return refuseCall(info.FullMethod)
+	}
+	if err := p.checkCaller(stream.Context()); err != nil {
+		return err
+	}
+	return handler(server, checkedStream{ServerStream: stream, port: p})
+}
+
+// checkedStream checks the caller before each message it sends.
+type checkedStream struct {
+	grpc.ServerStream
+
+	port *Port
+}
+
+func (s checkedStream) SendMsg(message any) error {
+	if err := s.port.checkCaller(s.Context()); err != nil {
+		return err
+	}
+	return s.ServerStream.SendMsg(message)
 }
 
 func refuseCall(method string) error {
