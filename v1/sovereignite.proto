@@ -30,10 +30,11 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 // Without one of them, or with another name, the connection ends, and the
 // application only sees the TLS alert "bad certificate".
 //
-// While the machine has no owner, any application on the machine's local network
-// may call: the physical network of the interface on which the call came in, not a
-// VLAN, a bridge, a tunnel or a network of the cluster. Afterwards only the owner's
-// key may, from everywhere.
+// While the machine has no owner, any application on the machine's wired local
+// network may call: the network of the wired network card on which the call came in,
+// not Wi-Fi, a VLAN, a bridge, a tunnel or a network of the cluster. SetUp makes the
+// application that calls the owner. Afterwards only the owner's key may, from
+// everywhere.
 //
 // The name in the machine's first certificate says which key the machine has:
 //
@@ -46,26 +47,19 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 //   no name                                The machine has no identity key yet. The
 //                                          key is temporary and only in memory.
 //
-// The application asks GetStatus again and again. GetKeyHardware tells it what to
-// ask the user for: NEW or OTHER hardware has to be prepared, and OURS that is not
-// unlocked needs the PIN. The application sends the PIN to UnlockKeyHardware only
-// on a connection that showed the unlock certificate of its machine, and opens a
-// new connection afterwards.
+// The application finds the machine, calls SetUp once and then asks GetStatus until
+// the machine is ready. Everything else the machine does by itself.
 
 // Setup is for the application. Only sovereignite-setup answers it.
 service Setup {
-  // GetStatus returns how far the machine's setup is.
+  // GetStatus returns the state of the machine.
   rpc GetStatus(google.protobuf.Empty) returns (SetupStatus);
-  // The next four are the calls of the KeyHardware service.
-  rpc GetKeyHardware(google.protobuf.Empty) returns (KeyHardwareStatus);
-  rpc PrepareKeyHardware(PrepareKeyHardwareRequest) returns (KeyHardwareStatus);
-  rpc UnlockKeyHardware(UnlockKeyHardwareRequest) returns (KeyHardwareStatus);
-  rpc ResetKeyHardwarePIN(ResetKeyHardwarePINRequest) returns (KeyHardwareStatus);
-  // RetrySetup runs the setup again after a step failed. The steps that use the key
-  // hardware are not repeated without it, because every run asks the hardware.
-  rpc RetrySetup(google.protobuf.Empty) returns (google.protobuf.Empty);
-  // AdoptDevice is the call of the Trust service.
-  rpc AdoptDevice(AdoptDeviceRequest) returns (AdoptDeviceResponse);
+  // SetUp sets the machine up for the application that calls, which becomes its
+  // owner. The machine prepares its key hardware itself, with PINs it makes, and
+  // returns them so that the application saves them in the keychain. It returns
+  // when the application is the owner. If the call ends before, the same
+  // application calls again and gets the same PINs.
+  rpc SetUp(google.protobuf.Empty) returns (SetUpResponse);
 }
 
 // NetworkPort opens a TCP port of the service that answers it.
@@ -76,8 +70,8 @@ service NetworkPort {
   rpc OpenPort(google.protobuf.Empty) returns (ServicePort);
 }
 
-// KeyHardware is for the application. It brings the TPM or HSM to the point where
-// the Keys service can use it.
+// KeyHardware brings the TPM or HSM to the point where the Keys service can use it.
+// sovereignite-setup calls it.
 service KeyHardware {
   // GetKeyHardware returns every TPM and HSM of the machine.
   rpc GetKeyHardware(google.protobuf.Empty) returns (KeyHardwareStatus);
@@ -175,16 +169,34 @@ service KeyValidation {
 }
 
 message SetupStatus {
+  reserved 2 to 5;
+  reserved "adoption_state", "steps", "cluster", "key_hardware";
+
   // Empty as long as the machine has no name.
   string ipns_name = 1;
-  AdoptionState adoption_state = 2;
-  // Every step in its order: keys, identity, address, certificates, cluster,
-  // announcement.
-  repeated BootstrapStep steps = 3;
-  // The answer of Bootstrap.GetStatus. Not set if drydock does not answer.
-  BootstrapStatus cluster = 4;
-  // The last state from KeyHardware.WatchKeyHardware. Not set before the first one.
-  KeyHardwareStatus key_hardware = 5;
+  SetupState state = 6;
+  // What went wrong, only in SETUP_STATE_PROBLEM.
+  string problem = 7;
+}
+
+enum SetupState {
+  SETUP_STATE_UNSPECIFIED = 0;
+  // The machine has no owner. SetUp is the next call.
+  SETUP_STATE_NOT_SET_UP = 1;
+  // SetUp was called, and the machine is not ready yet.
+  SETUP_STATE_SETTING_UP = 2;
+  // Every step of the machine and its cluster is done.
+  SETUP_STATE_READY = 3;
+  // A step failed. The machine tries it again by itself.
+  SETUP_STATE_PROBLEM = 4;
+}
+
+message SetUpResponse {
+  // The PIN of the key hardware that the machine prepared. Empty if the key hardware
+  // was prepared before.
+  string pin = 1;
+  // Only for a Nitrokey: its SO-PIN, with which it can be erased again.
+  string so_pin = 2;
 }
 
 enum PublicKeyType {
@@ -376,11 +388,11 @@ message KeyHardwareDevice {
 
 message PrepareKeyHardwareRequest {
   KeyHardwareKind kind = 1;
-  // The PIN that UnlockKeyHardware takes from then on, 6 to 15 characters. The user
-  // types it for both kinds of hardware.
+  // The PIN that UnlockKeyHardware takes from then on, 6 to 15 characters.
+  // sovereignite-setup makes it for both kinds of hardware.
   string pin = 2;
   // Only for an HSM: the PIN with which it can be erased again, 16 hexadecimal
-  // digits. Only the user keeps it.
+  // digits. sovereignite-setup makes it, and the application keeps it.
   string so_pin = 3;
   // Only for an HSM that is not new: the so_pin it has now.
   string current_so_pin = 4;

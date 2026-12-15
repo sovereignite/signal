@@ -27,6 +27,65 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type SetupState int32
+
+const (
+	SetupState_SETUP_STATE_UNSPECIFIED SetupState = 0
+	// The machine has no owner. SetUp is the next call.
+	SetupState_SETUP_STATE_NOT_SET_UP SetupState = 1
+	// SetUp was called, and the machine is not ready yet.
+	SetupState_SETUP_STATE_SETTING_UP SetupState = 2
+	// Every step of the machine and its cluster is done.
+	SetupState_SETUP_STATE_READY SetupState = 3
+	// A step failed. The machine tries it again by itself.
+	SetupState_SETUP_STATE_PROBLEM SetupState = 4
+)
+
+// Enum value maps for SetupState.
+var (
+	SetupState_name = map[int32]string{
+		0: "SETUP_STATE_UNSPECIFIED",
+		1: "SETUP_STATE_NOT_SET_UP",
+		2: "SETUP_STATE_SETTING_UP",
+		3: "SETUP_STATE_READY",
+		4: "SETUP_STATE_PROBLEM",
+	}
+	SetupState_value = map[string]int32{
+		"SETUP_STATE_UNSPECIFIED": 0,
+		"SETUP_STATE_NOT_SET_UP":  1,
+		"SETUP_STATE_SETTING_UP":  2,
+		"SETUP_STATE_READY":       3,
+		"SETUP_STATE_PROBLEM":     4,
+	}
+)
+
+func (x SetupState) Enum() *SetupState {
+	p := new(SetupState)
+	*p = x
+	return p
+}
+
+func (x SetupState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SetupState) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_sovereignite_proto_enumTypes[0].Descriptor()
+}
+
+func (SetupState) Type() protoreflect.EnumType {
+	return &file_v1_sovereignite_proto_enumTypes[0]
+}
+
+func (x SetupState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SetupState.Descriptor instead.
+func (SetupState) EnumDescriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{0}
+}
+
 type PublicKeyType int32
 
 const (
@@ -66,11 +125,11 @@ func (x PublicKeyType) String() string {
 }
 
 func (PublicKeyType) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[0].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[1].Descriptor()
 }
 
 func (PublicKeyType) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[0]
+	return &file_v1_sovereignite_proto_enumTypes[1]
 }
 
 func (x PublicKeyType) Number() protoreflect.EnumNumber {
@@ -79,7 +138,7 @@ func (x PublicKeyType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PublicKeyType.Descriptor instead.
 func (PublicKeyType) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{0}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{1}
 }
 
 type IdentityPhase int32
@@ -118,11 +177,11 @@ func (x IdentityPhase) String() string {
 }
 
 func (IdentityPhase) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[1].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[2].Descriptor()
 }
 
 func (IdentityPhase) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[1]
+	return &file_v1_sovereignite_proto_enumTypes[2]
 }
 
 func (x IdentityPhase) Number() protoreflect.EnumNumber {
@@ -131,7 +190,7 @@ func (x IdentityPhase) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use IdentityPhase.Descriptor instead.
 func (IdentityPhase) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{1}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{2}
 }
 
 type ConditionStatus int32
@@ -170,11 +229,11 @@ func (x ConditionStatus) String() string {
 }
 
 func (ConditionStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[2].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[3].Descriptor()
 }
 
 func (ConditionStatus) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[2]
+	return &file_v1_sovereignite_proto_enumTypes[3]
 }
 
 func (x ConditionStatus) Number() protoreflect.EnumNumber {
@@ -183,7 +242,7 @@ func (x ConditionStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ConditionStatus.Descriptor instead.
 func (ConditionStatus) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{2}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{3}
 }
 
 type AdoptionState int32
@@ -219,11 +278,11 @@ func (x AdoptionState) String() string {
 }
 
 func (AdoptionState) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[3].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[4].Descriptor()
 }
 
 func (AdoptionState) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[3]
+	return &file_v1_sovereignite_proto_enumTypes[4]
 }
 
 func (x AdoptionState) Number() protoreflect.EnumNumber {
@@ -232,7 +291,7 @@ func (x AdoptionState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AdoptionState.Descriptor instead.
 func (AdoptionState) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{3}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{4}
 }
 
 type ErrorReason int32
@@ -274,11 +333,11 @@ func (x ErrorReason) String() string {
 }
 
 func (ErrorReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[4].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[5].Descriptor()
 }
 
 func (ErrorReason) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[4]
+	return &file_v1_sovereignite_proto_enumTypes[5]
 }
 
 func (x ErrorReason) Number() protoreflect.EnumNumber {
@@ -287,7 +346,7 @@ func (x ErrorReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ErrorReason.Descriptor instead.
 func (ErrorReason) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{4}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{5}
 }
 
 type KeyHardwareKind int32
@@ -324,11 +383,11 @@ func (x KeyHardwareKind) String() string {
 }
 
 func (KeyHardwareKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[5].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[6].Descriptor()
 }
 
 func (KeyHardwareKind) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[5]
+	return &file_v1_sovereignite_proto_enumTypes[6]
 }
 
 func (x KeyHardwareKind) Number() protoreflect.EnumNumber {
@@ -337,7 +396,7 @@ func (x KeyHardwareKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use KeyHardwareKind.Descriptor instead.
 func (KeyHardwareKind) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{5}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{6}
 }
 
 type KeyHardwareState int32
@@ -383,11 +442,11 @@ func (x KeyHardwareState) String() string {
 }
 
 func (KeyHardwareState) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[6].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[7].Descriptor()
 }
 
 func (KeyHardwareState) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[6]
+	return &file_v1_sovereignite_proto_enumTypes[7]
 }
 
 func (x KeyHardwareState) Number() protoreflect.EnumNumber {
@@ -396,7 +455,7 @@ func (x KeyHardwareState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use KeyHardwareState.Descriptor instead.
 func (KeyHardwareState) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{6}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{7}
 }
 
 type BootstrapState int32
@@ -438,11 +497,11 @@ func (x BootstrapState) String() string {
 }
 
 func (BootstrapState) Descriptor() protoreflect.EnumDescriptor {
-	return file_v1_sovereignite_proto_enumTypes[7].Descriptor()
+	return file_v1_sovereignite_proto_enumTypes[8].Descriptor()
 }
 
 func (BootstrapState) Type() protoreflect.EnumType {
-	return &file_v1_sovereignite_proto_enumTypes[7]
+	return &file_v1_sovereignite_proto_enumTypes[8]
 }
 
 func (x BootstrapState) Number() protoreflect.EnumNumber {
@@ -451,21 +510,16 @@ func (x BootstrapState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BootstrapState.Descriptor instead.
 func (BootstrapState) EnumDescriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{7}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{8}
 }
 
 type SetupStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Empty as long as the machine has no name.
-	IpnsName      string        `protobuf:"bytes,1,opt,name=ipns_name,json=ipnsName,proto3" json:"ipns_name,omitempty"`
-	AdoptionState AdoptionState `protobuf:"varint,2,opt,name=adoption_state,json=adoptionState,proto3,enum=sovereignite.v1.AdoptionState" json:"adoption_state,omitempty"`
-	// Every step in its order: keys, identity, address, certificates, cluster,
-	// announcement.
-	Steps []*BootstrapStep `protobuf:"bytes,3,rep,name=steps,proto3" json:"steps,omitempty"`
-	// The answer of Bootstrap.GetStatus. Not set if drydock does not answer.
-	Cluster *BootstrapStatus `protobuf:"bytes,4,opt,name=cluster,proto3" json:"cluster,omitempty"`
-	// The last state from KeyHardware.WatchKeyHardware. Not set before the first one.
-	KeyHardware   *KeyHardwareStatus `protobuf:"bytes,5,opt,name=key_hardware,json=keyHardware,proto3" json:"key_hardware,omitempty"`
+	IpnsName string     `protobuf:"bytes,1,opt,name=ipns_name,json=ipnsName,proto3" json:"ipns_name,omitempty"`
+	State    SetupState `protobuf:"varint,6,opt,name=state,proto3,enum=sovereignite.v1.SetupState" json:"state,omitempty"`
+	// What went wrong, only in SETUP_STATE_PROBLEM.
+	Problem       string `protobuf:"bytes,7,opt,name=problem,proto3" json:"problem,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -507,32 +561,73 @@ func (x *SetupStatus) GetIpnsName() string {
 	return ""
 }
 
-func (x *SetupStatus) GetAdoptionState() AdoptionState {
+func (x *SetupStatus) GetState() SetupState {
 	if x != nil {
-		return x.AdoptionState
+		return x.State
 	}
-	return AdoptionState_ADOPTION_STATE_UNSPECIFIED
+	return SetupState_SETUP_STATE_UNSPECIFIED
 }
 
-func (x *SetupStatus) GetSteps() []*BootstrapStep {
+func (x *SetupStatus) GetProblem() string {
 	if x != nil {
-		return x.Steps
+		return x.Problem
 	}
-	return nil
+	return ""
 }
 
-func (x *SetupStatus) GetCluster() *BootstrapStatus {
-	if x != nil {
-		return x.Cluster
-	}
-	return nil
+type SetUpResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The PIN of the key hardware that the machine prepared. Empty if the key hardware
+	// was prepared before.
+	Pin string `protobuf:"bytes,1,opt,name=pin,proto3" json:"pin,omitempty"`
+	// Only for a Nitrokey: its SO-PIN, with which it can be erased again.
+	SoPin         string `protobuf:"bytes,2,opt,name=so_pin,json=soPin,proto3" json:"so_pin,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SetupStatus) GetKeyHardware() *KeyHardwareStatus {
+func (x *SetUpResponse) Reset() {
+	*x = SetUpResponse{}
+	mi := &file_v1_sovereignite_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUpResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUpResponse) ProtoMessage() {}
+
+func (x *SetUpResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[1]
 	if x != nil {
-		return x.KeyHardware
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
 	}
-	return nil
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUpResponse.ProtoReflect.Descriptor instead.
+func (*SetUpResponse) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SetUpResponse) GetPin() string {
+	if x != nil {
+		return x.Pin
+	}
+	return ""
+}
+
+func (x *SetUpResponse) GetSoPin() string {
+	if x != nil {
+		return x.SoPin
+	}
+	return ""
 }
 
 // PublicKey contains public device-key material only. tpm_handle is the sole
@@ -548,7 +643,7 @@ type PublicKey struct {
 
 func (x *PublicKey) Reset() {
 	*x = PublicKey{}
-	mi := &file_v1_sovereignite_proto_msgTypes[1]
+	mi := &file_v1_sovereignite_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -560,7 +655,7 @@ func (x *PublicKey) String() string {
 func (*PublicKey) ProtoMessage() {}
 
 func (x *PublicKey) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[1]
+	mi := &file_v1_sovereignite_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -573,7 +668,7 @@ func (x *PublicKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublicKey.ProtoReflect.Descriptor instead.
 func (*PublicKey) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{1}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *PublicKey) GetType() PublicKeyType {
@@ -608,7 +703,7 @@ type PresentedPublicKey struct {
 
 func (x *PresentedPublicKey) Reset() {
 	*x = PresentedPublicKey{}
-	mi := &file_v1_sovereignite_proto_msgTypes[2]
+	mi := &file_v1_sovereignite_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -620,7 +715,7 @@ func (x *PresentedPublicKey) String() string {
 func (*PresentedPublicKey) ProtoMessage() {}
 
 func (x *PresentedPublicKey) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[2]
+	mi := &file_v1_sovereignite_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -633,7 +728,7 @@ func (x *PresentedPublicKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PresentedPublicKey.ProtoReflect.Descriptor instead.
 func (*PresentedPublicKey) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{2}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PresentedPublicKey) GetType() PublicKeyType {
@@ -661,7 +756,7 @@ type CertificateChain struct {
 
 func (x *CertificateChain) Reset() {
 	*x = CertificateChain{}
-	mi := &file_v1_sovereignite_proto_msgTypes[3]
+	mi := &file_v1_sovereignite_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -673,7 +768,7 @@ func (x *CertificateChain) String() string {
 func (*CertificateChain) ProtoMessage() {}
 
 func (x *CertificateChain) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[3]
+	mi := &file_v1_sovereignite_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -686,7 +781,7 @@ func (x *CertificateChain) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CertificateChain.ProtoReflect.Descriptor instead.
 func (*CertificateChain) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{3}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CertificateChain) GetCertificatesPem() []string {
@@ -706,7 +801,7 @@ type X509SVID struct {
 
 func (x *X509SVID) Reset() {
 	*x = X509SVID{}
-	mi := &file_v1_sovereignite_proto_msgTypes[4]
+	mi := &file_v1_sovereignite_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -718,7 +813,7 @@ func (x *X509SVID) String() string {
 func (*X509SVID) ProtoMessage() {}
 
 func (x *X509SVID) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[4]
+	mi := &file_v1_sovereignite_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -731,7 +826,7 @@ func (x *X509SVID) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use X509SVID.ProtoReflect.Descriptor instead.
 func (*X509SVID) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{4}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *X509SVID) GetCertificateChain() *CertificateChain {
@@ -763,7 +858,7 @@ type DeviceKey struct {
 
 func (x *DeviceKey) Reset() {
 	*x = DeviceKey{}
-	mi := &file_v1_sovereignite_proto_msgTypes[5]
+	mi := &file_v1_sovereignite_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -775,7 +870,7 @@ func (x *DeviceKey) String() string {
 func (*DeviceKey) ProtoMessage() {}
 
 func (x *DeviceKey) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[5]
+	mi := &file_v1_sovereignite_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -788,7 +883,7 @@ func (x *DeviceKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceKey.ProtoReflect.Descriptor instead.
 func (*DeviceKey) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{5}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeviceKey) GetRole() string {
@@ -842,7 +937,7 @@ type CreateKeysResponse struct {
 
 func (x *CreateKeysResponse) Reset() {
 	*x = CreateKeysResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[6]
+	mi := &file_v1_sovereignite_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -854,7 +949,7 @@ func (x *CreateKeysResponse) String() string {
 func (*CreateKeysResponse) ProtoMessage() {}
 
 func (x *CreateKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[6]
+	mi := &file_v1_sovereignite_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -867,7 +962,7 @@ func (x *CreateKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateKeysResponse.ProtoReflect.Descriptor instead.
 func (*CreateKeysResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{6}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateKeysResponse) GetKeys() []*DeviceKey {
@@ -886,7 +981,7 @@ type GetKeyRequest struct {
 
 func (x *GetKeyRequest) Reset() {
 	*x = GetKeyRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[7]
+	mi := &file_v1_sovereignite_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -898,7 +993,7 @@ func (x *GetKeyRequest) String() string {
 func (*GetKeyRequest) ProtoMessage() {}
 
 func (x *GetKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[7]
+	mi := &file_v1_sovereignite_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -911,7 +1006,7 @@ func (x *GetKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetKeyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{7}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetKeyRequest) GetRole() string {
@@ -941,7 +1036,7 @@ type CertificateTemplate struct {
 
 func (x *CertificateTemplate) Reset() {
 	*x = CertificateTemplate{}
-	mi := &file_v1_sovereignite_proto_msgTypes[8]
+	mi := &file_v1_sovereignite_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -953,7 +1048,7 @@ func (x *CertificateTemplate) String() string {
 func (*CertificateTemplate) ProtoMessage() {}
 
 func (x *CertificateTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[8]
+	mi := &file_v1_sovereignite_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -966,7 +1061,7 @@ func (x *CertificateTemplate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CertificateTemplate.ProtoReflect.Descriptor instead.
 func (*CertificateTemplate) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{8}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CertificateTemplate) GetSerialNumber() string {
@@ -1064,7 +1159,7 @@ type IssueCertificateRequest struct {
 
 func (x *IssueCertificateRequest) Reset() {
 	*x = IssueCertificateRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[9]
+	mi := &file_v1_sovereignite_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1076,7 +1171,7 @@ func (x *IssueCertificateRequest) String() string {
 func (*IssueCertificateRequest) ProtoMessage() {}
 
 func (x *IssueCertificateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[9]
+	mi := &file_v1_sovereignite_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1089,7 +1184,7 @@ func (x *IssueCertificateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueCertificateRequest.ProtoReflect.Descriptor instead.
 func (*IssueCertificateRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{9}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *IssueCertificateRequest) GetRole() string {
@@ -1143,7 +1238,7 @@ type IssueCertificateResponse struct {
 
 func (x *IssueCertificateResponse) Reset() {
 	*x = IssueCertificateResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[10]
+	mi := &file_v1_sovereignite_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1155,7 +1250,7 @@ func (x *IssueCertificateResponse) String() string {
 func (*IssueCertificateResponse) ProtoMessage() {}
 
 func (x *IssueCertificateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[10]
+	mi := &file_v1_sovereignite_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1168,7 +1263,7 @@ func (x *IssueCertificateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueCertificateResponse.ProtoReflect.Descriptor instead.
 func (*IssueCertificateResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{10}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *IssueCertificateResponse) GetCertificateDer() []byte {
@@ -1187,7 +1282,7 @@ type GetPortCertificateResponse struct {
 
 func (x *GetPortCertificateResponse) Reset() {
 	*x = GetPortCertificateResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[11]
+	mi := &file_v1_sovereignite_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1199,7 +1294,7 @@ func (x *GetPortCertificateResponse) String() string {
 func (*GetPortCertificateResponse) ProtoMessage() {}
 
 func (x *GetPortCertificateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[11]
+	mi := &file_v1_sovereignite_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1212,7 +1307,7 @@ func (x *GetPortCertificateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPortCertificateResponse.ProtoReflect.Descriptor instead.
 func (*GetPortCertificateResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{11}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetPortCertificateResponse) GetCertificateChainDer() [][]byte {
@@ -1233,7 +1328,7 @@ type SignHandshakeRequest struct {
 
 func (x *SignHandshakeRequest) Reset() {
 	*x = SignHandshakeRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[12]
+	mi := &file_v1_sovereignite_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1245,7 +1340,7 @@ func (x *SignHandshakeRequest) String() string {
 func (*SignHandshakeRequest) ProtoMessage() {}
 
 func (x *SignHandshakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[12]
+	mi := &file_v1_sovereignite_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1258,7 +1353,7 @@ func (x *SignHandshakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignHandshakeRequest.ProtoReflect.Descriptor instead.
 func (*SignHandshakeRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{12}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SignHandshakeRequest) GetTranscriptHash() []byte {
@@ -1278,7 +1373,7 @@ type SignHandshakeResponse struct {
 
 func (x *SignHandshakeResponse) Reset() {
 	*x = SignHandshakeResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[13]
+	mi := &file_v1_sovereignite_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1290,7 +1385,7 @@ func (x *SignHandshakeResponse) String() string {
 func (*SignHandshakeResponse) ProtoMessage() {}
 
 func (x *SignHandshakeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[13]
+	mi := &file_v1_sovereignite_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1303,7 +1398,7 @@ func (x *SignHandshakeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignHandshakeResponse.ProtoReflect.Descriptor instead.
 func (*SignHandshakeResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{13}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SignHandshakeResponse) GetSignature() []byte {
@@ -1327,7 +1422,7 @@ type ErrorDetail struct {
 
 func (x *ErrorDetail) Reset() {
 	*x = ErrorDetail{}
-	mi := &file_v1_sovereignite_proto_msgTypes[14]
+	mi := &file_v1_sovereignite_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1339,7 +1434,7 @@ func (x *ErrorDetail) String() string {
 func (*ErrorDetail) ProtoMessage() {}
 
 func (x *ErrorDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[14]
+	mi := &file_v1_sovereignite_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1352,7 +1447,7 @@ func (x *ErrorDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErrorDetail.ProtoReflect.Descriptor instead.
 func (*ErrorDetail) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{14}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ErrorDetail) GetReason() ErrorReason {
@@ -1378,7 +1473,7 @@ type KeyHardwareStatus struct {
 
 func (x *KeyHardwareStatus) Reset() {
 	*x = KeyHardwareStatus{}
-	mi := &file_v1_sovereignite_proto_msgTypes[15]
+	mi := &file_v1_sovereignite_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1390,7 +1485,7 @@ func (x *KeyHardwareStatus) String() string {
 func (*KeyHardwareStatus) ProtoMessage() {}
 
 func (x *KeyHardwareStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[15]
+	mi := &file_v1_sovereignite_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1403,7 +1498,7 @@ func (x *KeyHardwareStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KeyHardwareStatus.ProtoReflect.Descriptor instead.
 func (*KeyHardwareStatus) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{15}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *KeyHardwareStatus) GetDevices() []*KeyHardwareDevice {
@@ -1437,7 +1532,7 @@ type KeyHardwareDevice struct {
 
 func (x *KeyHardwareDevice) Reset() {
 	*x = KeyHardwareDevice{}
-	mi := &file_v1_sovereignite_proto_msgTypes[16]
+	mi := &file_v1_sovereignite_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1449,7 +1544,7 @@ func (x *KeyHardwareDevice) String() string {
 func (*KeyHardwareDevice) ProtoMessage() {}
 
 func (x *KeyHardwareDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[16]
+	mi := &file_v1_sovereignite_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1462,7 +1557,7 @@ func (x *KeyHardwareDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KeyHardwareDevice.ProtoReflect.Descriptor instead.
 func (*KeyHardwareDevice) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{16}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *KeyHardwareDevice) GetKind() KeyHardwareKind {
@@ -1517,11 +1612,11 @@ func (x *KeyHardwareDevice) GetFirmwareVersion() string {
 type PrepareKeyHardwareRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Kind  KeyHardwareKind        `protobuf:"varint,1,opt,name=kind,proto3,enum=sovereignite.v1.KeyHardwareKind" json:"kind,omitempty"`
-	// The PIN that UnlockKeyHardware takes from then on, 6 to 15 characters. The user
-	// types it for both kinds of hardware.
+	// The PIN that UnlockKeyHardware takes from then on, 6 to 15 characters.
+	// sovereignite-setup makes it for both kinds of hardware.
 	Pin string `protobuf:"bytes,2,opt,name=pin,proto3" json:"pin,omitempty"`
 	// Only for an HSM: the PIN with which it can be erased again, 16 hexadecimal
-	// digits. Only the user keeps it.
+	// digits. sovereignite-setup makes it, and the application keeps it.
 	SoPin string `protobuf:"bytes,3,opt,name=so_pin,json=soPin,proto3" json:"so_pin,omitempty"`
 	// Only for an HSM that is not new: the so_pin it has now.
 	CurrentSoPin string `protobuf:"bytes,4,opt,name=current_so_pin,json=currentSoPin,proto3" json:"current_so_pin,omitempty"`
@@ -1538,7 +1633,7 @@ type PrepareKeyHardwareRequest struct {
 
 func (x *PrepareKeyHardwareRequest) Reset() {
 	*x = PrepareKeyHardwareRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[17]
+	mi := &file_v1_sovereignite_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1550,7 +1645,7 @@ func (x *PrepareKeyHardwareRequest) String() string {
 func (*PrepareKeyHardwareRequest) ProtoMessage() {}
 
 func (x *PrepareKeyHardwareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[17]
+	mi := &file_v1_sovereignite_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1563,7 +1658,7 @@ func (x *PrepareKeyHardwareRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrepareKeyHardwareRequest.ProtoReflect.Descriptor instead.
 func (*PrepareKeyHardwareRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{17}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *PrepareKeyHardwareRequest) GetKind() KeyHardwareKind {
@@ -1619,7 +1714,7 @@ type UnlockKeyHardwareRequest struct {
 
 func (x *UnlockKeyHardwareRequest) Reset() {
 	*x = UnlockKeyHardwareRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[18]
+	mi := &file_v1_sovereignite_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1631,7 +1726,7 @@ func (x *UnlockKeyHardwareRequest) String() string {
 func (*UnlockKeyHardwareRequest) ProtoMessage() {}
 
 func (x *UnlockKeyHardwareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[18]
+	mi := &file_v1_sovereignite_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1644,7 +1739,7 @@ func (x *UnlockKeyHardwareRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlockKeyHardwareRequest.ProtoReflect.Descriptor instead.
 func (*UnlockKeyHardwareRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{18}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UnlockKeyHardwareRequest) GetPin() string {
@@ -1668,7 +1763,7 @@ type ResetKeyHardwarePINRequest struct {
 
 func (x *ResetKeyHardwarePINRequest) Reset() {
 	*x = ResetKeyHardwarePINRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[19]
+	mi := &file_v1_sovereignite_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1680,7 +1775,7 @@ func (x *ResetKeyHardwarePINRequest) String() string {
 func (*ResetKeyHardwarePINRequest) ProtoMessage() {}
 
 func (x *ResetKeyHardwarePINRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[19]
+	mi := &file_v1_sovereignite_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1693,7 +1788,7 @@ func (x *ResetKeyHardwarePINRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetKeyHardwarePINRequest.ProtoReflect.Descriptor instead.
 func (*ResetKeyHardwarePINRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{19}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ResetKeyHardwarePINRequest) GetSerialNumber() string {
@@ -1730,7 +1825,7 @@ type ServicePort struct {
 
 func (x *ServicePort) Reset() {
 	*x = ServicePort{}
-	mi := &file_v1_sovereignite_proto_msgTypes[20]
+	mi := &file_v1_sovereignite_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1742,7 +1837,7 @@ func (x *ServicePort) String() string {
 func (*ServicePort) ProtoMessage() {}
 
 func (x *ServicePort) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[20]
+	mi := &file_v1_sovereignite_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1755,7 +1850,7 @@ func (x *ServicePort) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServicePort.ProtoReflect.Descriptor instead.
 func (*ServicePort) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{20}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ServicePort) GetService() string {
@@ -1785,7 +1880,7 @@ type IdentityCondition struct {
 
 func (x *IdentityCondition) Reset() {
 	*x = IdentityCondition{}
-	mi := &file_v1_sovereignite_proto_msgTypes[21]
+	mi := &file_v1_sovereignite_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1797,7 +1892,7 @@ func (x *IdentityCondition) String() string {
 func (*IdentityCondition) ProtoMessage() {}
 
 func (x *IdentityCondition) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[21]
+	mi := &file_v1_sovereignite_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1810,7 +1905,7 @@ func (x *IdentityCondition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IdentityCondition.ProtoReflect.Descriptor instead.
 func (*IdentityCondition) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{21}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *IdentityCondition) GetType() string {
@@ -1865,7 +1960,7 @@ type DeviceIdentity struct {
 
 func (x *DeviceIdentity) Reset() {
 	*x = DeviceIdentity{}
-	mi := &file_v1_sovereignite_proto_msgTypes[22]
+	mi := &file_v1_sovereignite_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1877,7 +1972,7 @@ func (x *DeviceIdentity) String() string {
 func (*DeviceIdentity) ProtoMessage() {}
 
 func (x *DeviceIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[22]
+	mi := &file_v1_sovereignite_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1890,7 +1985,7 @@ func (x *DeviceIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceIdentity.ProtoReflect.Descriptor instead.
 func (*DeviceIdentity) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{22}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DeviceIdentity) GetPeerId() string {
@@ -1965,7 +2060,7 @@ type CreateIdentityRequest struct {
 
 func (x *CreateIdentityRequest) Reset() {
 	*x = CreateIdentityRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[23]
+	mi := &file_v1_sovereignite_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1977,7 +2072,7 @@ func (x *CreateIdentityRequest) String() string {
 func (*CreateIdentityRequest) ProtoMessage() {}
 
 func (x *CreateIdentityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[23]
+	mi := &file_v1_sovereignite_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1990,7 +2085,7 @@ func (x *CreateIdentityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateIdentityRequest.ProtoReflect.Descriptor instead.
 func (*CreateIdentityRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{23}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *CreateIdentityRequest) GetDeviceKey() *DeviceKey {
@@ -2010,7 +2105,7 @@ type CreateIdentityResponse struct {
 
 func (x *CreateIdentityResponse) Reset() {
 	*x = CreateIdentityResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[24]
+	mi := &file_v1_sovereignite_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2022,7 +2117,7 @@ func (x *CreateIdentityResponse) String() string {
 func (*CreateIdentityResponse) ProtoMessage() {}
 
 func (x *CreateIdentityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[24]
+	mi := &file_v1_sovereignite_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2035,7 +2130,7 @@ func (x *CreateIdentityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateIdentityResponse.ProtoReflect.Descriptor instead.
 func (*CreateIdentityResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{24}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CreateIdentityResponse) GetPeerId() string {
@@ -2061,7 +2156,7 @@ type DeriveULARequest struct {
 
 func (x *DeriveULARequest) Reset() {
 	*x = DeriveULARequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[25]
+	mi := &file_v1_sovereignite_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2073,7 +2168,7 @@ func (x *DeriveULARequest) String() string {
 func (*DeriveULARequest) ProtoMessage() {}
 
 func (x *DeriveULARequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[25]
+	mi := &file_v1_sovereignite_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2086,7 +2181,7 @@ func (x *DeriveULARequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeriveULARequest.ProtoReflect.Descriptor instead.
 func (*DeriveULARequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{25}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *DeriveULARequest) GetIpnsName() string {
@@ -2105,7 +2200,7 @@ type DeriveULAResponse struct {
 
 func (x *DeriveULAResponse) Reset() {
 	*x = DeriveULAResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[26]
+	mi := &file_v1_sovereignite_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2117,7 +2212,7 @@ func (x *DeriveULAResponse) String() string {
 func (*DeriveULAResponse) ProtoMessage() {}
 
 func (x *DeriveULAResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[26]
+	mi := &file_v1_sovereignite_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2130,7 +2225,7 @@ func (x *DeriveULAResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeriveULAResponse.ProtoReflect.Descriptor instead.
 func (*DeriveULAResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{26}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *DeriveULAResponse) GetUla() string {
@@ -2150,7 +2245,7 @@ type CreateDeviceCARequest struct {
 
 func (x *CreateDeviceCARequest) Reset() {
 	*x = CreateDeviceCARequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[27]
+	mi := &file_v1_sovereignite_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2162,7 +2257,7 @@ func (x *CreateDeviceCARequest) String() string {
 func (*CreateDeviceCARequest) ProtoMessage() {}
 
 func (x *CreateDeviceCARequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[27]
+	mi := &file_v1_sovereignite_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2175,7 +2270,7 @@ func (x *CreateDeviceCARequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDeviceCARequest.ProtoReflect.Descriptor instead.
 func (*CreateDeviceCARequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{27}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CreateDeviceCARequest) GetIpnsName() string {
@@ -2206,7 +2301,7 @@ type CreateDeviceCAResponse struct {
 
 func (x *CreateDeviceCAResponse) Reset() {
 	*x = CreateDeviceCAResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[28]
+	mi := &file_v1_sovereignite_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2218,7 +2313,7 @@ func (x *CreateDeviceCAResponse) String() string {
 func (*CreateDeviceCAResponse) ProtoMessage() {}
 
 func (x *CreateDeviceCAResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[28]
+	mi := &file_v1_sovereignite_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2231,7 +2326,7 @@ func (x *CreateDeviceCAResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDeviceCAResponse.ProtoReflect.Descriptor instead.
 func (*CreateDeviceCAResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{28}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *CreateDeviceCAResponse) GetCaCertificateDer() []byte {
@@ -2272,7 +2367,7 @@ type GetOwnerResponse struct {
 
 func (x *GetOwnerResponse) Reset() {
 	*x = GetOwnerResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[29]
+	mi := &file_v1_sovereignite_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2284,7 +2379,7 @@ func (x *GetOwnerResponse) String() string {
 func (*GetOwnerResponse) ProtoMessage() {}
 
 func (x *GetOwnerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[29]
+	mi := &file_v1_sovereignite_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2297,7 +2392,7 @@ func (x *GetOwnerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOwnerResponse.ProtoReflect.Descriptor instead.
 func (*GetOwnerResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{29}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetOwnerResponse) GetOwnerSpiffeId() string {
@@ -2317,7 +2412,7 @@ type GetMachineCertificateResponse struct {
 
 func (x *GetMachineCertificateResponse) Reset() {
 	*x = GetMachineCertificateResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[30]
+	mi := &file_v1_sovereignite_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2329,7 +2424,7 @@ func (x *GetMachineCertificateResponse) String() string {
 func (*GetMachineCertificateResponse) ProtoMessage() {}
 
 func (x *GetMachineCertificateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[30]
+	mi := &file_v1_sovereignite_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2342,7 +2437,7 @@ func (x *GetMachineCertificateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMachineCertificateResponse.ProtoReflect.Descriptor instead.
 func (*GetMachineCertificateResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{30}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetMachineCertificateResponse) GetCertificateChainDer() [][]byte {
@@ -2363,7 +2458,7 @@ type IssueMeshCARequest struct {
 
 func (x *IssueMeshCARequest) Reset() {
 	*x = IssueMeshCARequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[31]
+	mi := &file_v1_sovereignite_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2375,7 +2470,7 @@ func (x *IssueMeshCARequest) String() string {
 func (*IssueMeshCARequest) ProtoMessage() {}
 
 func (x *IssueMeshCARequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[31]
+	mi := &file_v1_sovereignite_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2388,7 +2483,7 @@ func (x *IssueMeshCARequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueMeshCARequest.ProtoReflect.Descriptor instead.
 func (*IssueMeshCARequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{31}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *IssueMeshCARequest) GetCertificateRequestDer() []byte {
@@ -2408,7 +2503,7 @@ type IssueMeshCAResponse struct {
 
 func (x *IssueMeshCAResponse) Reset() {
 	*x = IssueMeshCAResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[32]
+	mi := &file_v1_sovereignite_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2420,7 +2515,7 @@ func (x *IssueMeshCAResponse) String() string {
 func (*IssueMeshCAResponse) ProtoMessage() {}
 
 func (x *IssueMeshCAResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[32]
+	mi := &file_v1_sovereignite_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2433,7 +2528,7 @@ func (x *IssueMeshCAResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueMeshCAResponse.ProtoReflect.Descriptor instead.
 func (*IssueMeshCAResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{32}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *IssueMeshCAResponse) GetCertificateChainDer() [][]byte {
@@ -2452,7 +2547,7 @@ type IdentityResponse struct {
 
 func (x *IdentityResponse) Reset() {
 	*x = IdentityResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[33]
+	mi := &file_v1_sovereignite_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2464,7 +2559,7 @@ func (x *IdentityResponse) String() string {
 func (*IdentityResponse) ProtoMessage() {}
 
 func (x *IdentityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[33]
+	mi := &file_v1_sovereignite_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2477,7 +2572,7 @@ func (x *IdentityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IdentityResponse.ProtoReflect.Descriptor instead.
 func (*IdentityResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{33}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *IdentityResponse) GetIdentity() *DeviceIdentity {
@@ -2496,7 +2591,7 @@ type TrustDomainResponse struct {
 
 func (x *TrustDomainResponse) Reset() {
 	*x = TrustDomainResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[34]
+	mi := &file_v1_sovereignite_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2508,7 +2603,7 @@ func (x *TrustDomainResponse) String() string {
 func (*TrustDomainResponse) ProtoMessage() {}
 
 func (x *TrustDomainResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[34]
+	mi := &file_v1_sovereignite_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2521,7 +2616,7 @@ func (x *TrustDomainResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrustDomainResponse.ProtoReflect.Descriptor instead.
 func (*TrustDomainResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{34}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *TrustDomainResponse) GetTrustDomain() string {
@@ -2545,7 +2640,7 @@ type StartBroadcastRequest struct {
 
 func (x *StartBroadcastRequest) Reset() {
 	*x = StartBroadcastRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[35]
+	mi := &file_v1_sovereignite_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2557,7 +2652,7 @@ func (x *StartBroadcastRequest) String() string {
 func (*StartBroadcastRequest) ProtoMessage() {}
 
 func (x *StartBroadcastRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[35]
+	mi := &file_v1_sovereignite_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2570,7 +2665,7 @@ func (x *StartBroadcastRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartBroadcastRequest.ProtoReflect.Descriptor instead.
 func (*StartBroadcastRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{35}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *StartBroadcastRequest) GetIpnsName() string {
@@ -2605,7 +2700,7 @@ type DiscoveredDevice struct {
 
 func (x *DiscoveredDevice) Reset() {
 	*x = DiscoveredDevice{}
-	mi := &file_v1_sovereignite_proto_msgTypes[36]
+	mi := &file_v1_sovereignite_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2617,7 +2712,7 @@ func (x *DiscoveredDevice) String() string {
 func (*DiscoveredDevice) ProtoMessage() {}
 
 func (x *DiscoveredDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[36]
+	mi := &file_v1_sovereignite_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2630,7 +2725,7 @@ func (x *DiscoveredDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveredDevice.ProtoReflect.Descriptor instead.
 func (*DiscoveredDevice) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{36}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *DiscoveredDevice) GetIdentity() *DeviceIdentity {
@@ -2663,7 +2758,7 @@ type ListDevicesResponse struct {
 
 func (x *ListDevicesResponse) Reset() {
 	*x = ListDevicesResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[37]
+	mi := &file_v1_sovereignite_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2675,7 +2770,7 @@ func (x *ListDevicesResponse) String() string {
 func (*ListDevicesResponse) ProtoMessage() {}
 
 func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[37]
+	mi := &file_v1_sovereignite_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2688,7 +2783,7 @@ func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDevicesResponse.ProtoReflect.Descriptor instead.
 func (*ListDevicesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{37}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ListDevicesResponse) GetDevices() []*DiscoveredDevice {
@@ -2711,7 +2806,7 @@ type TrustRelationship struct {
 
 func (x *TrustRelationship) Reset() {
 	*x = TrustRelationship{}
-	mi := &file_v1_sovereignite_proto_msgTypes[38]
+	mi := &file_v1_sovereignite_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2723,7 +2818,7 @@ func (x *TrustRelationship) String() string {
 func (*TrustRelationship) ProtoMessage() {}
 
 func (x *TrustRelationship) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[38]
+	mi := &file_v1_sovereignite_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2736,7 +2831,7 @@ func (x *TrustRelationship) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrustRelationship.ProtoReflect.Descriptor instead.
 func (*TrustRelationship) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{38}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *TrustRelationship) GetRelationshipId() string {
@@ -2784,7 +2879,7 @@ type Federation struct {
 
 func (x *Federation) Reset() {
 	*x = Federation{}
-	mi := &file_v1_sovereignite_proto_msgTypes[39]
+	mi := &file_v1_sovereignite_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2796,7 +2891,7 @@ func (x *Federation) String() string {
 func (*Federation) ProtoMessage() {}
 
 func (x *Federation) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[39]
+	mi := &file_v1_sovereignite_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2809,7 +2904,7 @@ func (x *Federation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Federation.ProtoReflect.Descriptor instead.
 func (*Federation) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{39}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *Federation) GetRemoteTrustDomain() string {
@@ -2840,7 +2935,7 @@ type AdoptDeviceRequest struct {
 
 func (x *AdoptDeviceRequest) Reset() {
 	*x = AdoptDeviceRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[40]
+	mi := &file_v1_sovereignite_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2852,7 +2947,7 @@ func (x *AdoptDeviceRequest) String() string {
 func (*AdoptDeviceRequest) ProtoMessage() {}
 
 func (x *AdoptDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[40]
+	mi := &file_v1_sovereignite_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2865,7 +2960,7 @@ func (x *AdoptDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptDeviceRequest.ProtoReflect.Descriptor instead.
 func (*AdoptDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{40}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *AdoptDeviceRequest) GetPeerId() string {
@@ -2892,7 +2987,7 @@ type AdoptDeviceResponse struct {
 
 func (x *AdoptDeviceResponse) Reset() {
 	*x = AdoptDeviceResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[41]
+	mi := &file_v1_sovereignite_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2904,7 +2999,7 @@ func (x *AdoptDeviceResponse) String() string {
 func (*AdoptDeviceResponse) ProtoMessage() {}
 
 func (x *AdoptDeviceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[41]
+	mi := &file_v1_sovereignite_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2917,7 +3012,7 @@ func (x *AdoptDeviceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdoptDeviceResponse.ProtoReflect.Descriptor instead.
 func (*AdoptDeviceResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{41}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *AdoptDeviceResponse) GetState() AdoptionState {
@@ -2944,7 +3039,7 @@ type TrustRelationshipsResponse struct {
 
 func (x *TrustRelationshipsResponse) Reset() {
 	*x = TrustRelationshipsResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[42]
+	mi := &file_v1_sovereignite_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2956,7 +3051,7 @@ func (x *TrustRelationshipsResponse) String() string {
 func (*TrustRelationshipsResponse) ProtoMessage() {}
 
 func (x *TrustRelationshipsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[42]
+	mi := &file_v1_sovereignite_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2969,7 +3064,7 @@ func (x *TrustRelationshipsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrustRelationshipsResponse.ProtoReflect.Descriptor instead.
 func (*TrustRelationshipsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{42}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *TrustRelationshipsResponse) GetRelationships() []*TrustRelationship {
@@ -2995,7 +3090,7 @@ type RevokeTrustRequest struct {
 
 func (x *RevokeTrustRequest) Reset() {
 	*x = RevokeTrustRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[43]
+	mi := &file_v1_sovereignite_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3007,7 +3102,7 @@ func (x *RevokeTrustRequest) String() string {
 func (*RevokeTrustRequest) ProtoMessage() {}
 
 func (x *RevokeTrustRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[43]
+	mi := &file_v1_sovereignite_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3020,7 +3115,7 @@ func (x *RevokeTrustRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeTrustRequest.ProtoReflect.Descriptor instead.
 func (*RevokeTrustRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{43}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *RevokeTrustRequest) GetRelationshipId() string {
@@ -3039,7 +3134,7 @@ type FederateRequest struct {
 
 func (x *FederateRequest) Reset() {
 	*x = FederateRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[44]
+	mi := &file_v1_sovereignite_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3051,7 +3146,7 @@ func (x *FederateRequest) String() string {
 func (*FederateRequest) ProtoMessage() {}
 
 func (x *FederateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[44]
+	mi := &file_v1_sovereignite_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3064,7 +3159,7 @@ func (x *FederateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FederateRequest.ProtoReflect.Descriptor instead.
 func (*FederateRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{44}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *FederateRequest) GetRemoteTrustDomain() string {
@@ -3083,7 +3178,7 @@ type FederateResponse struct {
 
 func (x *FederateResponse) Reset() {
 	*x = FederateResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[45]
+	mi := &file_v1_sovereignite_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3095,7 +3190,7 @@ func (x *FederateResponse) String() string {
 func (*FederateResponse) ProtoMessage() {}
 
 func (x *FederateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[45]
+	mi := &file_v1_sovereignite_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3108,7 +3203,7 @@ func (x *FederateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FederateResponse.ProtoReflect.Descriptor instead.
 func (*FederateResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{45}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *FederateResponse) GetFederation() *Federation {
@@ -3132,7 +3227,7 @@ type BootstrapStatus struct {
 
 func (x *BootstrapStatus) Reset() {
 	*x = BootstrapStatus{}
-	mi := &file_v1_sovereignite_proto_msgTypes[46]
+	mi := &file_v1_sovereignite_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3144,7 +3239,7 @@ func (x *BootstrapStatus) String() string {
 func (*BootstrapStatus) ProtoMessage() {}
 
 func (x *BootstrapStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[46]
+	mi := &file_v1_sovereignite_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3157,7 +3252,7 @@ func (x *BootstrapStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BootstrapStatus.ProtoReflect.Descriptor instead.
 func (*BootstrapStatus) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{46}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *BootstrapStatus) GetState() BootstrapState {
@@ -3206,7 +3301,7 @@ type StartBootstrapRequest struct {
 
 func (x *StartBootstrapRequest) Reset() {
 	*x = StartBootstrapRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[47]
+	mi := &file_v1_sovereignite_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3218,7 +3313,7 @@ func (x *StartBootstrapRequest) String() string {
 func (*StartBootstrapRequest) ProtoMessage() {}
 
 func (x *StartBootstrapRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[47]
+	mi := &file_v1_sovereignite_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3231,7 +3326,7 @@ func (x *StartBootstrapRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartBootstrapRequest.ProtoReflect.Descriptor instead.
 func (*StartBootstrapRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{47}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *StartBootstrapRequest) GetUla() string {
@@ -3261,7 +3356,7 @@ type BootstrapStep struct {
 
 func (x *BootstrapStep) Reset() {
 	*x = BootstrapStep{}
-	mi := &file_v1_sovereignite_proto_msgTypes[48]
+	mi := &file_v1_sovereignite_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3273,7 +3368,7 @@ func (x *BootstrapStep) String() string {
 func (*BootstrapStep) ProtoMessage() {}
 
 func (x *BootstrapStep) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[48]
+	mi := &file_v1_sovereignite_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3286,7 +3381,7 @@ func (x *BootstrapStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BootstrapStep.ProtoReflect.Descriptor instead.
 func (*BootstrapStep) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{48}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *BootstrapStep) GetName() string {
@@ -3326,7 +3421,7 @@ type StartBootstrapResponse struct {
 
 func (x *StartBootstrapResponse) Reset() {
 	*x = StartBootstrapResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[49]
+	mi := &file_v1_sovereignite_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3338,7 +3433,7 @@ func (x *StartBootstrapResponse) String() string {
 func (*StartBootstrapResponse) ProtoMessage() {}
 
 func (x *StartBootstrapResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[49]
+	mi := &file_v1_sovereignite_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3351,7 +3446,7 @@ func (x *StartBootstrapResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartBootstrapResponse.ProtoReflect.Descriptor instead.
 func (*StartBootstrapResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{49}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *StartBootstrapResponse) GetSteps() []*BootstrapStep {
@@ -3374,7 +3469,7 @@ type PresentedCredential struct {
 
 func (x *PresentedCredential) Reset() {
 	*x = PresentedCredential{}
-	mi := &file_v1_sovereignite_proto_msgTypes[50]
+	mi := &file_v1_sovereignite_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3386,7 +3481,7 @@ func (x *PresentedCredential) String() string {
 func (*PresentedCredential) ProtoMessage() {}
 
 func (x *PresentedCredential) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[50]
+	mi := &file_v1_sovereignite_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3399,7 +3494,7 @@ func (x *PresentedCredential) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PresentedCredential.ProtoReflect.Descriptor instead.
 func (*PresentedCredential) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{50}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *PresentedCredential) GetCredential() isPresentedCredential_Credential {
@@ -3454,7 +3549,7 @@ type ValidateKeyRequest struct {
 
 func (x *ValidateKeyRequest) Reset() {
 	*x = ValidateKeyRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[51]
+	mi := &file_v1_sovereignite_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3466,7 +3561,7 @@ func (x *ValidateKeyRequest) String() string {
 func (*ValidateKeyRequest) ProtoMessage() {}
 
 func (x *ValidateKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[51]
+	mi := &file_v1_sovereignite_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3479,7 +3574,7 @@ func (x *ValidateKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateKeyRequest.ProtoReflect.Descriptor instead.
 func (*ValidateKeyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{51}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ValidateKeyRequest) GetCredential() *PresentedCredential {
@@ -3504,7 +3599,7 @@ type ValidatedIdentity struct {
 
 func (x *ValidatedIdentity) Reset() {
 	*x = ValidatedIdentity{}
-	mi := &file_v1_sovereignite_proto_msgTypes[52]
+	mi := &file_v1_sovereignite_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3516,7 +3611,7 @@ func (x *ValidatedIdentity) String() string {
 func (*ValidatedIdentity) ProtoMessage() {}
 
 func (x *ValidatedIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[52]
+	mi := &file_v1_sovereignite_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3529,7 +3624,7 @@ func (x *ValidatedIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatedIdentity.ProtoReflect.Descriptor instead.
 func (*ValidatedIdentity) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{52}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ValidatedIdentity) GetSubject() string {
@@ -3591,7 +3686,7 @@ type ValidateKeyResponse struct {
 
 func (x *ValidateKeyResponse) Reset() {
 	*x = ValidateKeyResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[53]
+	mi := &file_v1_sovereignite_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3603,7 +3698,7 @@ func (x *ValidateKeyResponse) String() string {
 func (*ValidateKeyResponse) ProtoMessage() {}
 
 func (x *ValidateKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[53]
+	mi := &file_v1_sovereignite_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3616,7 +3711,7 @@ func (x *ValidateKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateKeyResponse.ProtoReflect.Descriptor instead.
 func (*ValidateKeyResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{53}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ValidateKeyResponse) GetValid() bool {
@@ -3645,7 +3740,7 @@ type IssueJWTRequest struct {
 
 func (x *IssueJWTRequest) Reset() {
 	*x = IssueJWTRequest{}
-	mi := &file_v1_sovereignite_proto_msgTypes[54]
+	mi := &file_v1_sovereignite_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3657,7 +3752,7 @@ func (x *IssueJWTRequest) String() string {
 func (*IssueJWTRequest) ProtoMessage() {}
 
 func (x *IssueJWTRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[54]
+	mi := &file_v1_sovereignite_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3670,7 +3765,7 @@ func (x *IssueJWTRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueJWTRequest.ProtoReflect.Descriptor instead.
 func (*IssueJWTRequest) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{54}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *IssueJWTRequest) GetCredential() *PresentedCredential {
@@ -3699,7 +3794,7 @@ type IssueJWTResponse struct {
 
 func (x *IssueJWTResponse) Reset() {
 	*x = IssueJWTResponse{}
-	mi := &file_v1_sovereignite_proto_msgTypes[55]
+	mi := &file_v1_sovereignite_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3711,7 +3806,7 @@ func (x *IssueJWTResponse) String() string {
 func (*IssueJWTResponse) ProtoMessage() {}
 
 func (x *IssueJWTResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_sovereignite_proto_msgTypes[55]
+	mi := &file_v1_sovereignite_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3724,7 +3819,7 @@ func (x *IssueJWTResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueJWTResponse.ProtoReflect.Descriptor instead.
 func (*IssueJWTResponse) Descriptor() ([]byte, []int) {
-	return file_v1_sovereignite_proto_rawDescGZIP(), []int{55}
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *IssueJWTResponse) GetToken() string {
@@ -3752,13 +3847,14 @@ var File_v1_sovereignite_proto protoreflect.FileDescriptor
 
 const file_v1_sovereignite_proto_rawDesc = "" +
 	"\n" +
-	"\x15v1/sovereignite.proto\x12\x0fsovereignite.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaa\x02\n" +
+	"\x15v1/sovereignite.proto\x12\x0fsovereignite.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xab\x01\n" +
 	"\vSetupStatus\x12\x1b\n" +
-	"\tipns_name\x18\x01 \x01(\tR\bipnsName\x12E\n" +
-	"\x0eadoption_state\x18\x02 \x01(\x0e2\x1e.sovereignite.v1.AdoptionStateR\radoptionState\x124\n" +
-	"\x05steps\x18\x03 \x03(\v2\x1e.sovereignite.v1.BootstrapStepR\x05steps\x12:\n" +
-	"\acluster\x18\x04 \x01(\v2 .sovereignite.v1.BootstrapStatusR\acluster\x12E\n" +
-	"\fkey_hardware\x18\x05 \x01(\v2\".sovereignite.v1.KeyHardwareStatusR\vkeyHardware\"\x8a\x01\n" +
+	"\tipns_name\x18\x01 \x01(\tR\bipnsName\x121\n" +
+	"\x05state\x18\x06 \x01(\x0e2\x1b.sovereignite.v1.SetupStateR\x05state\x12\x18\n" +
+	"\aproblem\x18\a \x01(\tR\aproblemJ\x04\b\x02\x10\x06R\x0eadoption_stateR\x05stepsR\aclusterR\fkey_hardware\"8\n" +
+	"\rSetUpResponse\x12\x10\n" +
+	"\x03pin\x18\x01 \x01(\tR\x03pin\x12\x15\n" +
+	"\x06so_pin\x18\x02 \x01(\tR\x05soPin\"\x8a\x01\n" +
 	"\tPublicKey\x122\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1e.sovereignite.v1.PublicKeyTypeR\x04type\x12*\n" +
 	"\x11public_raw_base64\x18\x02 \x01(\tR\x0fpublicRawBase64\x12\x1d\n" +
@@ -3987,7 +4083,14 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x129\n" +
 	"\n" +
 	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x16\n" +
-	"\x06issuer\x18\x03 \x01(\tR\x06issuer*\xa0\x01\n" +
+	"\x06issuer\x18\x03 \x01(\tR\x06issuer*\x91\x01\n" +
+	"\n" +
+	"SetupState\x12\x1b\n" +
+	"\x17SETUP_STATE_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16SETUP_STATE_NOT_SET_UP\x10\x01\x12\x1a\n" +
+	"\x16SETUP_STATE_SETTING_UP\x10\x02\x12\x15\n" +
+	"\x11SETUP_STATE_READY\x10\x03\x12\x17\n" +
+	"\x13SETUP_STATE_PROBLEM\x10\x04*\xa0\x01\n" +
 	"\rPublicKeyType\x12\x1f\n" +
 	"\x1bPUBLIC_KEY_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13PUBLIC_KEY_TYPE_RSA\x10\x01\x12\x1b\n" +
@@ -4028,16 +4131,10 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x1bBOOTSTRAP_STATE_NOT_STARTED\x10\x01\x12\x1f\n" +
 	"\x1bBOOTSTRAP_STATE_IN_PROGRESS\x10\x02\x12\x1c\n" +
 	"\x18BOOTSTRAP_STATE_COMPLETE\x10\x03\x12\x1a\n" +
-	"\x16BOOTSTRAP_STATE_FAILED\x10\x042\xe2\x04\n" +
+	"\x16BOOTSTRAP_STATE_FAILED\x10\x042\x8b\x01\n" +
 	"\x05Setup\x12A\n" +
-	"\tGetStatus\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.SetupStatus\x12L\n" +
-	"\x0eGetKeyHardware\x12\x16.google.protobuf.Empty\x1a\".sovereignite.v1.KeyHardwareStatus\x12d\n" +
-	"\x12PrepareKeyHardware\x12*.sovereignite.v1.PrepareKeyHardwareRequest\x1a\".sovereignite.v1.KeyHardwareStatus\x12b\n" +
-	"\x11UnlockKeyHardware\x12).sovereignite.v1.UnlockKeyHardwareRequest\x1a\".sovereignite.v1.KeyHardwareStatus\x12f\n" +
-	"\x13ResetKeyHardwarePIN\x12+.sovereignite.v1.ResetKeyHardwarePINRequest\x1a\".sovereignite.v1.KeyHardwareStatus\x12<\n" +
-	"\n" +
-	"RetrySetup\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\x12X\n" +
-	"\vAdoptDevice\x12#.sovereignite.v1.AdoptDeviceRequest\x1a$.sovereignite.v1.AdoptDeviceResponse2O\n" +
+	"\tGetStatus\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.SetupStatus\x12?\n" +
+	"\x05SetUp\x12\x16.google.protobuf.Empty\x1a\x1e.sovereignite.v1.SetUpResponse2O\n" +
 	"\vNetworkPort\x12@\n" +
 	"\bOpenPort\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.ServicePort2\xdf\x03\n" +
 	"\vKeyHardware\x12L\n" +
@@ -4091,211 +4188,200 @@ func file_v1_sovereignite_proto_rawDescGZIP() []byte {
 	return file_v1_sovereignite_proto_rawDescData
 }
 
-var file_v1_sovereignite_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_v1_sovereignite_proto_msgTypes = make([]protoimpl.MessageInfo, 56)
+var file_v1_sovereignite_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
+var file_v1_sovereignite_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
 var file_v1_sovereignite_proto_goTypes = []any{
-	(PublicKeyType)(0),                    // 0: sovereignite.v1.PublicKeyType
-	(IdentityPhase)(0),                    // 1: sovereignite.v1.IdentityPhase
-	(ConditionStatus)(0),                  // 2: sovereignite.v1.ConditionStatus
-	(AdoptionState)(0),                    // 3: sovereignite.v1.AdoptionState
-	(ErrorReason)(0),                      // 4: sovereignite.v1.ErrorReason
-	(KeyHardwareKind)(0),                  // 5: sovereignite.v1.KeyHardwareKind
-	(KeyHardwareState)(0),                 // 6: sovereignite.v1.KeyHardwareState
-	(BootstrapState)(0),                   // 7: sovereignite.v1.BootstrapState
-	(*SetupStatus)(nil),                   // 8: sovereignite.v1.SetupStatus
-	(*PublicKey)(nil),                     // 9: sovereignite.v1.PublicKey
-	(*PresentedPublicKey)(nil),            // 10: sovereignite.v1.PresentedPublicKey
-	(*CertificateChain)(nil),              // 11: sovereignite.v1.CertificateChain
-	(*X509SVID)(nil),                      // 12: sovereignite.v1.X509SVID
-	(*DeviceKey)(nil),                     // 13: sovereignite.v1.DeviceKey
-	(*CreateKeysResponse)(nil),            // 14: sovereignite.v1.CreateKeysResponse
-	(*GetKeyRequest)(nil),                 // 15: sovereignite.v1.GetKeyRequest
-	(*CertificateTemplate)(nil),           // 16: sovereignite.v1.CertificateTemplate
-	(*IssueCertificateRequest)(nil),       // 17: sovereignite.v1.IssueCertificateRequest
-	(*IssueCertificateResponse)(nil),      // 18: sovereignite.v1.IssueCertificateResponse
-	(*GetPortCertificateResponse)(nil),    // 19: sovereignite.v1.GetPortCertificateResponse
-	(*SignHandshakeRequest)(nil),          // 20: sovereignite.v1.SignHandshakeRequest
-	(*SignHandshakeResponse)(nil),         // 21: sovereignite.v1.SignHandshakeResponse
-	(*ErrorDetail)(nil),                   // 22: sovereignite.v1.ErrorDetail
-	(*KeyHardwareStatus)(nil),             // 23: sovereignite.v1.KeyHardwareStatus
-	(*KeyHardwareDevice)(nil),             // 24: sovereignite.v1.KeyHardwareDevice
-	(*PrepareKeyHardwareRequest)(nil),     // 25: sovereignite.v1.PrepareKeyHardwareRequest
-	(*UnlockKeyHardwareRequest)(nil),      // 26: sovereignite.v1.UnlockKeyHardwareRequest
-	(*ResetKeyHardwarePINRequest)(nil),    // 27: sovereignite.v1.ResetKeyHardwarePINRequest
-	(*ServicePort)(nil),                   // 28: sovereignite.v1.ServicePort
-	(*IdentityCondition)(nil),             // 29: sovereignite.v1.IdentityCondition
-	(*DeviceIdentity)(nil),                // 30: sovereignite.v1.DeviceIdentity
-	(*CreateIdentityRequest)(nil),         // 31: sovereignite.v1.CreateIdentityRequest
-	(*CreateIdentityResponse)(nil),        // 32: sovereignite.v1.CreateIdentityResponse
-	(*DeriveULARequest)(nil),              // 33: sovereignite.v1.DeriveULARequest
-	(*DeriveULAResponse)(nil),             // 34: sovereignite.v1.DeriveULAResponse
-	(*CreateDeviceCARequest)(nil),         // 35: sovereignite.v1.CreateDeviceCARequest
-	(*CreateDeviceCAResponse)(nil),        // 36: sovereignite.v1.CreateDeviceCAResponse
-	(*GetOwnerResponse)(nil),              // 37: sovereignite.v1.GetOwnerResponse
-	(*GetMachineCertificateResponse)(nil), // 38: sovereignite.v1.GetMachineCertificateResponse
-	(*IssueMeshCARequest)(nil),            // 39: sovereignite.v1.IssueMeshCARequest
-	(*IssueMeshCAResponse)(nil),           // 40: sovereignite.v1.IssueMeshCAResponse
-	(*IdentityResponse)(nil),              // 41: sovereignite.v1.IdentityResponse
-	(*TrustDomainResponse)(nil),           // 42: sovereignite.v1.TrustDomainResponse
-	(*StartBroadcastRequest)(nil),         // 43: sovereignite.v1.StartBroadcastRequest
-	(*DiscoveredDevice)(nil),              // 44: sovereignite.v1.DiscoveredDevice
-	(*ListDevicesResponse)(nil),           // 45: sovereignite.v1.ListDevicesResponse
-	(*TrustRelationship)(nil),             // 46: sovereignite.v1.TrustRelationship
-	(*Federation)(nil),                    // 47: sovereignite.v1.Federation
-	(*AdoptDeviceRequest)(nil),            // 48: sovereignite.v1.AdoptDeviceRequest
-	(*AdoptDeviceResponse)(nil),           // 49: sovereignite.v1.AdoptDeviceResponse
-	(*TrustRelationshipsResponse)(nil),    // 50: sovereignite.v1.TrustRelationshipsResponse
-	(*RevokeTrustRequest)(nil),            // 51: sovereignite.v1.RevokeTrustRequest
-	(*FederateRequest)(nil),               // 52: sovereignite.v1.FederateRequest
-	(*FederateResponse)(nil),              // 53: sovereignite.v1.FederateResponse
-	(*BootstrapStatus)(nil),               // 54: sovereignite.v1.BootstrapStatus
-	(*StartBootstrapRequest)(nil),         // 55: sovereignite.v1.StartBootstrapRequest
-	(*BootstrapStep)(nil),                 // 56: sovereignite.v1.BootstrapStep
-	(*StartBootstrapResponse)(nil),        // 57: sovereignite.v1.StartBootstrapResponse
-	(*PresentedCredential)(nil),           // 58: sovereignite.v1.PresentedCredential
-	(*ValidateKeyRequest)(nil),            // 59: sovereignite.v1.ValidateKeyRequest
-	(*ValidatedIdentity)(nil),             // 60: sovereignite.v1.ValidatedIdentity
-	(*ValidateKeyResponse)(nil),           // 61: sovereignite.v1.ValidateKeyResponse
-	(*IssueJWTRequest)(nil),               // 62: sovereignite.v1.IssueJWTRequest
-	(*IssueJWTResponse)(nil),              // 63: sovereignite.v1.IssueJWTResponse
-	(*timestamppb.Timestamp)(nil),         // 64: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                 // 65: google.protobuf.Empty
+	(SetupState)(0),                       // 0: sovereignite.v1.SetupState
+	(PublicKeyType)(0),                    // 1: sovereignite.v1.PublicKeyType
+	(IdentityPhase)(0),                    // 2: sovereignite.v1.IdentityPhase
+	(ConditionStatus)(0),                  // 3: sovereignite.v1.ConditionStatus
+	(AdoptionState)(0),                    // 4: sovereignite.v1.AdoptionState
+	(ErrorReason)(0),                      // 5: sovereignite.v1.ErrorReason
+	(KeyHardwareKind)(0),                  // 6: sovereignite.v1.KeyHardwareKind
+	(KeyHardwareState)(0),                 // 7: sovereignite.v1.KeyHardwareState
+	(BootstrapState)(0),                   // 8: sovereignite.v1.BootstrapState
+	(*SetupStatus)(nil),                   // 9: sovereignite.v1.SetupStatus
+	(*SetUpResponse)(nil),                 // 10: sovereignite.v1.SetUpResponse
+	(*PublicKey)(nil),                     // 11: sovereignite.v1.PublicKey
+	(*PresentedPublicKey)(nil),            // 12: sovereignite.v1.PresentedPublicKey
+	(*CertificateChain)(nil),              // 13: sovereignite.v1.CertificateChain
+	(*X509SVID)(nil),                      // 14: sovereignite.v1.X509SVID
+	(*DeviceKey)(nil),                     // 15: sovereignite.v1.DeviceKey
+	(*CreateKeysResponse)(nil),            // 16: sovereignite.v1.CreateKeysResponse
+	(*GetKeyRequest)(nil),                 // 17: sovereignite.v1.GetKeyRequest
+	(*CertificateTemplate)(nil),           // 18: sovereignite.v1.CertificateTemplate
+	(*IssueCertificateRequest)(nil),       // 19: sovereignite.v1.IssueCertificateRequest
+	(*IssueCertificateResponse)(nil),      // 20: sovereignite.v1.IssueCertificateResponse
+	(*GetPortCertificateResponse)(nil),    // 21: sovereignite.v1.GetPortCertificateResponse
+	(*SignHandshakeRequest)(nil),          // 22: sovereignite.v1.SignHandshakeRequest
+	(*SignHandshakeResponse)(nil),         // 23: sovereignite.v1.SignHandshakeResponse
+	(*ErrorDetail)(nil),                   // 24: sovereignite.v1.ErrorDetail
+	(*KeyHardwareStatus)(nil),             // 25: sovereignite.v1.KeyHardwareStatus
+	(*KeyHardwareDevice)(nil),             // 26: sovereignite.v1.KeyHardwareDevice
+	(*PrepareKeyHardwareRequest)(nil),     // 27: sovereignite.v1.PrepareKeyHardwareRequest
+	(*UnlockKeyHardwareRequest)(nil),      // 28: sovereignite.v1.UnlockKeyHardwareRequest
+	(*ResetKeyHardwarePINRequest)(nil),    // 29: sovereignite.v1.ResetKeyHardwarePINRequest
+	(*ServicePort)(nil),                   // 30: sovereignite.v1.ServicePort
+	(*IdentityCondition)(nil),             // 31: sovereignite.v1.IdentityCondition
+	(*DeviceIdentity)(nil),                // 32: sovereignite.v1.DeviceIdentity
+	(*CreateIdentityRequest)(nil),         // 33: sovereignite.v1.CreateIdentityRequest
+	(*CreateIdentityResponse)(nil),        // 34: sovereignite.v1.CreateIdentityResponse
+	(*DeriveULARequest)(nil),              // 35: sovereignite.v1.DeriveULARequest
+	(*DeriveULAResponse)(nil),             // 36: sovereignite.v1.DeriveULAResponse
+	(*CreateDeviceCARequest)(nil),         // 37: sovereignite.v1.CreateDeviceCARequest
+	(*CreateDeviceCAResponse)(nil),        // 38: sovereignite.v1.CreateDeviceCAResponse
+	(*GetOwnerResponse)(nil),              // 39: sovereignite.v1.GetOwnerResponse
+	(*GetMachineCertificateResponse)(nil), // 40: sovereignite.v1.GetMachineCertificateResponse
+	(*IssueMeshCARequest)(nil),            // 41: sovereignite.v1.IssueMeshCARequest
+	(*IssueMeshCAResponse)(nil),           // 42: sovereignite.v1.IssueMeshCAResponse
+	(*IdentityResponse)(nil),              // 43: sovereignite.v1.IdentityResponse
+	(*TrustDomainResponse)(nil),           // 44: sovereignite.v1.TrustDomainResponse
+	(*StartBroadcastRequest)(nil),         // 45: sovereignite.v1.StartBroadcastRequest
+	(*DiscoveredDevice)(nil),              // 46: sovereignite.v1.DiscoveredDevice
+	(*ListDevicesResponse)(nil),           // 47: sovereignite.v1.ListDevicesResponse
+	(*TrustRelationship)(nil),             // 48: sovereignite.v1.TrustRelationship
+	(*Federation)(nil),                    // 49: sovereignite.v1.Federation
+	(*AdoptDeviceRequest)(nil),            // 50: sovereignite.v1.AdoptDeviceRequest
+	(*AdoptDeviceResponse)(nil),           // 51: sovereignite.v1.AdoptDeviceResponse
+	(*TrustRelationshipsResponse)(nil),    // 52: sovereignite.v1.TrustRelationshipsResponse
+	(*RevokeTrustRequest)(nil),            // 53: sovereignite.v1.RevokeTrustRequest
+	(*FederateRequest)(nil),               // 54: sovereignite.v1.FederateRequest
+	(*FederateResponse)(nil),              // 55: sovereignite.v1.FederateResponse
+	(*BootstrapStatus)(nil),               // 56: sovereignite.v1.BootstrapStatus
+	(*StartBootstrapRequest)(nil),         // 57: sovereignite.v1.StartBootstrapRequest
+	(*BootstrapStep)(nil),                 // 58: sovereignite.v1.BootstrapStep
+	(*StartBootstrapResponse)(nil),        // 59: sovereignite.v1.StartBootstrapResponse
+	(*PresentedCredential)(nil),           // 60: sovereignite.v1.PresentedCredential
+	(*ValidateKeyRequest)(nil),            // 61: sovereignite.v1.ValidateKeyRequest
+	(*ValidatedIdentity)(nil),             // 62: sovereignite.v1.ValidatedIdentity
+	(*ValidateKeyResponse)(nil),           // 63: sovereignite.v1.ValidateKeyResponse
+	(*IssueJWTRequest)(nil),               // 64: sovereignite.v1.IssueJWTRequest
+	(*IssueJWTResponse)(nil),              // 65: sovereignite.v1.IssueJWTResponse
+	(*timestamppb.Timestamp)(nil),         // 66: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                 // 67: google.protobuf.Empty
 }
 var file_v1_sovereignite_proto_depIdxs = []int32{
-	3,  // 0: sovereignite.v1.SetupStatus.adoption_state:type_name -> sovereignite.v1.AdoptionState
-	56, // 1: sovereignite.v1.SetupStatus.steps:type_name -> sovereignite.v1.BootstrapStep
-	54, // 2: sovereignite.v1.SetupStatus.cluster:type_name -> sovereignite.v1.BootstrapStatus
-	23, // 3: sovereignite.v1.SetupStatus.key_hardware:type_name -> sovereignite.v1.KeyHardwareStatus
-	0,  // 4: sovereignite.v1.PublicKey.type:type_name -> sovereignite.v1.PublicKeyType
-	0,  // 5: sovereignite.v1.PresentedPublicKey.type:type_name -> sovereignite.v1.PublicKeyType
-	11, // 6: sovereignite.v1.X509SVID.certificate_chain:type_name -> sovereignite.v1.CertificateChain
-	64, // 7: sovereignite.v1.X509SVID.expires_at:type_name -> google.protobuf.Timestamp
-	13, // 8: sovereignite.v1.CreateKeysResponse.keys:type_name -> sovereignite.v1.DeviceKey
-	64, // 9: sovereignite.v1.CertificateTemplate.not_before:type_name -> google.protobuf.Timestamp
-	64, // 10: sovereignite.v1.CertificateTemplate.not_after:type_name -> google.protobuf.Timestamp
-	16, // 11: sovereignite.v1.IssueCertificateRequest.template:type_name -> sovereignite.v1.CertificateTemplate
-	4,  // 12: sovereignite.v1.ErrorDetail.reason:type_name -> sovereignite.v1.ErrorReason
-	23, // 13: sovereignite.v1.ErrorDetail.key_hardware:type_name -> sovereignite.v1.KeyHardwareStatus
-	24, // 14: sovereignite.v1.KeyHardwareStatus.devices:type_name -> sovereignite.v1.KeyHardwareDevice
-	5,  // 15: sovereignite.v1.KeyHardwareDevice.kind:type_name -> sovereignite.v1.KeyHardwareKind
-	6,  // 16: sovereignite.v1.KeyHardwareDevice.state:type_name -> sovereignite.v1.KeyHardwareState
-	5,  // 17: sovereignite.v1.PrepareKeyHardwareRequest.kind:type_name -> sovereignite.v1.KeyHardwareKind
-	2,  // 18: sovereignite.v1.IdentityCondition.status:type_name -> sovereignite.v1.ConditionStatus
-	64, // 19: sovereignite.v1.IdentityCondition.last_transition_time:type_name -> google.protobuf.Timestamp
-	9,  // 20: sovereignite.v1.DeviceIdentity.public_keys:type_name -> sovereignite.v1.PublicKey
-	1,  // 21: sovereignite.v1.DeviceIdentity.phase:type_name -> sovereignite.v1.IdentityPhase
-	12, // 22: sovereignite.v1.DeviceIdentity.x509_svid:type_name -> sovereignite.v1.X509SVID
-	29, // 23: sovereignite.v1.DeviceIdentity.conditions:type_name -> sovereignite.v1.IdentityCondition
-	13, // 24: sovereignite.v1.CreateIdentityRequest.device_key:type_name -> sovereignite.v1.DeviceKey
-	3,  // 25: sovereignite.v1.CreateDeviceCAResponse.adoption_state:type_name -> sovereignite.v1.AdoptionState
-	30, // 26: sovereignite.v1.IdentityResponse.identity:type_name -> sovereignite.v1.DeviceIdentity
-	3,  // 27: sovereignite.v1.StartBroadcastRequest.adoption_state:type_name -> sovereignite.v1.AdoptionState
-	28, // 28: sovereignite.v1.StartBroadcastRequest.services:type_name -> sovereignite.v1.ServicePort
-	30, // 29: sovereignite.v1.DiscoveredDevice.identity:type_name -> sovereignite.v1.DeviceIdentity
-	3,  // 30: sovereignite.v1.DiscoveredDevice.adoption_state:type_name -> sovereignite.v1.AdoptionState
-	64, // 31: sovereignite.v1.DiscoveredDevice.last_seen_at:type_name -> google.protobuf.Timestamp
-	44, // 32: sovereignite.v1.ListDevicesResponse.devices:type_name -> sovereignite.v1.DiscoveredDevice
-	64, // 33: sovereignite.v1.TrustRelationship.established_at:type_name -> google.protobuf.Timestamp
-	64, // 34: sovereignite.v1.Federation.established_at:type_name -> google.protobuf.Timestamp
-	3,  // 35: sovereignite.v1.AdoptDeviceResponse.state:type_name -> sovereignite.v1.AdoptionState
-	46, // 36: sovereignite.v1.AdoptDeviceResponse.relationship:type_name -> sovereignite.v1.TrustRelationship
-	46, // 37: sovereignite.v1.TrustRelationshipsResponse.relationships:type_name -> sovereignite.v1.TrustRelationship
-	47, // 38: sovereignite.v1.TrustRelationshipsResponse.federations:type_name -> sovereignite.v1.Federation
-	47, // 39: sovereignite.v1.FederateResponse.federation:type_name -> sovereignite.v1.Federation
-	7,  // 40: sovereignite.v1.BootstrapStatus.state:type_name -> sovereignite.v1.BootstrapState
-	64, // 41: sovereignite.v1.BootstrapStatus.updated_at:type_name -> google.protobuf.Timestamp
-	56, // 42: sovereignite.v1.BootstrapStatus.steps:type_name -> sovereignite.v1.BootstrapStep
-	64, // 43: sovereignite.v1.BootstrapStep.completed_at:type_name -> google.protobuf.Timestamp
-	7,  // 44: sovereignite.v1.BootstrapStep.state:type_name -> sovereignite.v1.BootstrapState
-	56, // 45: sovereignite.v1.StartBootstrapResponse.steps:type_name -> sovereignite.v1.BootstrapStep
-	10, // 46: sovereignite.v1.PresentedCredential.public_key:type_name -> sovereignite.v1.PresentedPublicKey
-	11, // 47: sovereignite.v1.PresentedCredential.certificate_chain:type_name -> sovereignite.v1.CertificateChain
-	58, // 48: sovereignite.v1.ValidateKeyRequest.credential:type_name -> sovereignite.v1.PresentedCredential
-	10, // 49: sovereignite.v1.ValidatedIdentity.public_key:type_name -> sovereignite.v1.PresentedPublicKey
-	11, // 50: sovereignite.v1.ValidatedIdentity.certificate_chain:type_name -> sovereignite.v1.CertificateChain
-	64, // 51: sovereignite.v1.ValidatedIdentity.certificate_expires_at:type_name -> google.protobuf.Timestamp
-	60, // 52: sovereignite.v1.ValidateKeyResponse.identity:type_name -> sovereignite.v1.ValidatedIdentity
-	58, // 53: sovereignite.v1.IssueJWTRequest.credential:type_name -> sovereignite.v1.PresentedCredential
-	64, // 54: sovereignite.v1.IssueJWTResponse.expires_at:type_name -> google.protobuf.Timestamp
-	65, // 55: sovereignite.v1.Setup.GetStatus:input_type -> google.protobuf.Empty
-	65, // 56: sovereignite.v1.Setup.GetKeyHardware:input_type -> google.protobuf.Empty
-	25, // 57: sovereignite.v1.Setup.PrepareKeyHardware:input_type -> sovereignite.v1.PrepareKeyHardwareRequest
-	26, // 58: sovereignite.v1.Setup.UnlockKeyHardware:input_type -> sovereignite.v1.UnlockKeyHardwareRequest
-	27, // 59: sovereignite.v1.Setup.ResetKeyHardwarePIN:input_type -> sovereignite.v1.ResetKeyHardwarePINRequest
-	65, // 60: sovereignite.v1.Setup.RetrySetup:input_type -> google.protobuf.Empty
-	48, // 61: sovereignite.v1.Setup.AdoptDevice:input_type -> sovereignite.v1.AdoptDeviceRequest
-	65, // 62: sovereignite.v1.NetworkPort.OpenPort:input_type -> google.protobuf.Empty
-	65, // 63: sovereignite.v1.KeyHardware.GetKeyHardware:input_type -> google.protobuf.Empty
-	25, // 64: sovereignite.v1.KeyHardware.PrepareKeyHardware:input_type -> sovereignite.v1.PrepareKeyHardwareRequest
-	26, // 65: sovereignite.v1.KeyHardware.UnlockKeyHardware:input_type -> sovereignite.v1.UnlockKeyHardwareRequest
-	27, // 66: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:input_type -> sovereignite.v1.ResetKeyHardwarePINRequest
-	65, // 67: sovereignite.v1.KeyHardware.WatchKeyHardware:input_type -> google.protobuf.Empty
-	65, // 68: sovereignite.v1.Keys.CreateKeys:input_type -> google.protobuf.Empty
-	15, // 69: sovereignite.v1.Keys.GetKey:input_type -> sovereignite.v1.GetKeyRequest
-	17, // 70: sovereignite.v1.Keys.IssueCertificate:input_type -> sovereignite.v1.IssueCertificateRequest
-	65, // 71: sovereignite.v1.Keys.GetPortCertificate:input_type -> google.protobuf.Empty
-	20, // 72: sovereignite.v1.Keys.SignHandshake:input_type -> sovereignite.v1.SignHandshakeRequest
-	31, // 73: sovereignite.v1.Identity.CreateIdentity:input_type -> sovereignite.v1.CreateIdentityRequest
-	65, // 74: sovereignite.v1.Identity.GetIdentity:input_type -> google.protobuf.Empty
-	65, // 75: sovereignite.v1.Identity.GetTrustDomain:input_type -> google.protobuf.Empty
-	33, // 76: sovereignite.v1.Address.DeriveULA:input_type -> sovereignite.v1.DeriveULARequest
-	43, // 77: sovereignite.v1.Discovery.StartBroadcast:input_type -> sovereignite.v1.StartBroadcastRequest
-	65, // 78: sovereignite.v1.Discovery.StopBroadcast:input_type -> google.protobuf.Empty
-	65, // 79: sovereignite.v1.Discovery.ListDevices:input_type -> google.protobuf.Empty
-	35, // 80: sovereignite.v1.Trust.CreateDeviceCA:input_type -> sovereignite.v1.CreateDeviceCARequest
-	65, // 81: sovereignite.v1.Trust.GetOwner:input_type -> google.protobuf.Empty
-	65, // 82: sovereignite.v1.Trust.GetMachineCertificate:input_type -> google.protobuf.Empty
-	39, // 83: sovereignite.v1.Trust.IssueMeshCA:input_type -> sovereignite.v1.IssueMeshCARequest
-	48, // 84: sovereignite.v1.Trust.AdoptDevice:input_type -> sovereignite.v1.AdoptDeviceRequest
-	65, // 85: sovereignite.v1.Trust.GetTrustRelationships:input_type -> google.protobuf.Empty
-	51, // 86: sovereignite.v1.Trust.RevokeTrust:input_type -> sovereignite.v1.RevokeTrustRequest
-	52, // 87: sovereignite.v1.Trust.Federate:input_type -> sovereignite.v1.FederateRequest
-	65, // 88: sovereignite.v1.Bootstrap.GetStatus:input_type -> google.protobuf.Empty
-	55, // 89: sovereignite.v1.Bootstrap.StartBootstrap:input_type -> sovereignite.v1.StartBootstrapRequest
-	59, // 90: sovereignite.v1.KeyValidation.ValidateKey:input_type -> sovereignite.v1.ValidateKeyRequest
-	62, // 91: sovereignite.v1.KeyValidation.IssueJWT:input_type -> sovereignite.v1.IssueJWTRequest
-	8,  // 92: sovereignite.v1.Setup.GetStatus:output_type -> sovereignite.v1.SetupStatus
-	23, // 93: sovereignite.v1.Setup.GetKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	23, // 94: sovereignite.v1.Setup.PrepareKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	23, // 95: sovereignite.v1.Setup.UnlockKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	23, // 96: sovereignite.v1.Setup.ResetKeyHardwarePIN:output_type -> sovereignite.v1.KeyHardwareStatus
-	65, // 97: sovereignite.v1.Setup.RetrySetup:output_type -> google.protobuf.Empty
-	49, // 98: sovereignite.v1.Setup.AdoptDevice:output_type -> sovereignite.v1.AdoptDeviceResponse
-	28, // 99: sovereignite.v1.NetworkPort.OpenPort:output_type -> sovereignite.v1.ServicePort
-	23, // 100: sovereignite.v1.KeyHardware.GetKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	23, // 101: sovereignite.v1.KeyHardware.PrepareKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	23, // 102: sovereignite.v1.KeyHardware.UnlockKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	23, // 103: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:output_type -> sovereignite.v1.KeyHardwareStatus
-	23, // 104: sovereignite.v1.KeyHardware.WatchKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	14, // 105: sovereignite.v1.Keys.CreateKeys:output_type -> sovereignite.v1.CreateKeysResponse
-	13, // 106: sovereignite.v1.Keys.GetKey:output_type -> sovereignite.v1.DeviceKey
-	18, // 107: sovereignite.v1.Keys.IssueCertificate:output_type -> sovereignite.v1.IssueCertificateResponse
-	19, // 108: sovereignite.v1.Keys.GetPortCertificate:output_type -> sovereignite.v1.GetPortCertificateResponse
-	21, // 109: sovereignite.v1.Keys.SignHandshake:output_type -> sovereignite.v1.SignHandshakeResponse
-	32, // 110: sovereignite.v1.Identity.CreateIdentity:output_type -> sovereignite.v1.CreateIdentityResponse
-	41, // 111: sovereignite.v1.Identity.GetIdentity:output_type -> sovereignite.v1.IdentityResponse
-	42, // 112: sovereignite.v1.Identity.GetTrustDomain:output_type -> sovereignite.v1.TrustDomainResponse
-	34, // 113: sovereignite.v1.Address.DeriveULA:output_type -> sovereignite.v1.DeriveULAResponse
-	65, // 114: sovereignite.v1.Discovery.StartBroadcast:output_type -> google.protobuf.Empty
-	65, // 115: sovereignite.v1.Discovery.StopBroadcast:output_type -> google.protobuf.Empty
-	45, // 116: sovereignite.v1.Discovery.ListDevices:output_type -> sovereignite.v1.ListDevicesResponse
-	36, // 117: sovereignite.v1.Trust.CreateDeviceCA:output_type -> sovereignite.v1.CreateDeviceCAResponse
-	37, // 118: sovereignite.v1.Trust.GetOwner:output_type -> sovereignite.v1.GetOwnerResponse
-	38, // 119: sovereignite.v1.Trust.GetMachineCertificate:output_type -> sovereignite.v1.GetMachineCertificateResponse
-	40, // 120: sovereignite.v1.Trust.IssueMeshCA:output_type -> sovereignite.v1.IssueMeshCAResponse
-	49, // 121: sovereignite.v1.Trust.AdoptDevice:output_type -> sovereignite.v1.AdoptDeviceResponse
-	50, // 122: sovereignite.v1.Trust.GetTrustRelationships:output_type -> sovereignite.v1.TrustRelationshipsResponse
-	65, // 123: sovereignite.v1.Trust.RevokeTrust:output_type -> google.protobuf.Empty
-	53, // 124: sovereignite.v1.Trust.Federate:output_type -> sovereignite.v1.FederateResponse
-	54, // 125: sovereignite.v1.Bootstrap.GetStatus:output_type -> sovereignite.v1.BootstrapStatus
-	57, // 126: sovereignite.v1.Bootstrap.StartBootstrap:output_type -> sovereignite.v1.StartBootstrapResponse
-	61, // 127: sovereignite.v1.KeyValidation.ValidateKey:output_type -> sovereignite.v1.ValidateKeyResponse
-	63, // 128: sovereignite.v1.KeyValidation.IssueJWT:output_type -> sovereignite.v1.IssueJWTResponse
-	92, // [92:129] is the sub-list for method output_type
-	55, // [55:92] is the sub-list for method input_type
-	55, // [55:55] is the sub-list for extension type_name
-	55, // [55:55] is the sub-list for extension extendee
-	0,  // [0:55] is the sub-list for field type_name
+	0,  // 0: sovereignite.v1.SetupStatus.state:type_name -> sovereignite.v1.SetupState
+	1,  // 1: sovereignite.v1.PublicKey.type:type_name -> sovereignite.v1.PublicKeyType
+	1,  // 2: sovereignite.v1.PresentedPublicKey.type:type_name -> sovereignite.v1.PublicKeyType
+	13, // 3: sovereignite.v1.X509SVID.certificate_chain:type_name -> sovereignite.v1.CertificateChain
+	66, // 4: sovereignite.v1.X509SVID.expires_at:type_name -> google.protobuf.Timestamp
+	15, // 5: sovereignite.v1.CreateKeysResponse.keys:type_name -> sovereignite.v1.DeviceKey
+	66, // 6: sovereignite.v1.CertificateTemplate.not_before:type_name -> google.protobuf.Timestamp
+	66, // 7: sovereignite.v1.CertificateTemplate.not_after:type_name -> google.protobuf.Timestamp
+	18, // 8: sovereignite.v1.IssueCertificateRequest.template:type_name -> sovereignite.v1.CertificateTemplate
+	5,  // 9: sovereignite.v1.ErrorDetail.reason:type_name -> sovereignite.v1.ErrorReason
+	25, // 10: sovereignite.v1.ErrorDetail.key_hardware:type_name -> sovereignite.v1.KeyHardwareStatus
+	26, // 11: sovereignite.v1.KeyHardwareStatus.devices:type_name -> sovereignite.v1.KeyHardwareDevice
+	6,  // 12: sovereignite.v1.KeyHardwareDevice.kind:type_name -> sovereignite.v1.KeyHardwareKind
+	7,  // 13: sovereignite.v1.KeyHardwareDevice.state:type_name -> sovereignite.v1.KeyHardwareState
+	6,  // 14: sovereignite.v1.PrepareKeyHardwareRequest.kind:type_name -> sovereignite.v1.KeyHardwareKind
+	3,  // 15: sovereignite.v1.IdentityCondition.status:type_name -> sovereignite.v1.ConditionStatus
+	66, // 16: sovereignite.v1.IdentityCondition.last_transition_time:type_name -> google.protobuf.Timestamp
+	11, // 17: sovereignite.v1.DeviceIdentity.public_keys:type_name -> sovereignite.v1.PublicKey
+	2,  // 18: sovereignite.v1.DeviceIdentity.phase:type_name -> sovereignite.v1.IdentityPhase
+	14, // 19: sovereignite.v1.DeviceIdentity.x509_svid:type_name -> sovereignite.v1.X509SVID
+	31, // 20: sovereignite.v1.DeviceIdentity.conditions:type_name -> sovereignite.v1.IdentityCondition
+	15, // 21: sovereignite.v1.CreateIdentityRequest.device_key:type_name -> sovereignite.v1.DeviceKey
+	4,  // 22: sovereignite.v1.CreateDeviceCAResponse.adoption_state:type_name -> sovereignite.v1.AdoptionState
+	32, // 23: sovereignite.v1.IdentityResponse.identity:type_name -> sovereignite.v1.DeviceIdentity
+	4,  // 24: sovereignite.v1.StartBroadcastRequest.adoption_state:type_name -> sovereignite.v1.AdoptionState
+	30, // 25: sovereignite.v1.StartBroadcastRequest.services:type_name -> sovereignite.v1.ServicePort
+	32, // 26: sovereignite.v1.DiscoveredDevice.identity:type_name -> sovereignite.v1.DeviceIdentity
+	4,  // 27: sovereignite.v1.DiscoveredDevice.adoption_state:type_name -> sovereignite.v1.AdoptionState
+	66, // 28: sovereignite.v1.DiscoveredDevice.last_seen_at:type_name -> google.protobuf.Timestamp
+	46, // 29: sovereignite.v1.ListDevicesResponse.devices:type_name -> sovereignite.v1.DiscoveredDevice
+	66, // 30: sovereignite.v1.TrustRelationship.established_at:type_name -> google.protobuf.Timestamp
+	66, // 31: sovereignite.v1.Federation.established_at:type_name -> google.protobuf.Timestamp
+	4,  // 32: sovereignite.v1.AdoptDeviceResponse.state:type_name -> sovereignite.v1.AdoptionState
+	48, // 33: sovereignite.v1.AdoptDeviceResponse.relationship:type_name -> sovereignite.v1.TrustRelationship
+	48, // 34: sovereignite.v1.TrustRelationshipsResponse.relationships:type_name -> sovereignite.v1.TrustRelationship
+	49, // 35: sovereignite.v1.TrustRelationshipsResponse.federations:type_name -> sovereignite.v1.Federation
+	49, // 36: sovereignite.v1.FederateResponse.federation:type_name -> sovereignite.v1.Federation
+	8,  // 37: sovereignite.v1.BootstrapStatus.state:type_name -> sovereignite.v1.BootstrapState
+	66, // 38: sovereignite.v1.BootstrapStatus.updated_at:type_name -> google.protobuf.Timestamp
+	58, // 39: sovereignite.v1.BootstrapStatus.steps:type_name -> sovereignite.v1.BootstrapStep
+	66, // 40: sovereignite.v1.BootstrapStep.completed_at:type_name -> google.protobuf.Timestamp
+	8,  // 41: sovereignite.v1.BootstrapStep.state:type_name -> sovereignite.v1.BootstrapState
+	58, // 42: sovereignite.v1.StartBootstrapResponse.steps:type_name -> sovereignite.v1.BootstrapStep
+	12, // 43: sovereignite.v1.PresentedCredential.public_key:type_name -> sovereignite.v1.PresentedPublicKey
+	13, // 44: sovereignite.v1.PresentedCredential.certificate_chain:type_name -> sovereignite.v1.CertificateChain
+	60, // 45: sovereignite.v1.ValidateKeyRequest.credential:type_name -> sovereignite.v1.PresentedCredential
+	12, // 46: sovereignite.v1.ValidatedIdentity.public_key:type_name -> sovereignite.v1.PresentedPublicKey
+	13, // 47: sovereignite.v1.ValidatedIdentity.certificate_chain:type_name -> sovereignite.v1.CertificateChain
+	66, // 48: sovereignite.v1.ValidatedIdentity.certificate_expires_at:type_name -> google.protobuf.Timestamp
+	62, // 49: sovereignite.v1.ValidateKeyResponse.identity:type_name -> sovereignite.v1.ValidatedIdentity
+	60, // 50: sovereignite.v1.IssueJWTRequest.credential:type_name -> sovereignite.v1.PresentedCredential
+	66, // 51: sovereignite.v1.IssueJWTResponse.expires_at:type_name -> google.protobuf.Timestamp
+	67, // 52: sovereignite.v1.Setup.GetStatus:input_type -> google.protobuf.Empty
+	67, // 53: sovereignite.v1.Setup.SetUp:input_type -> google.protobuf.Empty
+	67, // 54: sovereignite.v1.NetworkPort.OpenPort:input_type -> google.protobuf.Empty
+	67, // 55: sovereignite.v1.KeyHardware.GetKeyHardware:input_type -> google.protobuf.Empty
+	27, // 56: sovereignite.v1.KeyHardware.PrepareKeyHardware:input_type -> sovereignite.v1.PrepareKeyHardwareRequest
+	28, // 57: sovereignite.v1.KeyHardware.UnlockKeyHardware:input_type -> sovereignite.v1.UnlockKeyHardwareRequest
+	29, // 58: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:input_type -> sovereignite.v1.ResetKeyHardwarePINRequest
+	67, // 59: sovereignite.v1.KeyHardware.WatchKeyHardware:input_type -> google.protobuf.Empty
+	67, // 60: sovereignite.v1.Keys.CreateKeys:input_type -> google.protobuf.Empty
+	17, // 61: sovereignite.v1.Keys.GetKey:input_type -> sovereignite.v1.GetKeyRequest
+	19, // 62: sovereignite.v1.Keys.IssueCertificate:input_type -> sovereignite.v1.IssueCertificateRequest
+	67, // 63: sovereignite.v1.Keys.GetPortCertificate:input_type -> google.protobuf.Empty
+	22, // 64: sovereignite.v1.Keys.SignHandshake:input_type -> sovereignite.v1.SignHandshakeRequest
+	33, // 65: sovereignite.v1.Identity.CreateIdentity:input_type -> sovereignite.v1.CreateIdentityRequest
+	67, // 66: sovereignite.v1.Identity.GetIdentity:input_type -> google.protobuf.Empty
+	67, // 67: sovereignite.v1.Identity.GetTrustDomain:input_type -> google.protobuf.Empty
+	35, // 68: sovereignite.v1.Address.DeriveULA:input_type -> sovereignite.v1.DeriveULARequest
+	45, // 69: sovereignite.v1.Discovery.StartBroadcast:input_type -> sovereignite.v1.StartBroadcastRequest
+	67, // 70: sovereignite.v1.Discovery.StopBroadcast:input_type -> google.protobuf.Empty
+	67, // 71: sovereignite.v1.Discovery.ListDevices:input_type -> google.protobuf.Empty
+	37, // 72: sovereignite.v1.Trust.CreateDeviceCA:input_type -> sovereignite.v1.CreateDeviceCARequest
+	67, // 73: sovereignite.v1.Trust.GetOwner:input_type -> google.protobuf.Empty
+	67, // 74: sovereignite.v1.Trust.GetMachineCertificate:input_type -> google.protobuf.Empty
+	41, // 75: sovereignite.v1.Trust.IssueMeshCA:input_type -> sovereignite.v1.IssueMeshCARequest
+	50, // 76: sovereignite.v1.Trust.AdoptDevice:input_type -> sovereignite.v1.AdoptDeviceRequest
+	67, // 77: sovereignite.v1.Trust.GetTrustRelationships:input_type -> google.protobuf.Empty
+	53, // 78: sovereignite.v1.Trust.RevokeTrust:input_type -> sovereignite.v1.RevokeTrustRequest
+	54, // 79: sovereignite.v1.Trust.Federate:input_type -> sovereignite.v1.FederateRequest
+	67, // 80: sovereignite.v1.Bootstrap.GetStatus:input_type -> google.protobuf.Empty
+	57, // 81: sovereignite.v1.Bootstrap.StartBootstrap:input_type -> sovereignite.v1.StartBootstrapRequest
+	61, // 82: sovereignite.v1.KeyValidation.ValidateKey:input_type -> sovereignite.v1.ValidateKeyRequest
+	64, // 83: sovereignite.v1.KeyValidation.IssueJWT:input_type -> sovereignite.v1.IssueJWTRequest
+	9,  // 84: sovereignite.v1.Setup.GetStatus:output_type -> sovereignite.v1.SetupStatus
+	10, // 85: sovereignite.v1.Setup.SetUp:output_type -> sovereignite.v1.SetUpResponse
+	30, // 86: sovereignite.v1.NetworkPort.OpenPort:output_type -> sovereignite.v1.ServicePort
+	25, // 87: sovereignite.v1.KeyHardware.GetKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 88: sovereignite.v1.KeyHardware.PrepareKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 89: sovereignite.v1.KeyHardware.UnlockKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 90: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:output_type -> sovereignite.v1.KeyHardwareStatus
+	25, // 91: sovereignite.v1.KeyHardware.WatchKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	16, // 92: sovereignite.v1.Keys.CreateKeys:output_type -> sovereignite.v1.CreateKeysResponse
+	15, // 93: sovereignite.v1.Keys.GetKey:output_type -> sovereignite.v1.DeviceKey
+	20, // 94: sovereignite.v1.Keys.IssueCertificate:output_type -> sovereignite.v1.IssueCertificateResponse
+	21, // 95: sovereignite.v1.Keys.GetPortCertificate:output_type -> sovereignite.v1.GetPortCertificateResponse
+	23, // 96: sovereignite.v1.Keys.SignHandshake:output_type -> sovereignite.v1.SignHandshakeResponse
+	34, // 97: sovereignite.v1.Identity.CreateIdentity:output_type -> sovereignite.v1.CreateIdentityResponse
+	43, // 98: sovereignite.v1.Identity.GetIdentity:output_type -> sovereignite.v1.IdentityResponse
+	44, // 99: sovereignite.v1.Identity.GetTrustDomain:output_type -> sovereignite.v1.TrustDomainResponse
+	36, // 100: sovereignite.v1.Address.DeriveULA:output_type -> sovereignite.v1.DeriveULAResponse
+	67, // 101: sovereignite.v1.Discovery.StartBroadcast:output_type -> google.protobuf.Empty
+	67, // 102: sovereignite.v1.Discovery.StopBroadcast:output_type -> google.protobuf.Empty
+	47, // 103: sovereignite.v1.Discovery.ListDevices:output_type -> sovereignite.v1.ListDevicesResponse
+	38, // 104: sovereignite.v1.Trust.CreateDeviceCA:output_type -> sovereignite.v1.CreateDeviceCAResponse
+	39, // 105: sovereignite.v1.Trust.GetOwner:output_type -> sovereignite.v1.GetOwnerResponse
+	40, // 106: sovereignite.v1.Trust.GetMachineCertificate:output_type -> sovereignite.v1.GetMachineCertificateResponse
+	42, // 107: sovereignite.v1.Trust.IssueMeshCA:output_type -> sovereignite.v1.IssueMeshCAResponse
+	51, // 108: sovereignite.v1.Trust.AdoptDevice:output_type -> sovereignite.v1.AdoptDeviceResponse
+	52, // 109: sovereignite.v1.Trust.GetTrustRelationships:output_type -> sovereignite.v1.TrustRelationshipsResponse
+	67, // 110: sovereignite.v1.Trust.RevokeTrust:output_type -> google.protobuf.Empty
+	55, // 111: sovereignite.v1.Trust.Federate:output_type -> sovereignite.v1.FederateResponse
+	56, // 112: sovereignite.v1.Bootstrap.GetStatus:output_type -> sovereignite.v1.BootstrapStatus
+	59, // 113: sovereignite.v1.Bootstrap.StartBootstrap:output_type -> sovereignite.v1.StartBootstrapResponse
+	63, // 114: sovereignite.v1.KeyValidation.ValidateKey:output_type -> sovereignite.v1.ValidateKeyResponse
+	65, // 115: sovereignite.v1.KeyValidation.IssueJWT:output_type -> sovereignite.v1.IssueJWTResponse
+	84, // [84:116] is the sub-list for method output_type
+	52, // [52:84] is the sub-list for method input_type
+	52, // [52:52] is the sub-list for extension type_name
+	52, // [52:52] is the sub-list for extension extendee
+	0,  // [0:52] is the sub-list for field type_name
 }
 
 func init() { file_v1_sovereignite_proto_init() }
@@ -4303,8 +4389,8 @@ func file_v1_sovereignite_proto_init() {
 	if File_v1_sovereignite_proto != nil {
 		return
 	}
-	file_v1_sovereignite_proto_msgTypes[16].OneofWrappers = []any{}
-	file_v1_sovereignite_proto_msgTypes[50].OneofWrappers = []any{
+	file_v1_sovereignite_proto_msgTypes[17].OneofWrappers = []any{}
+	file_v1_sovereignite_proto_msgTypes[51].OneofWrappers = []any{
 		(*PresentedCredential_PublicKey)(nil),
 		(*PresentedCredential_CertificateChain)(nil),
 	}
@@ -4313,8 +4399,8 @@ func file_v1_sovereignite_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_sovereignite_proto_rawDesc), len(file_v1_sovereignite_proto_rawDesc)),
-			NumEnums:      8,
-			NumMessages:   56,
+			NumEnums:      9,
+			NumMessages:   57,
 			NumExtensions: 0,
 			NumServices:   10,
 		},
