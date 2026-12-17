@@ -513,6 +513,115 @@ func (BootstrapState) EnumDescriptor() ([]byte, []int) {
 	return file_v1_sovereignite_proto_rawDescGZIP(), []int{8}
 }
 
+type DisplayTextStyle int32
+
+const (
+	// Drawn as DISPLAY_TEXT_STYLE_BODY.
+	DisplayTextStyle_DISPLAY_TEXT_STYLE_UNSPECIFIED DisplayTextStyle = 0
+	DisplayTextStyle_DISPLAY_TEXT_STYLE_TITLE       DisplayTextStyle = 1
+	DisplayTextStyle_DISPLAY_TEXT_STYLE_BODY        DisplayTextStyle = 2
+	DisplayTextStyle_DISPLAY_TEXT_STYLE_MONO        DisplayTextStyle = 3
+)
+
+// Enum value maps for DisplayTextStyle.
+var (
+	DisplayTextStyle_name = map[int32]string{
+		0: "DISPLAY_TEXT_STYLE_UNSPECIFIED",
+		1: "DISPLAY_TEXT_STYLE_TITLE",
+		2: "DISPLAY_TEXT_STYLE_BODY",
+		3: "DISPLAY_TEXT_STYLE_MONO",
+	}
+	DisplayTextStyle_value = map[string]int32{
+		"DISPLAY_TEXT_STYLE_UNSPECIFIED": 0,
+		"DISPLAY_TEXT_STYLE_TITLE":       1,
+		"DISPLAY_TEXT_STYLE_BODY":        2,
+		"DISPLAY_TEXT_STYLE_MONO":        3,
+	}
+)
+
+func (x DisplayTextStyle) Enum() *DisplayTextStyle {
+	p := new(DisplayTextStyle)
+	*p = x
+	return p
+}
+
+func (x DisplayTextStyle) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DisplayTextStyle) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_sovereignite_proto_enumTypes[9].Descriptor()
+}
+
+func (DisplayTextStyle) Type() protoreflect.EnumType {
+	return &file_v1_sovereignite_proto_enumTypes[9]
+}
+
+func (x DisplayTextStyle) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DisplayTextStyle.Descriptor instead.
+func (DisplayTextStyle) EnumDescriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{9}
+}
+
+type DisplayLineCap int32
+
+const (
+	// Drawn as DISPLAY_LINE_CAP_ROUND.
+	DisplayLineCap_DISPLAY_LINE_CAP_UNSPECIFIED DisplayLineCap = 0
+	// A half disc beyond the end.
+	DisplayLineCap_DISPLAY_LINE_CAP_ROUND DisplayLineCap = 1
+	// Flat, at the end.
+	DisplayLineCap_DISPLAY_LINE_CAP_BUTT DisplayLineCap = 2
+	// Flat, half the stroke's width beyond the end.
+	DisplayLineCap_DISPLAY_LINE_CAP_SQUARE DisplayLineCap = 3
+)
+
+// Enum value maps for DisplayLineCap.
+var (
+	DisplayLineCap_name = map[int32]string{
+		0: "DISPLAY_LINE_CAP_UNSPECIFIED",
+		1: "DISPLAY_LINE_CAP_ROUND",
+		2: "DISPLAY_LINE_CAP_BUTT",
+		3: "DISPLAY_LINE_CAP_SQUARE",
+	}
+	DisplayLineCap_value = map[string]int32{
+		"DISPLAY_LINE_CAP_UNSPECIFIED": 0,
+		"DISPLAY_LINE_CAP_ROUND":       1,
+		"DISPLAY_LINE_CAP_BUTT":        2,
+		"DISPLAY_LINE_CAP_SQUARE":      3,
+	}
+)
+
+func (x DisplayLineCap) Enum() *DisplayLineCap {
+	p := new(DisplayLineCap)
+	*p = x
+	return p
+}
+
+func (x DisplayLineCap) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DisplayLineCap) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_sovereignite_proto_enumTypes[10].Descriptor()
+}
+
+func (DisplayLineCap) Type() protoreflect.EnumType {
+	return &file_v1_sovereignite_proto_enumTypes[10]
+}
+
+func (x DisplayLineCap) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DisplayLineCap.Descriptor instead.
+func (DisplayLineCap) EnumDescriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{10}
+}
+
 type SetupStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Empty as long as the machine has no name.
@@ -3843,6 +3952,840 @@ func (x *IssueJWTResponse) GetIssuer() string {
 	return ""
 }
 
+type DisplayPanel struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Elements      []*DisplayElement      `protobuf:"bytes,2,rep,name=elements,proto3" json:"elements,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayPanel) Reset() {
+	*x = DisplayPanel{}
+	mi := &file_v1_sovereignite_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayPanel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayPanel) ProtoMessage() {}
+
+func (x *DisplayPanel) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayPanel.ProtoReflect.Descriptor instead.
+func (*DisplayPanel) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *DisplayPanel) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *DisplayPanel) GetElements() []*DisplayElement {
+	if x != nil {
+		return x.Elements
+	}
+	return nil
+}
+
+type DisplayPrompt struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Elements      []*DisplayElement      `protobuf:"bytes,1,rep,name=elements,proto3" json:"elements,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayPrompt) Reset() {
+	*x = DisplayPrompt{}
+	mi := &file_v1_sovereignite_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayPrompt) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayPrompt) ProtoMessage() {}
+
+func (x *DisplayPrompt) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayPrompt.ProtoReflect.Descriptor instead.
+func (*DisplayPrompt) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *DisplayPrompt) GetElements() []*DisplayElement {
+	if x != nil {
+		return x.Elements
+	}
+	return nil
+}
+
+type DisplayElement struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Kind:
+	//
+	//	*DisplayElement_Text
+	//	*DisplayElement_Code
+	//	*DisplayElement_Drawing
+	//	*DisplayElement_Image
+	Kind          isDisplayElement_Kind `protobuf_oneof:"kind"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayElement) Reset() {
+	*x = DisplayElement{}
+	mi := &file_v1_sovereignite_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayElement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayElement) ProtoMessage() {}
+
+func (x *DisplayElement) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayElement.ProtoReflect.Descriptor instead.
+func (*DisplayElement) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *DisplayElement) GetKind() isDisplayElement_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return nil
+}
+
+func (x *DisplayElement) GetText() *DisplayText {
+	if x != nil {
+		if x, ok := x.Kind.(*DisplayElement_Text); ok {
+			return x.Text
+		}
+	}
+	return nil
+}
+
+func (x *DisplayElement) GetCode() *DisplayCode {
+	if x != nil {
+		if x, ok := x.Kind.(*DisplayElement_Code); ok {
+			return x.Code
+		}
+	}
+	return nil
+}
+
+func (x *DisplayElement) GetDrawing() *DisplayDrawing {
+	if x != nil {
+		if x, ok := x.Kind.(*DisplayElement_Drawing); ok {
+			return x.Drawing
+		}
+	}
+	return nil
+}
+
+func (x *DisplayElement) GetImage() *DisplayImage {
+	if x != nil {
+		if x, ok := x.Kind.(*DisplayElement_Image); ok {
+			return x.Image
+		}
+	}
+	return nil
+}
+
+type isDisplayElement_Kind interface {
+	isDisplayElement_Kind()
+}
+
+type DisplayElement_Text struct {
+	Text *DisplayText `protobuf:"bytes,1,opt,name=text,proto3,oneof"`
+}
+
+type DisplayElement_Code struct {
+	Code *DisplayCode `protobuf:"bytes,2,opt,name=code,proto3,oneof"`
+}
+
+type DisplayElement_Drawing struct {
+	Drawing *DisplayDrawing `protobuf:"bytes,3,opt,name=drawing,proto3,oneof"`
+}
+
+type DisplayElement_Image struct {
+	Image *DisplayImage `protobuf:"bytes,4,opt,name=image,proto3,oneof"`
+}
+
+func (*DisplayElement_Text) isDisplayElement_Kind() {}
+
+func (*DisplayElement_Code) isDisplayElement_Kind() {}
+
+func (*DisplayElement_Drawing) isDisplayElement_Kind() {}
+
+func (*DisplayElement_Image) isDisplayElement_Kind() {}
+
+type DisplayText struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Text          string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	Style         DisplayTextStyle       `protobuf:"varint,2,opt,name=style,proto3,enum=sovereignite.v1.DisplayTextStyle" json:"style,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayText) Reset() {
+	*x = DisplayText{}
+	mi := &file_v1_sovereignite_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayText) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayText) ProtoMessage() {}
+
+func (x *DisplayText) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayText.ProtoReflect.Descriptor instead.
+func (*DisplayText) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *DisplayText) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *DisplayText) GetStyle() DisplayTextStyle {
+	if x != nil {
+		return x.Style
+	}
+	return DisplayTextStyle_DISPLAY_TEXT_STYLE_UNSPECIFIED
+}
+
+// A short code, such as a pairing PIN, drawn large. Without a screen, the code
+// of a prompt is said once through the speaker when the prompt starts, in the
+// machine's language.
+type DisplayCode struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayCode) Reset() {
+	*x = DisplayCode{}
+	mi := &file_v1_sovereignite_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayCode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayCode) ProtoMessage() {}
+
+func (x *DisplayCode) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayCode.ProtoReflect.Descriptor instead.
+func (*DisplayCode) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *DisplayCode) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+// A vector drawing that the caller declares and ensign draws as it is: an
+// identity mark, a rule written as a character of a script with its operator
+// marks, or anything else. Its layers are drawn back to front, and a raised
+// layer casts a shadow on what is below it, so a drawing can look slightly 3D.
+// ensign scales the drawing to fit its place and keeps its proportions.
+//
+// A drawing has at most 32 layers and 4,096 shapes, and at most 1 MiB of path
+// data, which has to parse. A drawing that breaks this or a limit below is
+// refused with INVALID_ARGUMENT.
+type DisplayDrawing struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The drawing's own box, in its own units: x to the right, y down, from 0.
+	// Each side is above 0 and at most 1,000,000.
+	Width         float64         `protobuf:"fixed64,1,opt,name=width,proto3" json:"width,omitempty"`
+	Height        float64         `protobuf:"fixed64,2,opt,name=height,proto3" json:"height,omitempty"`
+	Layers        []*DisplayLayer `protobuf:"bytes,3,rep,name=layers,proto3" json:"layers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayDrawing) Reset() {
+	*x = DisplayDrawing{}
+	mi := &file_v1_sovereignite_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayDrawing) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayDrawing) ProtoMessage() {}
+
+func (x *DisplayDrawing) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayDrawing.ProtoReflect.Descriptor instead.
+func (*DisplayDrawing) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *DisplayDrawing) GetWidth() float64 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *DisplayDrawing) GetHeight() float64 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
+func (x *DisplayDrawing) GetLayers() []*DisplayLayer {
+	if x != nil {
+		return x.Layers
+	}
+	return nil
+}
+
+type DisplayLayer struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Shapes []*DisplayShape        `protobuf:"bytes,1,rep,name=shapes,proto3" json:"shapes,omitempty"`
+	// How high the layer stands above the layers before it, in the drawing's
+	// units, from 0 to a quarter of the drawing's larger side. 0 lies flat; more
+	// casts a longer, softer shadow.
+	Elevation     float64 `protobuf:"fixed64,2,opt,name=elevation,proto3" json:"elevation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayLayer) Reset() {
+	*x = DisplayLayer{}
+	mi := &file_v1_sovereignite_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayLayer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayLayer) ProtoMessage() {}
+
+func (x *DisplayLayer) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayLayer.ProtoReflect.Descriptor instead.
+func (*DisplayLayer) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *DisplayLayer) GetShapes() []*DisplayShape {
+	if x != nil {
+		return x.Shapes
+	}
+	return nil
+}
+
+func (x *DisplayLayer) GetElevation() float64 {
+	if x != nil {
+		return x.Elevation
+	}
+	return 0
+}
+
+// One path, filled by the non-zero rule, stroked, or both.
+type DisplayShape struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Path data as in SVG's d attribute: M L H V C S Q T A Z, absolute and
+	// relative.
+	Path string `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	// 0xRRGGBBAA. 0 draws no fill.
+	Fill uint32 `protobuf:"fixed32,2,opt,name=fill,proto3" json:"fill,omitempty"`
+	// 0xRRGGBBAA. 0 draws no stroke.
+	Stroke uint32 `protobuf:"fixed32,3,opt,name=stroke,proto3" json:"stroke,omitempty"`
+	// In the drawing's units, from 0 to the drawing's larger side, with round
+	// joins.
+	StrokeWidth float64 `protobuf:"fixed64,4,opt,name=stroke_width,json=strokeWidth,proto3" json:"stroke_width,omitempty"`
+	// How the open ends of the stroke's subpaths are drawn. Joins are round.
+	LineCap DisplayLineCap `protobuf:"varint,5,opt,name=line_cap,json=lineCap,proto3,enum=sovereignite.v1.DisplayLineCap" json:"line_cap,omitempty"`
+	// Paint the fill or the stroke with a linear gradient instead of a flat
+	// color. When set, it takes the place of fill or stroke.
+	FillGradient   *DisplayGradient `protobuf:"bytes,6,opt,name=fill_gradient,json=fillGradient,proto3" json:"fill_gradient,omitempty"`
+	StrokeGradient *DisplayGradient `protobuf:"bytes,7,opt,name=stroke_gradient,json=strokeGradient,proto3" json:"stroke_gradient,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DisplayShape) Reset() {
+	*x = DisplayShape{}
+	mi := &file_v1_sovereignite_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayShape) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayShape) ProtoMessage() {}
+
+func (x *DisplayShape) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayShape.ProtoReflect.Descriptor instead.
+func (*DisplayShape) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *DisplayShape) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *DisplayShape) GetFill() uint32 {
+	if x != nil {
+		return x.Fill
+	}
+	return 0
+}
+
+func (x *DisplayShape) GetStroke() uint32 {
+	if x != nil {
+		return x.Stroke
+	}
+	return 0
+}
+
+func (x *DisplayShape) GetStrokeWidth() float64 {
+	if x != nil {
+		return x.StrokeWidth
+	}
+	return 0
+}
+
+func (x *DisplayShape) GetLineCap() DisplayLineCap {
+	if x != nil {
+		return x.LineCap
+	}
+	return DisplayLineCap_DISPLAY_LINE_CAP_UNSPECIFIED
+}
+
+func (x *DisplayShape) GetFillGradient() *DisplayGradient {
+	if x != nil {
+		return x.FillGradient
+	}
+	return nil
+}
+
+func (x *DisplayShape) GetStrokeGradient() *DisplayGradient {
+	if x != nil {
+		return x.StrokeGradient
+	}
+	return nil
+}
+
+// A linear gradient from (x1, y1) to (x2, y2), in the drawing's units. Before
+// the first stop it has the first stop's color, and after the last stop the last
+// stop's color. The two points differ.
+type DisplayGradient struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	X1    float64                `protobuf:"fixed64,1,opt,name=x1,proto3" json:"x1,omitempty"`
+	Y1    float64                `protobuf:"fixed64,2,opt,name=y1,proto3" json:"y1,omitempty"`
+	X2    float64                `protobuf:"fixed64,3,opt,name=x2,proto3" json:"x2,omitempty"`
+	Y2    float64                `protobuf:"fixed64,4,opt,name=y2,proto3" json:"y2,omitempty"`
+	// 2 to 8 stops, offsets from 0 to 1, none below the one before it; two stops
+	// at one offset make a hard edge.
+	Stops         []*DisplayGradientStop `protobuf:"bytes,5,rep,name=stops,proto3" json:"stops,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayGradient) Reset() {
+	*x = DisplayGradient{}
+	mi := &file_v1_sovereignite_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayGradient) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayGradient) ProtoMessage() {}
+
+func (x *DisplayGradient) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayGradient.ProtoReflect.Descriptor instead.
+func (*DisplayGradient) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *DisplayGradient) GetX1() float64 {
+	if x != nil {
+		return x.X1
+	}
+	return 0
+}
+
+func (x *DisplayGradient) GetY1() float64 {
+	if x != nil {
+		return x.Y1
+	}
+	return 0
+}
+
+func (x *DisplayGradient) GetX2() float64 {
+	if x != nil {
+		return x.X2
+	}
+	return 0
+}
+
+func (x *DisplayGradient) GetY2() float64 {
+	if x != nil {
+		return x.Y2
+	}
+	return 0
+}
+
+func (x *DisplayGradient) GetStops() []*DisplayGradientStop {
+	if x != nil {
+		return x.Stops
+	}
+	return nil
+}
+
+type DisplayGradientStop struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Offset float64                `protobuf:"fixed64,1,opt,name=offset,proto3" json:"offset,omitempty"`
+	// 0xRRGGBBAA.
+	Color         uint32 `protobuf:"fixed32,2,opt,name=color,proto3" json:"color,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayGradientStop) Reset() {
+	*x = DisplayGradientStop{}
+	mi := &file_v1_sovereignite_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayGradientStop) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayGradientStop) ProtoMessage() {}
+
+func (x *DisplayGradientStop) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayGradientStop.ProtoReflect.Descriptor instead.
+func (*DisplayGradientStop) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *DisplayGradientStop) GetOffset() float64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *DisplayGradientStop) GetColor() uint32 {
+	if x != nil {
+		return x.Color
+	}
+	return 0
+}
+
+// A PNG image.
+type DisplayImage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Png           []byte                 `protobuf:"bytes,1,opt,name=png,proto3" json:"png,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayImage) Reset() {
+	*x = DisplayImage{}
+	mi := &file_v1_sovereignite_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayImage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayImage) ProtoMessage() {}
+
+func (x *DisplayImage) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayImage.ProtoReflect.Descriptor instead.
+func (*DisplayImage) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{67}
+}
+
+func (x *DisplayImage) GetPng() []byte {
+	if x != nil {
+		return x.Png
+	}
+	return nil
+}
+
+type DisplayQuestion struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Shown above the field, as the elements of a prompt.
+	Elements []*DisplayElement `protobuf:"bytes,1,rep,name=elements,proto3" json:"elements,omitempty"`
+	// The field shows a dot for each typed character instead of the character.
+	Secret bool `protobuf:"varint,2,opt,name=secret,proto3" json:"secret,omitempty"`
+	// The most characters the field takes. 0, or more than 256, means 256.
+	MaxLength     uint32 `protobuf:"varint,3,opt,name=max_length,json=maxLength,proto3" json:"max_length,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayQuestion) Reset() {
+	*x = DisplayQuestion{}
+	mi := &file_v1_sovereignite_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayQuestion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayQuestion) ProtoMessage() {}
+
+func (x *DisplayQuestion) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayQuestion.ProtoReflect.Descriptor instead.
+func (*DisplayQuestion) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *DisplayQuestion) GetElements() []*DisplayElement {
+	if x != nil {
+		return x.Elements
+	}
+	return nil
+}
+
+func (x *DisplayQuestion) GetSecret() bool {
+	if x != nil {
+		return x.Secret
+	}
+	return false
+}
+
+func (x *DisplayQuestion) GetMaxLength() uint32 {
+	if x != nil {
+		return x.MaxLength
+	}
+	return 0
+}
+
+type DisplayAnswer struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the person typed, in UTF-8, as the machine's keymap made it. Bytes, so
+	// that a caller can overwrite a secret once it is used.
+	Text []byte `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	// The person pressed Escape. text is empty.
+	Cancelled     bool `protobuf:"varint,2,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisplayAnswer) Reset() {
+	*x = DisplayAnswer{}
+	mi := &file_v1_sovereignite_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisplayAnswer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisplayAnswer) ProtoMessage() {}
+
+func (x *DisplayAnswer) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_sovereignite_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisplayAnswer.ProtoReflect.Descriptor instead.
+func (*DisplayAnswer) Descriptor() ([]byte, []int) {
+	return file_v1_sovereignite_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *DisplayAnswer) GetText() []byte {
+	if x != nil {
+		return x.Text
+	}
+	return nil
+}
+
+func (x *DisplayAnswer) GetCancelled() bool {
+	if x != nil {
+		return x.Cancelled
+	}
+	return false
+}
+
 var File_v1_sovereignite_proto protoreflect.FileDescriptor
 
 const file_v1_sovereignite_proto_rawDesc = "" +
@@ -4083,7 +5026,57 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x129\n" +
 	"\n" +
 	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x16\n" +
-	"\x06issuer\x18\x03 \x01(\tR\x06issuer*\x91\x01\n" +
+	"\x06issuer\x18\x03 \x01(\tR\x06issuer\"a\n" +
+	"\fDisplayPanel\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12;\n" +
+	"\belements\x18\x02 \x03(\v2\x1f.sovereignite.v1.DisplayElementR\belements\"L\n" +
+	"\rDisplayPrompt\x12;\n" +
+	"\belements\x18\x01 \x03(\v2\x1f.sovereignite.v1.DisplayElementR\belements\"\xf4\x01\n" +
+	"\x0eDisplayElement\x122\n" +
+	"\x04text\x18\x01 \x01(\v2\x1c.sovereignite.v1.DisplayTextH\x00R\x04text\x122\n" +
+	"\x04code\x18\x02 \x01(\v2\x1c.sovereignite.v1.DisplayCodeH\x00R\x04code\x12;\n" +
+	"\adrawing\x18\x03 \x01(\v2\x1f.sovereignite.v1.DisplayDrawingH\x00R\adrawing\x125\n" +
+	"\x05image\x18\x04 \x01(\v2\x1d.sovereignite.v1.DisplayImageH\x00R\x05imageB\x06\n" +
+	"\x04kind\"Z\n" +
+	"\vDisplayText\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x127\n" +
+	"\x05style\x18\x02 \x01(\x0e2!.sovereignite.v1.DisplayTextStyleR\x05style\"!\n" +
+	"\vDisplayCode\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"u\n" +
+	"\x0eDisplayDrawing\x12\x14\n" +
+	"\x05width\x18\x01 \x01(\x01R\x05width\x12\x16\n" +
+	"\x06height\x18\x02 \x01(\x01R\x06height\x125\n" +
+	"\x06layers\x18\x03 \x03(\v2\x1d.sovereignite.v1.DisplayLayerR\x06layers\"c\n" +
+	"\fDisplayLayer\x125\n" +
+	"\x06shapes\x18\x01 \x03(\v2\x1d.sovereignite.v1.DisplayShapeR\x06shapes\x12\x1c\n" +
+	"\televation\x18\x02 \x01(\x01R\televation\"\xbf\x02\n" +
+	"\fDisplayShape\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
+	"\x04fill\x18\x02 \x01(\aR\x04fill\x12\x16\n" +
+	"\x06stroke\x18\x03 \x01(\aR\x06stroke\x12!\n" +
+	"\fstroke_width\x18\x04 \x01(\x01R\vstrokeWidth\x12:\n" +
+	"\bline_cap\x18\x05 \x01(\x0e2\x1f.sovereignite.v1.DisplayLineCapR\alineCap\x12E\n" +
+	"\rfill_gradient\x18\x06 \x01(\v2 .sovereignite.v1.DisplayGradientR\ffillGradient\x12I\n" +
+	"\x0fstroke_gradient\x18\a \x01(\v2 .sovereignite.v1.DisplayGradientR\x0estrokeGradient\"\x8d\x01\n" +
+	"\x0fDisplayGradient\x12\x0e\n" +
+	"\x02x1\x18\x01 \x01(\x01R\x02x1\x12\x0e\n" +
+	"\x02y1\x18\x02 \x01(\x01R\x02y1\x12\x0e\n" +
+	"\x02x2\x18\x03 \x01(\x01R\x02x2\x12\x0e\n" +
+	"\x02y2\x18\x04 \x01(\x01R\x02y2\x12:\n" +
+	"\x05stops\x18\x05 \x03(\v2$.sovereignite.v1.DisplayGradientStopR\x05stops\"C\n" +
+	"\x13DisplayGradientStop\x12\x16\n" +
+	"\x06offset\x18\x01 \x01(\x01R\x06offset\x12\x14\n" +
+	"\x05color\x18\x02 \x01(\aR\x05color\" \n" +
+	"\fDisplayImage\x12\x10\n" +
+	"\x03png\x18\x01 \x01(\fR\x03png\"\x85\x01\n" +
+	"\x0fDisplayQuestion\x12;\n" +
+	"\belements\x18\x01 \x03(\v2\x1f.sovereignite.v1.DisplayElementR\belements\x12\x16\n" +
+	"\x06secret\x18\x02 \x01(\bR\x06secret\x12\x1d\n" +
+	"\n" +
+	"max_length\x18\x03 \x01(\rR\tmaxLength\"A\n" +
+	"\rDisplayAnswer\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\fR\x04text\x12\x1c\n" +
+	"\tcancelled\x18\x02 \x01(\bR\tcancelled*\x91\x01\n" +
 	"\n" +
 	"SetupState\x12\x1b\n" +
 	"\x17SETUP_STATE_UNSPECIFIED\x10\x00\x12\x1a\n" +
@@ -4131,7 +5124,17 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x1bBOOTSTRAP_STATE_NOT_STARTED\x10\x01\x12\x1f\n" +
 	"\x1bBOOTSTRAP_STATE_IN_PROGRESS\x10\x02\x12\x1c\n" +
 	"\x18BOOTSTRAP_STATE_COMPLETE\x10\x03\x12\x1a\n" +
-	"\x16BOOTSTRAP_STATE_FAILED\x10\x042\xd2\x01\n" +
+	"\x16BOOTSTRAP_STATE_FAILED\x10\x04*\x8e\x01\n" +
+	"\x10DisplayTextStyle\x12\"\n" +
+	"\x1eDISPLAY_TEXT_STYLE_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18DISPLAY_TEXT_STYLE_TITLE\x10\x01\x12\x1b\n" +
+	"\x17DISPLAY_TEXT_STYLE_BODY\x10\x02\x12\x1b\n" +
+	"\x17DISPLAY_TEXT_STYLE_MONO\x10\x03*\x86\x01\n" +
+	"\x0eDisplayLineCap\x12 \n" +
+	"\x1cDISPLAY_LINE_CAP_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16DISPLAY_LINE_CAP_ROUND\x10\x01\x12\x19\n" +
+	"\x15DISPLAY_LINE_CAP_BUTT\x10\x02\x12\x1b\n" +
+	"\x17DISPLAY_LINE_CAP_SQUARE\x10\x032\xd2\x01\n" +
 	"\x05Setup\x12A\n" +
 	"\tGetStatus\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.SetupStatus\x12E\n" +
 	"\vWatchStatus\x12\x16.google.protobuf.Empty\x1a\x1c.sovereignite.v1.SetupStatus0\x01\x12?\n" +
@@ -4175,7 +5178,12 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x0eStartBootstrap\x12&.sovereignite.v1.StartBootstrapRequest\x1a'.sovereignite.v1.StartBootstrapResponse2\xba\x01\n" +
 	"\rKeyValidation\x12X\n" +
 	"\vValidateKey\x12#.sovereignite.v1.ValidateKeyRequest\x1a$.sovereignite.v1.ValidateKeyResponse\x12O\n" +
-	"\bIssueJWT\x12 .sovereignite.v1.IssueJWTRequest\x1a!.sovereignite.v1.IssueJWTResponseB2Z0github.com/sovereignite/signal/v1;sovereignitev1b\x06proto3"
+	"\bIssueJWT\x12 .sovereignite.v1.IssueJWTRequest\x1a!.sovereignite.v1.IssueJWTResponse2\xe4\x01\n" +
+	"\aDisplay\x12D\n" +
+	"\tShowPanel\x12\x1d.sovereignite.v1.DisplayPanel\x1a\x16.google.protobuf.Empty(\x01\x12F\n" +
+	"\n" +
+	"ShowPrompt\x12\x1e.sovereignite.v1.DisplayPrompt\x1a\x16.google.protobuf.Empty(\x01\x12K\n" +
+	"\x03Ask\x12 .sovereignite.v1.DisplayQuestion\x1a\x1e.sovereignite.v1.DisplayAnswer(\x010\x01B2Z0github.com/sovereignite/signal/v1;sovereignitev1b\x06proto3"
 
 var (
 	file_v1_sovereignite_proto_rawDescOnce sync.Once
@@ -4189,8 +5197,8 @@ func file_v1_sovereignite_proto_rawDescGZIP() []byte {
 	return file_v1_sovereignite_proto_rawDescData
 }
 
-var file_v1_sovereignite_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_v1_sovereignite_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
+var file_v1_sovereignite_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
+var file_v1_sovereignite_proto_msgTypes = make([]protoimpl.MessageInfo, 70)
 var file_v1_sovereignite_proto_goTypes = []any{
 	(SetupState)(0),                       // 0: sovereignite.v1.SetupState
 	(PublicKeyType)(0),                    // 1: sovereignite.v1.PublicKeyType
@@ -4201,190 +5209,225 @@ var file_v1_sovereignite_proto_goTypes = []any{
 	(KeyHardwareKind)(0),                  // 6: sovereignite.v1.KeyHardwareKind
 	(KeyHardwareState)(0),                 // 7: sovereignite.v1.KeyHardwareState
 	(BootstrapState)(0),                   // 8: sovereignite.v1.BootstrapState
-	(*SetupStatus)(nil),                   // 9: sovereignite.v1.SetupStatus
-	(*SetUpResponse)(nil),                 // 10: sovereignite.v1.SetUpResponse
-	(*PublicKey)(nil),                     // 11: sovereignite.v1.PublicKey
-	(*PresentedPublicKey)(nil),            // 12: sovereignite.v1.PresentedPublicKey
-	(*CertificateChain)(nil),              // 13: sovereignite.v1.CertificateChain
-	(*X509SVID)(nil),                      // 14: sovereignite.v1.X509SVID
-	(*DeviceKey)(nil),                     // 15: sovereignite.v1.DeviceKey
-	(*CreateKeysResponse)(nil),            // 16: sovereignite.v1.CreateKeysResponse
-	(*GetKeyRequest)(nil),                 // 17: sovereignite.v1.GetKeyRequest
-	(*CertificateTemplate)(nil),           // 18: sovereignite.v1.CertificateTemplate
-	(*IssueCertificateRequest)(nil),       // 19: sovereignite.v1.IssueCertificateRequest
-	(*IssueCertificateResponse)(nil),      // 20: sovereignite.v1.IssueCertificateResponse
-	(*GetPortCertificateResponse)(nil),    // 21: sovereignite.v1.GetPortCertificateResponse
-	(*SignHandshakeRequest)(nil),          // 22: sovereignite.v1.SignHandshakeRequest
-	(*SignHandshakeResponse)(nil),         // 23: sovereignite.v1.SignHandshakeResponse
-	(*ErrorDetail)(nil),                   // 24: sovereignite.v1.ErrorDetail
-	(*KeyHardwareStatus)(nil),             // 25: sovereignite.v1.KeyHardwareStatus
-	(*KeyHardwareDevice)(nil),             // 26: sovereignite.v1.KeyHardwareDevice
-	(*PrepareKeyHardwareRequest)(nil),     // 27: sovereignite.v1.PrepareKeyHardwareRequest
-	(*UnlockKeyHardwareRequest)(nil),      // 28: sovereignite.v1.UnlockKeyHardwareRequest
-	(*ResetKeyHardwarePINRequest)(nil),    // 29: sovereignite.v1.ResetKeyHardwarePINRequest
-	(*ServicePort)(nil),                   // 30: sovereignite.v1.ServicePort
-	(*IdentityCondition)(nil),             // 31: sovereignite.v1.IdentityCondition
-	(*DeviceIdentity)(nil),                // 32: sovereignite.v1.DeviceIdentity
-	(*CreateIdentityRequest)(nil),         // 33: sovereignite.v1.CreateIdentityRequest
-	(*CreateIdentityResponse)(nil),        // 34: sovereignite.v1.CreateIdentityResponse
-	(*DeriveULARequest)(nil),              // 35: sovereignite.v1.DeriveULARequest
-	(*DeriveULAResponse)(nil),             // 36: sovereignite.v1.DeriveULAResponse
-	(*CreateDeviceCARequest)(nil),         // 37: sovereignite.v1.CreateDeviceCARequest
-	(*CreateDeviceCAResponse)(nil),        // 38: sovereignite.v1.CreateDeviceCAResponse
-	(*GetOwnerResponse)(nil),              // 39: sovereignite.v1.GetOwnerResponse
-	(*GetMachineCertificateResponse)(nil), // 40: sovereignite.v1.GetMachineCertificateResponse
-	(*IssueMeshCARequest)(nil),            // 41: sovereignite.v1.IssueMeshCARequest
-	(*IssueMeshCAResponse)(nil),           // 42: sovereignite.v1.IssueMeshCAResponse
-	(*IdentityResponse)(nil),              // 43: sovereignite.v1.IdentityResponse
-	(*TrustDomainResponse)(nil),           // 44: sovereignite.v1.TrustDomainResponse
-	(*StartBroadcastRequest)(nil),         // 45: sovereignite.v1.StartBroadcastRequest
-	(*DiscoveredDevice)(nil),              // 46: sovereignite.v1.DiscoveredDevice
-	(*ListDevicesResponse)(nil),           // 47: sovereignite.v1.ListDevicesResponse
-	(*TrustRelationship)(nil),             // 48: sovereignite.v1.TrustRelationship
-	(*Federation)(nil),                    // 49: sovereignite.v1.Federation
-	(*AdoptDeviceRequest)(nil),            // 50: sovereignite.v1.AdoptDeviceRequest
-	(*AdoptDeviceResponse)(nil),           // 51: sovereignite.v1.AdoptDeviceResponse
-	(*TrustRelationshipsResponse)(nil),    // 52: sovereignite.v1.TrustRelationshipsResponse
-	(*RevokeTrustRequest)(nil),            // 53: sovereignite.v1.RevokeTrustRequest
-	(*FederateRequest)(nil),               // 54: sovereignite.v1.FederateRequest
-	(*FederateResponse)(nil),              // 55: sovereignite.v1.FederateResponse
-	(*BootstrapStatus)(nil),               // 56: sovereignite.v1.BootstrapStatus
-	(*StartBootstrapRequest)(nil),         // 57: sovereignite.v1.StartBootstrapRequest
-	(*BootstrapStep)(nil),                 // 58: sovereignite.v1.BootstrapStep
-	(*StartBootstrapResponse)(nil),        // 59: sovereignite.v1.StartBootstrapResponse
-	(*PresentedCredential)(nil),           // 60: sovereignite.v1.PresentedCredential
-	(*ValidateKeyRequest)(nil),            // 61: sovereignite.v1.ValidateKeyRequest
-	(*ValidatedIdentity)(nil),             // 62: sovereignite.v1.ValidatedIdentity
-	(*ValidateKeyResponse)(nil),           // 63: sovereignite.v1.ValidateKeyResponse
-	(*IssueJWTRequest)(nil),               // 64: sovereignite.v1.IssueJWTRequest
-	(*IssueJWTResponse)(nil),              // 65: sovereignite.v1.IssueJWTResponse
-	(*timestamppb.Timestamp)(nil),         // 66: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                 // 67: google.protobuf.Empty
+	(DisplayTextStyle)(0),                 // 9: sovereignite.v1.DisplayTextStyle
+	(DisplayLineCap)(0),                   // 10: sovereignite.v1.DisplayLineCap
+	(*SetupStatus)(nil),                   // 11: sovereignite.v1.SetupStatus
+	(*SetUpResponse)(nil),                 // 12: sovereignite.v1.SetUpResponse
+	(*PublicKey)(nil),                     // 13: sovereignite.v1.PublicKey
+	(*PresentedPublicKey)(nil),            // 14: sovereignite.v1.PresentedPublicKey
+	(*CertificateChain)(nil),              // 15: sovereignite.v1.CertificateChain
+	(*X509SVID)(nil),                      // 16: sovereignite.v1.X509SVID
+	(*DeviceKey)(nil),                     // 17: sovereignite.v1.DeviceKey
+	(*CreateKeysResponse)(nil),            // 18: sovereignite.v1.CreateKeysResponse
+	(*GetKeyRequest)(nil),                 // 19: sovereignite.v1.GetKeyRequest
+	(*CertificateTemplate)(nil),           // 20: sovereignite.v1.CertificateTemplate
+	(*IssueCertificateRequest)(nil),       // 21: sovereignite.v1.IssueCertificateRequest
+	(*IssueCertificateResponse)(nil),      // 22: sovereignite.v1.IssueCertificateResponse
+	(*GetPortCertificateResponse)(nil),    // 23: sovereignite.v1.GetPortCertificateResponse
+	(*SignHandshakeRequest)(nil),          // 24: sovereignite.v1.SignHandshakeRequest
+	(*SignHandshakeResponse)(nil),         // 25: sovereignite.v1.SignHandshakeResponse
+	(*ErrorDetail)(nil),                   // 26: sovereignite.v1.ErrorDetail
+	(*KeyHardwareStatus)(nil),             // 27: sovereignite.v1.KeyHardwareStatus
+	(*KeyHardwareDevice)(nil),             // 28: sovereignite.v1.KeyHardwareDevice
+	(*PrepareKeyHardwareRequest)(nil),     // 29: sovereignite.v1.PrepareKeyHardwareRequest
+	(*UnlockKeyHardwareRequest)(nil),      // 30: sovereignite.v1.UnlockKeyHardwareRequest
+	(*ResetKeyHardwarePINRequest)(nil),    // 31: sovereignite.v1.ResetKeyHardwarePINRequest
+	(*ServicePort)(nil),                   // 32: sovereignite.v1.ServicePort
+	(*IdentityCondition)(nil),             // 33: sovereignite.v1.IdentityCondition
+	(*DeviceIdentity)(nil),                // 34: sovereignite.v1.DeviceIdentity
+	(*CreateIdentityRequest)(nil),         // 35: sovereignite.v1.CreateIdentityRequest
+	(*CreateIdentityResponse)(nil),        // 36: sovereignite.v1.CreateIdentityResponse
+	(*DeriveULARequest)(nil),              // 37: sovereignite.v1.DeriveULARequest
+	(*DeriveULAResponse)(nil),             // 38: sovereignite.v1.DeriveULAResponse
+	(*CreateDeviceCARequest)(nil),         // 39: sovereignite.v1.CreateDeviceCARequest
+	(*CreateDeviceCAResponse)(nil),        // 40: sovereignite.v1.CreateDeviceCAResponse
+	(*GetOwnerResponse)(nil),              // 41: sovereignite.v1.GetOwnerResponse
+	(*GetMachineCertificateResponse)(nil), // 42: sovereignite.v1.GetMachineCertificateResponse
+	(*IssueMeshCARequest)(nil),            // 43: sovereignite.v1.IssueMeshCARequest
+	(*IssueMeshCAResponse)(nil),           // 44: sovereignite.v1.IssueMeshCAResponse
+	(*IdentityResponse)(nil),              // 45: sovereignite.v1.IdentityResponse
+	(*TrustDomainResponse)(nil),           // 46: sovereignite.v1.TrustDomainResponse
+	(*StartBroadcastRequest)(nil),         // 47: sovereignite.v1.StartBroadcastRequest
+	(*DiscoveredDevice)(nil),              // 48: sovereignite.v1.DiscoveredDevice
+	(*ListDevicesResponse)(nil),           // 49: sovereignite.v1.ListDevicesResponse
+	(*TrustRelationship)(nil),             // 50: sovereignite.v1.TrustRelationship
+	(*Federation)(nil),                    // 51: sovereignite.v1.Federation
+	(*AdoptDeviceRequest)(nil),            // 52: sovereignite.v1.AdoptDeviceRequest
+	(*AdoptDeviceResponse)(nil),           // 53: sovereignite.v1.AdoptDeviceResponse
+	(*TrustRelationshipsResponse)(nil),    // 54: sovereignite.v1.TrustRelationshipsResponse
+	(*RevokeTrustRequest)(nil),            // 55: sovereignite.v1.RevokeTrustRequest
+	(*FederateRequest)(nil),               // 56: sovereignite.v1.FederateRequest
+	(*FederateResponse)(nil),              // 57: sovereignite.v1.FederateResponse
+	(*BootstrapStatus)(nil),               // 58: sovereignite.v1.BootstrapStatus
+	(*StartBootstrapRequest)(nil),         // 59: sovereignite.v1.StartBootstrapRequest
+	(*BootstrapStep)(nil),                 // 60: sovereignite.v1.BootstrapStep
+	(*StartBootstrapResponse)(nil),        // 61: sovereignite.v1.StartBootstrapResponse
+	(*PresentedCredential)(nil),           // 62: sovereignite.v1.PresentedCredential
+	(*ValidateKeyRequest)(nil),            // 63: sovereignite.v1.ValidateKeyRequest
+	(*ValidatedIdentity)(nil),             // 64: sovereignite.v1.ValidatedIdentity
+	(*ValidateKeyResponse)(nil),           // 65: sovereignite.v1.ValidateKeyResponse
+	(*IssueJWTRequest)(nil),               // 66: sovereignite.v1.IssueJWTRequest
+	(*IssueJWTResponse)(nil),              // 67: sovereignite.v1.IssueJWTResponse
+	(*DisplayPanel)(nil),                  // 68: sovereignite.v1.DisplayPanel
+	(*DisplayPrompt)(nil),                 // 69: sovereignite.v1.DisplayPrompt
+	(*DisplayElement)(nil),                // 70: sovereignite.v1.DisplayElement
+	(*DisplayText)(nil),                   // 71: sovereignite.v1.DisplayText
+	(*DisplayCode)(nil),                   // 72: sovereignite.v1.DisplayCode
+	(*DisplayDrawing)(nil),                // 73: sovereignite.v1.DisplayDrawing
+	(*DisplayLayer)(nil),                  // 74: sovereignite.v1.DisplayLayer
+	(*DisplayShape)(nil),                  // 75: sovereignite.v1.DisplayShape
+	(*DisplayGradient)(nil),               // 76: sovereignite.v1.DisplayGradient
+	(*DisplayGradientStop)(nil),           // 77: sovereignite.v1.DisplayGradientStop
+	(*DisplayImage)(nil),                  // 78: sovereignite.v1.DisplayImage
+	(*DisplayQuestion)(nil),               // 79: sovereignite.v1.DisplayQuestion
+	(*DisplayAnswer)(nil),                 // 80: sovereignite.v1.DisplayAnswer
+	(*timestamppb.Timestamp)(nil),         // 81: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                 // 82: google.protobuf.Empty
 }
 var file_v1_sovereignite_proto_depIdxs = []int32{
-	0,  // 0: sovereignite.v1.SetupStatus.state:type_name -> sovereignite.v1.SetupState
-	1,  // 1: sovereignite.v1.PublicKey.type:type_name -> sovereignite.v1.PublicKeyType
-	1,  // 2: sovereignite.v1.PresentedPublicKey.type:type_name -> sovereignite.v1.PublicKeyType
-	13, // 3: sovereignite.v1.X509SVID.certificate_chain:type_name -> sovereignite.v1.CertificateChain
-	66, // 4: sovereignite.v1.X509SVID.expires_at:type_name -> google.protobuf.Timestamp
-	15, // 5: sovereignite.v1.CreateKeysResponse.keys:type_name -> sovereignite.v1.DeviceKey
-	66, // 6: sovereignite.v1.CertificateTemplate.not_before:type_name -> google.protobuf.Timestamp
-	66, // 7: sovereignite.v1.CertificateTemplate.not_after:type_name -> google.protobuf.Timestamp
-	18, // 8: sovereignite.v1.IssueCertificateRequest.template:type_name -> sovereignite.v1.CertificateTemplate
-	5,  // 9: sovereignite.v1.ErrorDetail.reason:type_name -> sovereignite.v1.ErrorReason
-	25, // 10: sovereignite.v1.ErrorDetail.key_hardware:type_name -> sovereignite.v1.KeyHardwareStatus
-	26, // 11: sovereignite.v1.KeyHardwareStatus.devices:type_name -> sovereignite.v1.KeyHardwareDevice
-	6,  // 12: sovereignite.v1.KeyHardwareDevice.kind:type_name -> sovereignite.v1.KeyHardwareKind
-	7,  // 13: sovereignite.v1.KeyHardwareDevice.state:type_name -> sovereignite.v1.KeyHardwareState
-	6,  // 14: sovereignite.v1.PrepareKeyHardwareRequest.kind:type_name -> sovereignite.v1.KeyHardwareKind
-	3,  // 15: sovereignite.v1.IdentityCondition.status:type_name -> sovereignite.v1.ConditionStatus
-	66, // 16: sovereignite.v1.IdentityCondition.last_transition_time:type_name -> google.protobuf.Timestamp
-	11, // 17: sovereignite.v1.DeviceIdentity.public_keys:type_name -> sovereignite.v1.PublicKey
-	2,  // 18: sovereignite.v1.DeviceIdentity.phase:type_name -> sovereignite.v1.IdentityPhase
-	14, // 19: sovereignite.v1.DeviceIdentity.x509_svid:type_name -> sovereignite.v1.X509SVID
-	31, // 20: sovereignite.v1.DeviceIdentity.conditions:type_name -> sovereignite.v1.IdentityCondition
-	15, // 21: sovereignite.v1.CreateIdentityRequest.device_key:type_name -> sovereignite.v1.DeviceKey
-	4,  // 22: sovereignite.v1.CreateDeviceCAResponse.adoption_state:type_name -> sovereignite.v1.AdoptionState
-	32, // 23: sovereignite.v1.IdentityResponse.identity:type_name -> sovereignite.v1.DeviceIdentity
-	4,  // 24: sovereignite.v1.StartBroadcastRequest.adoption_state:type_name -> sovereignite.v1.AdoptionState
-	30, // 25: sovereignite.v1.StartBroadcastRequest.services:type_name -> sovereignite.v1.ServicePort
-	32, // 26: sovereignite.v1.DiscoveredDevice.identity:type_name -> sovereignite.v1.DeviceIdentity
-	4,  // 27: sovereignite.v1.DiscoveredDevice.adoption_state:type_name -> sovereignite.v1.AdoptionState
-	66, // 28: sovereignite.v1.DiscoveredDevice.last_seen_at:type_name -> google.protobuf.Timestamp
-	46, // 29: sovereignite.v1.ListDevicesResponse.devices:type_name -> sovereignite.v1.DiscoveredDevice
-	66, // 30: sovereignite.v1.TrustRelationship.established_at:type_name -> google.protobuf.Timestamp
-	66, // 31: sovereignite.v1.Federation.established_at:type_name -> google.protobuf.Timestamp
-	4,  // 32: sovereignite.v1.AdoptDeviceResponse.state:type_name -> sovereignite.v1.AdoptionState
-	48, // 33: sovereignite.v1.AdoptDeviceResponse.relationship:type_name -> sovereignite.v1.TrustRelationship
-	48, // 34: sovereignite.v1.TrustRelationshipsResponse.relationships:type_name -> sovereignite.v1.TrustRelationship
-	49, // 35: sovereignite.v1.TrustRelationshipsResponse.federations:type_name -> sovereignite.v1.Federation
-	49, // 36: sovereignite.v1.FederateResponse.federation:type_name -> sovereignite.v1.Federation
-	8,  // 37: sovereignite.v1.BootstrapStatus.state:type_name -> sovereignite.v1.BootstrapState
-	66, // 38: sovereignite.v1.BootstrapStatus.updated_at:type_name -> google.protobuf.Timestamp
-	58, // 39: sovereignite.v1.BootstrapStatus.steps:type_name -> sovereignite.v1.BootstrapStep
-	66, // 40: sovereignite.v1.BootstrapStep.completed_at:type_name -> google.protobuf.Timestamp
-	8,  // 41: sovereignite.v1.BootstrapStep.state:type_name -> sovereignite.v1.BootstrapState
-	58, // 42: sovereignite.v1.StartBootstrapResponse.steps:type_name -> sovereignite.v1.BootstrapStep
-	12, // 43: sovereignite.v1.PresentedCredential.public_key:type_name -> sovereignite.v1.PresentedPublicKey
-	13, // 44: sovereignite.v1.PresentedCredential.certificate_chain:type_name -> sovereignite.v1.CertificateChain
-	60, // 45: sovereignite.v1.ValidateKeyRequest.credential:type_name -> sovereignite.v1.PresentedCredential
-	12, // 46: sovereignite.v1.ValidatedIdentity.public_key:type_name -> sovereignite.v1.PresentedPublicKey
-	13, // 47: sovereignite.v1.ValidatedIdentity.certificate_chain:type_name -> sovereignite.v1.CertificateChain
-	66, // 48: sovereignite.v1.ValidatedIdentity.certificate_expires_at:type_name -> google.protobuf.Timestamp
-	62, // 49: sovereignite.v1.ValidateKeyResponse.identity:type_name -> sovereignite.v1.ValidatedIdentity
-	60, // 50: sovereignite.v1.IssueJWTRequest.credential:type_name -> sovereignite.v1.PresentedCredential
-	66, // 51: sovereignite.v1.IssueJWTResponse.expires_at:type_name -> google.protobuf.Timestamp
-	67, // 52: sovereignite.v1.Setup.GetStatus:input_type -> google.protobuf.Empty
-	67, // 53: sovereignite.v1.Setup.WatchStatus:input_type -> google.protobuf.Empty
-	67, // 54: sovereignite.v1.Setup.SetUp:input_type -> google.protobuf.Empty
-	67, // 55: sovereignite.v1.NetworkPort.OpenPort:input_type -> google.protobuf.Empty
-	67, // 56: sovereignite.v1.KeyHardware.GetKeyHardware:input_type -> google.protobuf.Empty
-	27, // 57: sovereignite.v1.KeyHardware.PrepareKeyHardware:input_type -> sovereignite.v1.PrepareKeyHardwareRequest
-	28, // 58: sovereignite.v1.KeyHardware.UnlockKeyHardware:input_type -> sovereignite.v1.UnlockKeyHardwareRequest
-	29, // 59: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:input_type -> sovereignite.v1.ResetKeyHardwarePINRequest
-	67, // 60: sovereignite.v1.KeyHardware.WatchKeyHardware:input_type -> google.protobuf.Empty
-	67, // 61: sovereignite.v1.Keys.CreateKeys:input_type -> google.protobuf.Empty
-	17, // 62: sovereignite.v1.Keys.GetKey:input_type -> sovereignite.v1.GetKeyRequest
-	19, // 63: sovereignite.v1.Keys.IssueCertificate:input_type -> sovereignite.v1.IssueCertificateRequest
-	67, // 64: sovereignite.v1.Keys.GetPortCertificate:input_type -> google.protobuf.Empty
-	22, // 65: sovereignite.v1.Keys.SignHandshake:input_type -> sovereignite.v1.SignHandshakeRequest
-	33, // 66: sovereignite.v1.Identity.CreateIdentity:input_type -> sovereignite.v1.CreateIdentityRequest
-	67, // 67: sovereignite.v1.Identity.GetIdentity:input_type -> google.protobuf.Empty
-	67, // 68: sovereignite.v1.Identity.GetTrustDomain:input_type -> google.protobuf.Empty
-	35, // 69: sovereignite.v1.Address.DeriveULA:input_type -> sovereignite.v1.DeriveULARequest
-	45, // 70: sovereignite.v1.Discovery.StartBroadcast:input_type -> sovereignite.v1.StartBroadcastRequest
-	67, // 71: sovereignite.v1.Discovery.StopBroadcast:input_type -> google.protobuf.Empty
-	67, // 72: sovereignite.v1.Discovery.ListDevices:input_type -> google.protobuf.Empty
-	37, // 73: sovereignite.v1.Trust.CreateDeviceCA:input_type -> sovereignite.v1.CreateDeviceCARequest
-	67, // 74: sovereignite.v1.Trust.GetOwner:input_type -> google.protobuf.Empty
-	67, // 75: sovereignite.v1.Trust.GetMachineCertificate:input_type -> google.protobuf.Empty
-	41, // 76: sovereignite.v1.Trust.IssueMeshCA:input_type -> sovereignite.v1.IssueMeshCARequest
-	50, // 77: sovereignite.v1.Trust.AdoptDevice:input_type -> sovereignite.v1.AdoptDeviceRequest
-	67, // 78: sovereignite.v1.Trust.GetTrustRelationships:input_type -> google.protobuf.Empty
-	53, // 79: sovereignite.v1.Trust.RevokeTrust:input_type -> sovereignite.v1.RevokeTrustRequest
-	54, // 80: sovereignite.v1.Trust.Federate:input_type -> sovereignite.v1.FederateRequest
-	67, // 81: sovereignite.v1.Bootstrap.GetStatus:input_type -> google.protobuf.Empty
-	57, // 82: sovereignite.v1.Bootstrap.StartBootstrap:input_type -> sovereignite.v1.StartBootstrapRequest
-	61, // 83: sovereignite.v1.KeyValidation.ValidateKey:input_type -> sovereignite.v1.ValidateKeyRequest
-	64, // 84: sovereignite.v1.KeyValidation.IssueJWT:input_type -> sovereignite.v1.IssueJWTRequest
-	9,  // 85: sovereignite.v1.Setup.GetStatus:output_type -> sovereignite.v1.SetupStatus
-	9,  // 86: sovereignite.v1.Setup.WatchStatus:output_type -> sovereignite.v1.SetupStatus
-	10, // 87: sovereignite.v1.Setup.SetUp:output_type -> sovereignite.v1.SetUpResponse
-	30, // 88: sovereignite.v1.NetworkPort.OpenPort:output_type -> sovereignite.v1.ServicePort
-	25, // 89: sovereignite.v1.KeyHardware.GetKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 90: sovereignite.v1.KeyHardware.PrepareKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 91: sovereignite.v1.KeyHardware.UnlockKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 92: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:output_type -> sovereignite.v1.KeyHardwareStatus
-	25, // 93: sovereignite.v1.KeyHardware.WatchKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
-	16, // 94: sovereignite.v1.Keys.CreateKeys:output_type -> sovereignite.v1.CreateKeysResponse
-	15, // 95: sovereignite.v1.Keys.GetKey:output_type -> sovereignite.v1.DeviceKey
-	20, // 96: sovereignite.v1.Keys.IssueCertificate:output_type -> sovereignite.v1.IssueCertificateResponse
-	21, // 97: sovereignite.v1.Keys.GetPortCertificate:output_type -> sovereignite.v1.GetPortCertificateResponse
-	23, // 98: sovereignite.v1.Keys.SignHandshake:output_type -> sovereignite.v1.SignHandshakeResponse
-	34, // 99: sovereignite.v1.Identity.CreateIdentity:output_type -> sovereignite.v1.CreateIdentityResponse
-	43, // 100: sovereignite.v1.Identity.GetIdentity:output_type -> sovereignite.v1.IdentityResponse
-	44, // 101: sovereignite.v1.Identity.GetTrustDomain:output_type -> sovereignite.v1.TrustDomainResponse
-	36, // 102: sovereignite.v1.Address.DeriveULA:output_type -> sovereignite.v1.DeriveULAResponse
-	67, // 103: sovereignite.v1.Discovery.StartBroadcast:output_type -> google.protobuf.Empty
-	67, // 104: sovereignite.v1.Discovery.StopBroadcast:output_type -> google.protobuf.Empty
-	47, // 105: sovereignite.v1.Discovery.ListDevices:output_type -> sovereignite.v1.ListDevicesResponse
-	38, // 106: sovereignite.v1.Trust.CreateDeviceCA:output_type -> sovereignite.v1.CreateDeviceCAResponse
-	39, // 107: sovereignite.v1.Trust.GetOwner:output_type -> sovereignite.v1.GetOwnerResponse
-	40, // 108: sovereignite.v1.Trust.GetMachineCertificate:output_type -> sovereignite.v1.GetMachineCertificateResponse
-	42, // 109: sovereignite.v1.Trust.IssueMeshCA:output_type -> sovereignite.v1.IssueMeshCAResponse
-	51, // 110: sovereignite.v1.Trust.AdoptDevice:output_type -> sovereignite.v1.AdoptDeviceResponse
-	52, // 111: sovereignite.v1.Trust.GetTrustRelationships:output_type -> sovereignite.v1.TrustRelationshipsResponse
-	67, // 112: sovereignite.v1.Trust.RevokeTrust:output_type -> google.protobuf.Empty
-	55, // 113: sovereignite.v1.Trust.Federate:output_type -> sovereignite.v1.FederateResponse
-	56, // 114: sovereignite.v1.Bootstrap.GetStatus:output_type -> sovereignite.v1.BootstrapStatus
-	59, // 115: sovereignite.v1.Bootstrap.StartBootstrap:output_type -> sovereignite.v1.StartBootstrapResponse
-	63, // 116: sovereignite.v1.KeyValidation.ValidateKey:output_type -> sovereignite.v1.ValidateKeyResponse
-	65, // 117: sovereignite.v1.KeyValidation.IssueJWT:output_type -> sovereignite.v1.IssueJWTResponse
-	85, // [85:118] is the sub-list for method output_type
-	52, // [52:85] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	0,   // 0: sovereignite.v1.SetupStatus.state:type_name -> sovereignite.v1.SetupState
+	1,   // 1: sovereignite.v1.PublicKey.type:type_name -> sovereignite.v1.PublicKeyType
+	1,   // 2: sovereignite.v1.PresentedPublicKey.type:type_name -> sovereignite.v1.PublicKeyType
+	15,  // 3: sovereignite.v1.X509SVID.certificate_chain:type_name -> sovereignite.v1.CertificateChain
+	81,  // 4: sovereignite.v1.X509SVID.expires_at:type_name -> google.protobuf.Timestamp
+	17,  // 5: sovereignite.v1.CreateKeysResponse.keys:type_name -> sovereignite.v1.DeviceKey
+	81,  // 6: sovereignite.v1.CertificateTemplate.not_before:type_name -> google.protobuf.Timestamp
+	81,  // 7: sovereignite.v1.CertificateTemplate.not_after:type_name -> google.protobuf.Timestamp
+	20,  // 8: sovereignite.v1.IssueCertificateRequest.template:type_name -> sovereignite.v1.CertificateTemplate
+	5,   // 9: sovereignite.v1.ErrorDetail.reason:type_name -> sovereignite.v1.ErrorReason
+	27,  // 10: sovereignite.v1.ErrorDetail.key_hardware:type_name -> sovereignite.v1.KeyHardwareStatus
+	28,  // 11: sovereignite.v1.KeyHardwareStatus.devices:type_name -> sovereignite.v1.KeyHardwareDevice
+	6,   // 12: sovereignite.v1.KeyHardwareDevice.kind:type_name -> sovereignite.v1.KeyHardwareKind
+	7,   // 13: sovereignite.v1.KeyHardwareDevice.state:type_name -> sovereignite.v1.KeyHardwareState
+	6,   // 14: sovereignite.v1.PrepareKeyHardwareRequest.kind:type_name -> sovereignite.v1.KeyHardwareKind
+	3,   // 15: sovereignite.v1.IdentityCondition.status:type_name -> sovereignite.v1.ConditionStatus
+	81,  // 16: sovereignite.v1.IdentityCondition.last_transition_time:type_name -> google.protobuf.Timestamp
+	13,  // 17: sovereignite.v1.DeviceIdentity.public_keys:type_name -> sovereignite.v1.PublicKey
+	2,   // 18: sovereignite.v1.DeviceIdentity.phase:type_name -> sovereignite.v1.IdentityPhase
+	16,  // 19: sovereignite.v1.DeviceIdentity.x509_svid:type_name -> sovereignite.v1.X509SVID
+	33,  // 20: sovereignite.v1.DeviceIdentity.conditions:type_name -> sovereignite.v1.IdentityCondition
+	17,  // 21: sovereignite.v1.CreateIdentityRequest.device_key:type_name -> sovereignite.v1.DeviceKey
+	4,   // 22: sovereignite.v1.CreateDeviceCAResponse.adoption_state:type_name -> sovereignite.v1.AdoptionState
+	34,  // 23: sovereignite.v1.IdentityResponse.identity:type_name -> sovereignite.v1.DeviceIdentity
+	4,   // 24: sovereignite.v1.StartBroadcastRequest.adoption_state:type_name -> sovereignite.v1.AdoptionState
+	32,  // 25: sovereignite.v1.StartBroadcastRequest.services:type_name -> sovereignite.v1.ServicePort
+	34,  // 26: sovereignite.v1.DiscoveredDevice.identity:type_name -> sovereignite.v1.DeviceIdentity
+	4,   // 27: sovereignite.v1.DiscoveredDevice.adoption_state:type_name -> sovereignite.v1.AdoptionState
+	81,  // 28: sovereignite.v1.DiscoveredDevice.last_seen_at:type_name -> google.protobuf.Timestamp
+	48,  // 29: sovereignite.v1.ListDevicesResponse.devices:type_name -> sovereignite.v1.DiscoveredDevice
+	81,  // 30: sovereignite.v1.TrustRelationship.established_at:type_name -> google.protobuf.Timestamp
+	81,  // 31: sovereignite.v1.Federation.established_at:type_name -> google.protobuf.Timestamp
+	4,   // 32: sovereignite.v1.AdoptDeviceResponse.state:type_name -> sovereignite.v1.AdoptionState
+	50,  // 33: sovereignite.v1.AdoptDeviceResponse.relationship:type_name -> sovereignite.v1.TrustRelationship
+	50,  // 34: sovereignite.v1.TrustRelationshipsResponse.relationships:type_name -> sovereignite.v1.TrustRelationship
+	51,  // 35: sovereignite.v1.TrustRelationshipsResponse.federations:type_name -> sovereignite.v1.Federation
+	51,  // 36: sovereignite.v1.FederateResponse.federation:type_name -> sovereignite.v1.Federation
+	8,   // 37: sovereignite.v1.BootstrapStatus.state:type_name -> sovereignite.v1.BootstrapState
+	81,  // 38: sovereignite.v1.BootstrapStatus.updated_at:type_name -> google.protobuf.Timestamp
+	60,  // 39: sovereignite.v1.BootstrapStatus.steps:type_name -> sovereignite.v1.BootstrapStep
+	81,  // 40: sovereignite.v1.BootstrapStep.completed_at:type_name -> google.protobuf.Timestamp
+	8,   // 41: sovereignite.v1.BootstrapStep.state:type_name -> sovereignite.v1.BootstrapState
+	60,  // 42: sovereignite.v1.StartBootstrapResponse.steps:type_name -> sovereignite.v1.BootstrapStep
+	14,  // 43: sovereignite.v1.PresentedCredential.public_key:type_name -> sovereignite.v1.PresentedPublicKey
+	15,  // 44: sovereignite.v1.PresentedCredential.certificate_chain:type_name -> sovereignite.v1.CertificateChain
+	62,  // 45: sovereignite.v1.ValidateKeyRequest.credential:type_name -> sovereignite.v1.PresentedCredential
+	14,  // 46: sovereignite.v1.ValidatedIdentity.public_key:type_name -> sovereignite.v1.PresentedPublicKey
+	15,  // 47: sovereignite.v1.ValidatedIdentity.certificate_chain:type_name -> sovereignite.v1.CertificateChain
+	81,  // 48: sovereignite.v1.ValidatedIdentity.certificate_expires_at:type_name -> google.protobuf.Timestamp
+	64,  // 49: sovereignite.v1.ValidateKeyResponse.identity:type_name -> sovereignite.v1.ValidatedIdentity
+	62,  // 50: sovereignite.v1.IssueJWTRequest.credential:type_name -> sovereignite.v1.PresentedCredential
+	81,  // 51: sovereignite.v1.IssueJWTResponse.expires_at:type_name -> google.protobuf.Timestamp
+	70,  // 52: sovereignite.v1.DisplayPanel.elements:type_name -> sovereignite.v1.DisplayElement
+	70,  // 53: sovereignite.v1.DisplayPrompt.elements:type_name -> sovereignite.v1.DisplayElement
+	71,  // 54: sovereignite.v1.DisplayElement.text:type_name -> sovereignite.v1.DisplayText
+	72,  // 55: sovereignite.v1.DisplayElement.code:type_name -> sovereignite.v1.DisplayCode
+	73,  // 56: sovereignite.v1.DisplayElement.drawing:type_name -> sovereignite.v1.DisplayDrawing
+	78,  // 57: sovereignite.v1.DisplayElement.image:type_name -> sovereignite.v1.DisplayImage
+	9,   // 58: sovereignite.v1.DisplayText.style:type_name -> sovereignite.v1.DisplayTextStyle
+	74,  // 59: sovereignite.v1.DisplayDrawing.layers:type_name -> sovereignite.v1.DisplayLayer
+	75,  // 60: sovereignite.v1.DisplayLayer.shapes:type_name -> sovereignite.v1.DisplayShape
+	10,  // 61: sovereignite.v1.DisplayShape.line_cap:type_name -> sovereignite.v1.DisplayLineCap
+	76,  // 62: sovereignite.v1.DisplayShape.fill_gradient:type_name -> sovereignite.v1.DisplayGradient
+	76,  // 63: sovereignite.v1.DisplayShape.stroke_gradient:type_name -> sovereignite.v1.DisplayGradient
+	77,  // 64: sovereignite.v1.DisplayGradient.stops:type_name -> sovereignite.v1.DisplayGradientStop
+	70,  // 65: sovereignite.v1.DisplayQuestion.elements:type_name -> sovereignite.v1.DisplayElement
+	82,  // 66: sovereignite.v1.Setup.GetStatus:input_type -> google.protobuf.Empty
+	82,  // 67: sovereignite.v1.Setup.WatchStatus:input_type -> google.protobuf.Empty
+	82,  // 68: sovereignite.v1.Setup.SetUp:input_type -> google.protobuf.Empty
+	82,  // 69: sovereignite.v1.NetworkPort.OpenPort:input_type -> google.protobuf.Empty
+	82,  // 70: sovereignite.v1.KeyHardware.GetKeyHardware:input_type -> google.protobuf.Empty
+	29,  // 71: sovereignite.v1.KeyHardware.PrepareKeyHardware:input_type -> sovereignite.v1.PrepareKeyHardwareRequest
+	30,  // 72: sovereignite.v1.KeyHardware.UnlockKeyHardware:input_type -> sovereignite.v1.UnlockKeyHardwareRequest
+	31,  // 73: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:input_type -> sovereignite.v1.ResetKeyHardwarePINRequest
+	82,  // 74: sovereignite.v1.KeyHardware.WatchKeyHardware:input_type -> google.protobuf.Empty
+	82,  // 75: sovereignite.v1.Keys.CreateKeys:input_type -> google.protobuf.Empty
+	19,  // 76: sovereignite.v1.Keys.GetKey:input_type -> sovereignite.v1.GetKeyRequest
+	21,  // 77: sovereignite.v1.Keys.IssueCertificate:input_type -> sovereignite.v1.IssueCertificateRequest
+	82,  // 78: sovereignite.v1.Keys.GetPortCertificate:input_type -> google.protobuf.Empty
+	24,  // 79: sovereignite.v1.Keys.SignHandshake:input_type -> sovereignite.v1.SignHandshakeRequest
+	35,  // 80: sovereignite.v1.Identity.CreateIdentity:input_type -> sovereignite.v1.CreateIdentityRequest
+	82,  // 81: sovereignite.v1.Identity.GetIdentity:input_type -> google.protobuf.Empty
+	82,  // 82: sovereignite.v1.Identity.GetTrustDomain:input_type -> google.protobuf.Empty
+	37,  // 83: sovereignite.v1.Address.DeriveULA:input_type -> sovereignite.v1.DeriveULARequest
+	47,  // 84: sovereignite.v1.Discovery.StartBroadcast:input_type -> sovereignite.v1.StartBroadcastRequest
+	82,  // 85: sovereignite.v1.Discovery.StopBroadcast:input_type -> google.protobuf.Empty
+	82,  // 86: sovereignite.v1.Discovery.ListDevices:input_type -> google.protobuf.Empty
+	39,  // 87: sovereignite.v1.Trust.CreateDeviceCA:input_type -> sovereignite.v1.CreateDeviceCARequest
+	82,  // 88: sovereignite.v1.Trust.GetOwner:input_type -> google.protobuf.Empty
+	82,  // 89: sovereignite.v1.Trust.GetMachineCertificate:input_type -> google.protobuf.Empty
+	43,  // 90: sovereignite.v1.Trust.IssueMeshCA:input_type -> sovereignite.v1.IssueMeshCARequest
+	52,  // 91: sovereignite.v1.Trust.AdoptDevice:input_type -> sovereignite.v1.AdoptDeviceRequest
+	82,  // 92: sovereignite.v1.Trust.GetTrustRelationships:input_type -> google.protobuf.Empty
+	55,  // 93: sovereignite.v1.Trust.RevokeTrust:input_type -> sovereignite.v1.RevokeTrustRequest
+	56,  // 94: sovereignite.v1.Trust.Federate:input_type -> sovereignite.v1.FederateRequest
+	82,  // 95: sovereignite.v1.Bootstrap.GetStatus:input_type -> google.protobuf.Empty
+	59,  // 96: sovereignite.v1.Bootstrap.StartBootstrap:input_type -> sovereignite.v1.StartBootstrapRequest
+	63,  // 97: sovereignite.v1.KeyValidation.ValidateKey:input_type -> sovereignite.v1.ValidateKeyRequest
+	66,  // 98: sovereignite.v1.KeyValidation.IssueJWT:input_type -> sovereignite.v1.IssueJWTRequest
+	68,  // 99: sovereignite.v1.Display.ShowPanel:input_type -> sovereignite.v1.DisplayPanel
+	69,  // 100: sovereignite.v1.Display.ShowPrompt:input_type -> sovereignite.v1.DisplayPrompt
+	79,  // 101: sovereignite.v1.Display.Ask:input_type -> sovereignite.v1.DisplayQuestion
+	11,  // 102: sovereignite.v1.Setup.GetStatus:output_type -> sovereignite.v1.SetupStatus
+	11,  // 103: sovereignite.v1.Setup.WatchStatus:output_type -> sovereignite.v1.SetupStatus
+	12,  // 104: sovereignite.v1.Setup.SetUp:output_type -> sovereignite.v1.SetUpResponse
+	32,  // 105: sovereignite.v1.NetworkPort.OpenPort:output_type -> sovereignite.v1.ServicePort
+	27,  // 106: sovereignite.v1.KeyHardware.GetKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	27,  // 107: sovereignite.v1.KeyHardware.PrepareKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	27,  // 108: sovereignite.v1.KeyHardware.UnlockKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	27,  // 109: sovereignite.v1.KeyHardware.ResetKeyHardwarePIN:output_type -> sovereignite.v1.KeyHardwareStatus
+	27,  // 110: sovereignite.v1.KeyHardware.WatchKeyHardware:output_type -> sovereignite.v1.KeyHardwareStatus
+	18,  // 111: sovereignite.v1.Keys.CreateKeys:output_type -> sovereignite.v1.CreateKeysResponse
+	17,  // 112: sovereignite.v1.Keys.GetKey:output_type -> sovereignite.v1.DeviceKey
+	22,  // 113: sovereignite.v1.Keys.IssueCertificate:output_type -> sovereignite.v1.IssueCertificateResponse
+	23,  // 114: sovereignite.v1.Keys.GetPortCertificate:output_type -> sovereignite.v1.GetPortCertificateResponse
+	25,  // 115: sovereignite.v1.Keys.SignHandshake:output_type -> sovereignite.v1.SignHandshakeResponse
+	36,  // 116: sovereignite.v1.Identity.CreateIdentity:output_type -> sovereignite.v1.CreateIdentityResponse
+	45,  // 117: sovereignite.v1.Identity.GetIdentity:output_type -> sovereignite.v1.IdentityResponse
+	46,  // 118: sovereignite.v1.Identity.GetTrustDomain:output_type -> sovereignite.v1.TrustDomainResponse
+	38,  // 119: sovereignite.v1.Address.DeriveULA:output_type -> sovereignite.v1.DeriveULAResponse
+	82,  // 120: sovereignite.v1.Discovery.StartBroadcast:output_type -> google.protobuf.Empty
+	82,  // 121: sovereignite.v1.Discovery.StopBroadcast:output_type -> google.protobuf.Empty
+	49,  // 122: sovereignite.v1.Discovery.ListDevices:output_type -> sovereignite.v1.ListDevicesResponse
+	40,  // 123: sovereignite.v1.Trust.CreateDeviceCA:output_type -> sovereignite.v1.CreateDeviceCAResponse
+	41,  // 124: sovereignite.v1.Trust.GetOwner:output_type -> sovereignite.v1.GetOwnerResponse
+	42,  // 125: sovereignite.v1.Trust.GetMachineCertificate:output_type -> sovereignite.v1.GetMachineCertificateResponse
+	44,  // 126: sovereignite.v1.Trust.IssueMeshCA:output_type -> sovereignite.v1.IssueMeshCAResponse
+	53,  // 127: sovereignite.v1.Trust.AdoptDevice:output_type -> sovereignite.v1.AdoptDeviceResponse
+	54,  // 128: sovereignite.v1.Trust.GetTrustRelationships:output_type -> sovereignite.v1.TrustRelationshipsResponse
+	82,  // 129: sovereignite.v1.Trust.RevokeTrust:output_type -> google.protobuf.Empty
+	57,  // 130: sovereignite.v1.Trust.Federate:output_type -> sovereignite.v1.FederateResponse
+	58,  // 131: sovereignite.v1.Bootstrap.GetStatus:output_type -> sovereignite.v1.BootstrapStatus
+	61,  // 132: sovereignite.v1.Bootstrap.StartBootstrap:output_type -> sovereignite.v1.StartBootstrapResponse
+	65,  // 133: sovereignite.v1.KeyValidation.ValidateKey:output_type -> sovereignite.v1.ValidateKeyResponse
+	67,  // 134: sovereignite.v1.KeyValidation.IssueJWT:output_type -> sovereignite.v1.IssueJWTResponse
+	82,  // 135: sovereignite.v1.Display.ShowPanel:output_type -> google.protobuf.Empty
+	82,  // 136: sovereignite.v1.Display.ShowPrompt:output_type -> google.protobuf.Empty
+	80,  // 137: sovereignite.v1.Display.Ask:output_type -> sovereignite.v1.DisplayAnswer
+	102, // [102:138] is the sub-list for method output_type
+	66,  // [66:102] is the sub-list for method input_type
+	66,  // [66:66] is the sub-list for extension type_name
+	66,  // [66:66] is the sub-list for extension extendee
+	0,   // [0:66] is the sub-list for field type_name
 }
 
 func init() { file_v1_sovereignite_proto_init() }
@@ -4397,15 +5440,21 @@ func file_v1_sovereignite_proto_init() {
 		(*PresentedCredential_PublicKey)(nil),
 		(*PresentedCredential_CertificateChain)(nil),
 	}
+	file_v1_sovereignite_proto_msgTypes[59].OneofWrappers = []any{
+		(*DisplayElement_Text)(nil),
+		(*DisplayElement_Code)(nil),
+		(*DisplayElement_Drawing)(nil),
+		(*DisplayElement_Image)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_sovereignite_proto_rawDesc), len(file_v1_sovereignite_proto_rawDesc)),
-			NumEnums:      9,
-			NumMessages:   57,
+			NumEnums:      11,
+			NumMessages:   70,
 			NumExtensions: 0,
-			NumServices:   10,
+			NumServices:   11,
 		},
 		GoTypes:           file_v1_sovereignite_proto_goTypes,
 		DependencyIndexes: file_v1_sovereignite_proto_depIdxs,

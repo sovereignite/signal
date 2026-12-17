@@ -170,6 +170,37 @@ service KeyValidation {
   rpc IssueJWT(IssueJWTRequest) returns (IssueJWTResponse);
 }
 
+// Display is ensign's. It puts what its callers send on the machine's screen,
+// and says the code of a prompt through the speaker when no screen is connected.
+// Host services call it on /run/sovereignite/ensign.sock. Workloads of the
+// cluster call ShowPanel on /run/sovereignite/cluster/ensign.sock over mutual TLS
+// with their mesh certificate: the mesh CA signed it, the device root CA signed the
+// mesh CA, and its SPIFFE ID is in the machine's trust domain. That socket refuses
+// ShowPrompt, so no workload can show a pairing PIN.
+service Display {
+  // ShowPanel shows a panel on the status screen while the call is open. Every
+  // message replaces the panel's content. The panel goes when the call ends.
+  rpc ShowPanel(stream DisplayPanel) returns (google.protobuf.Empty);
+  // ShowPrompt takes the whole screen while the call is open, in place of the
+  // panels. A second prompt waits until the first one ends.
+  rpc ShowPrompt(stream DisplayPrompt) returns (google.protobuf.Empty);
+  // Ask shows a question on the whole screen, as a prompt, with a field that the
+  // person types into, and answers once each time the person presses Enter or
+  // Escape. Every message replaces the question and empties the field. After an
+  // answer the field takes no keys until the next message, so a caller can say
+  // "Wrong PIN" and ask again while it keeps the screen. The question goes when
+  // the call ends. Prompts are shown before questions. Without a screen or a
+  // keyboard the question waits, because one may be plugged in.
+  //
+  // The call fails with
+  //
+  //   PERMISSION_DENIED    on the cluster's socket: only the host's socket answers
+  //                        it.
+  //   FAILED_PRECONDITION  if the machine has no virtual console to read keys from.
+  //   INVALID_ARGUMENT     as for the elements of a prompt.
+  rpc Ask(stream DisplayQuestion) returns (stream DisplayAnswer);
+}
+
 message SetupStatus {
   reserved 2 to 5;
   reserved "adoption_state", "steps", "cluster", "key_hardware";
@@ -642,4 +673,139 @@ message IssueJWTResponse {
   string token = 1;
   google.protobuf.Timestamp expires_at = 2;
   string issuer = 3;
+}
+
+message DisplayPanel {
+  string title = 1;
+  repeated DisplayElement elements = 2;
+}
+
+message DisplayPrompt {
+  repeated DisplayElement elements = 1;
+}
+
+message DisplayElement {
+  oneof kind {
+    DisplayText text = 1;
+    DisplayCode code = 2;
+    DisplayDrawing drawing = 3;
+    DisplayImage image = 4;
+  }
+}
+
+enum DisplayTextStyle {
+  // Drawn as DISPLAY_TEXT_STYLE_BODY.
+  DISPLAY_TEXT_STYLE_UNSPECIFIED = 0;
+  DISPLAY_TEXT_STYLE_TITLE = 1;
+  DISPLAY_TEXT_STYLE_BODY = 2;
+  DISPLAY_TEXT_STYLE_MONO = 3;
+}
+
+message DisplayText {
+  string text = 1;
+  DisplayTextStyle style = 2;
+}
+
+// A short code, such as a pairing PIN, drawn large. Without a screen, the code
+// of a prompt is said once through the speaker when the prompt starts, in the
+// machine's language.
+message DisplayCode {
+  string code = 1;
+}
+
+// A vector drawing that the caller declares and ensign draws as it is: an
+// identity mark, a rule written as a character of a script with its operator
+// marks, or anything else. Its layers are drawn back to front, and a raised
+// layer casts a shadow on what is below it, so a drawing can look slightly 3D.
+// ensign scales the drawing to fit its place and keeps its proportions.
+//
+// A drawing has at most 32 layers and 4,096 shapes, and at most 1 MiB of path
+// data, which has to parse. A drawing that breaks this or a limit below is
+// refused with INVALID_ARGUMENT.
+message DisplayDrawing {
+  // The drawing's own box, in its own units: x to the right, y down, from 0.
+  // Each side is above 0 and at most 1,000,000.
+  double width = 1;
+  double height = 2;
+  repeated DisplayLayer layers = 3;
+}
+
+message DisplayLayer {
+  repeated DisplayShape shapes = 1;
+  // How high the layer stands above the layers before it, in the drawing's
+  // units, from 0 to a quarter of the drawing's larger side. 0 lies flat; more
+  // casts a longer, softer shadow.
+  double elevation = 2;
+}
+
+// One path, filled by the non-zero rule, stroked, or both.
+message DisplayShape {
+  // Path data as in SVG's d attribute: M L H V C S Q T A Z, absolute and
+  // relative.
+  string path = 1;
+  // 0xRRGGBBAA. 0 draws no fill.
+  fixed32 fill = 2;
+  // 0xRRGGBBAA. 0 draws no stroke.
+  fixed32 stroke = 3;
+  // In the drawing's units, from 0 to the drawing's larger side, with round
+  // joins.
+  double stroke_width = 4;
+  // How the open ends of the stroke's subpaths are drawn. Joins are round.
+  DisplayLineCap line_cap = 5;
+  // Paint the fill or the stroke with a linear gradient instead of a flat
+  // color. When set, it takes the place of fill or stroke.
+  DisplayGradient fill_gradient = 6;
+  DisplayGradient stroke_gradient = 7;
+}
+
+// A linear gradient from (x1, y1) to (x2, y2), in the drawing's units. Before
+// the first stop it has the first stop's color, and after the last stop the last
+// stop's color. The two points differ.
+message DisplayGradient {
+  double x1 = 1;
+  double y1 = 2;
+  double x2 = 3;
+  double y2 = 4;
+  // 2 to 8 stops, offsets from 0 to 1, none below the one before it; two stops
+  // at one offset make a hard edge.
+  repeated DisplayGradientStop stops = 5;
+}
+
+message DisplayGradientStop {
+  double offset = 1;
+  // 0xRRGGBBAA.
+  fixed32 color = 2;
+}
+
+enum DisplayLineCap {
+  // Drawn as DISPLAY_LINE_CAP_ROUND.
+  DISPLAY_LINE_CAP_UNSPECIFIED = 0;
+  // A half disc beyond the end.
+  DISPLAY_LINE_CAP_ROUND = 1;
+  // Flat, at the end.
+  DISPLAY_LINE_CAP_BUTT = 2;
+  // Flat, half the stroke's width beyond the end.
+  DISPLAY_LINE_CAP_SQUARE = 3;
+}
+
+// A PNG image.
+message DisplayImage {
+  bytes png = 1;
+}
+
+message DisplayQuestion {
+  // Shown above the field, as the elements of a prompt.
+  repeated DisplayElement elements = 1;
+  // The field shows a dot for each typed character instead of the character.
+  bool secret = 2;
+  // The most characters the field takes. 0, or more than 256, means 256.
+  uint32 max_length = 3;
+}
+
+message DisplayAnswer {
+  // What the person typed, in UTF-8, as the machine's keymap made it. Bytes, so
+  // that a caller can overwrite a secret once it is used.
+  bytes text = 1;
+  // The person pressed Escape. text is empty.
+  bool cancelled = 2;
 }

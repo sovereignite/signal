@@ -2046,3 +2046,213 @@ var KeyValidation_ServiceDesc = grpc.ServiceDesc{
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "v1/sovereignite.proto",
 }
+
+const (
+	Display_ShowPanel_FullMethodName  = "/sovereignite.v1.Display/ShowPanel"
+	Display_ShowPrompt_FullMethodName = "/sovereignite.v1.Display/ShowPrompt"
+	Display_Ask_FullMethodName        = "/sovereignite.v1.Display/Ask"
+)
+
+// DisplayClient is the client API for Display service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// Display is ensign's. It puts what its callers send on the machine's screen,
+// and says the code of a prompt through the speaker when no screen is connected.
+// Host services call it on /run/sovereignite/ensign.sock. Workloads of the
+// cluster call ShowPanel on /run/sovereignite/cluster/ensign.sock over mutual TLS
+// with their mesh certificate: the mesh CA signed it, the device root CA signed the
+// mesh CA, and its SPIFFE ID is in the machine's trust domain. That socket refuses
+// ShowPrompt, so no workload can show a pairing PIN.
+type DisplayClient interface {
+	// ShowPanel shows a panel on the status screen while the call is open. Every
+	// message replaces the panel's content. The panel goes when the call ends.
+	ShowPanel(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[DisplayPanel, emptypb.Empty], error)
+	// ShowPrompt takes the whole screen while the call is open, in place of the
+	// panels. A second prompt waits until the first one ends.
+	ShowPrompt(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[DisplayPrompt, emptypb.Empty], error)
+	// Ask shows a question on the whole screen, as a prompt, with a field that the
+	// person types into, and answers once each time the person presses Enter or
+	// Escape. Every message replaces the question and empties the field. After an
+	// answer the field takes no keys until the next message, so a caller can say
+	// "Wrong PIN" and ask again while it keeps the screen. The question goes when
+	// the call ends. Prompts are shown before questions. Without a screen or a
+	// keyboard the question waits, because one may be plugged in.
+	//
+	// The call fails with
+	//
+	//	PERMISSION_DENIED    on the cluster's socket: only the host's socket answers
+	//	                     it.
+	//	FAILED_PRECONDITION  if the machine has no virtual console to read keys from.
+	//	INVALID_ARGUMENT     as for the elements of a prompt.
+	Ask(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[DisplayQuestion, DisplayAnswer], error)
+}
+
+type displayClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewDisplayClient(cc grpc.ClientConnInterface) DisplayClient {
+	return &displayClient{cc}
+}
+
+func (c *displayClient) ShowPanel(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[DisplayPanel, emptypb.Empty], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Display_ServiceDesc.Streams[0], Display_ShowPanel_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[DisplayPanel, emptypb.Empty]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Display_ShowPanelClient = grpc.ClientStreamingClient[DisplayPanel, emptypb.Empty]
+
+func (c *displayClient) ShowPrompt(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[DisplayPrompt, emptypb.Empty], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Display_ServiceDesc.Streams[1], Display_ShowPrompt_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[DisplayPrompt, emptypb.Empty]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Display_ShowPromptClient = grpc.ClientStreamingClient[DisplayPrompt, emptypb.Empty]
+
+func (c *displayClient) Ask(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[DisplayQuestion, DisplayAnswer], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Display_ServiceDesc.Streams[2], Display_Ask_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[DisplayQuestion, DisplayAnswer]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Display_AskClient = grpc.BidiStreamingClient[DisplayQuestion, DisplayAnswer]
+
+// DisplayServer is the server API for Display service.
+// All implementations must embed UnimplementedDisplayServer
+// for forward compatibility.
+//
+// Display is ensign's. It puts what its callers send on the machine's screen,
+// and says the code of a prompt through the speaker when no screen is connected.
+// Host services call it on /run/sovereignite/ensign.sock. Workloads of the
+// cluster call ShowPanel on /run/sovereignite/cluster/ensign.sock over mutual TLS
+// with their mesh certificate: the mesh CA signed it, the device root CA signed the
+// mesh CA, and its SPIFFE ID is in the machine's trust domain. That socket refuses
+// ShowPrompt, so no workload can show a pairing PIN.
+type DisplayServer interface {
+	// ShowPanel shows a panel on the status screen while the call is open. Every
+	// message replaces the panel's content. The panel goes when the call ends.
+	ShowPanel(grpc.ClientStreamingServer[DisplayPanel, emptypb.Empty]) error
+	// ShowPrompt takes the whole screen while the call is open, in place of the
+	// panels. A second prompt waits until the first one ends.
+	ShowPrompt(grpc.ClientStreamingServer[DisplayPrompt, emptypb.Empty]) error
+	// Ask shows a question on the whole screen, as a prompt, with a field that the
+	// person types into, and answers once each time the person presses Enter or
+	// Escape. Every message replaces the question and empties the field. After an
+	// answer the field takes no keys until the next message, so a caller can say
+	// "Wrong PIN" and ask again while it keeps the screen. The question goes when
+	// the call ends. Prompts are shown before questions. Without a screen or a
+	// keyboard the question waits, because one may be plugged in.
+	//
+	// The call fails with
+	//
+	//	PERMISSION_DENIED    on the cluster's socket: only the host's socket answers
+	//	                     it.
+	//	FAILED_PRECONDITION  if the machine has no virtual console to read keys from.
+	//	INVALID_ARGUMENT     as for the elements of a prompt.
+	Ask(grpc.BidiStreamingServer[DisplayQuestion, DisplayAnswer]) error
+	mustEmbedUnimplementedDisplayServer()
+}
+
+// UnimplementedDisplayServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedDisplayServer struct{}
+
+func (UnimplementedDisplayServer) ShowPanel(grpc.ClientStreamingServer[DisplayPanel, emptypb.Empty]) error {
+	return status.Error(codes.Unimplemented, "method ShowPanel not implemented")
+}
+func (UnimplementedDisplayServer) ShowPrompt(grpc.ClientStreamingServer[DisplayPrompt, emptypb.Empty]) error {
+	return status.Error(codes.Unimplemented, "method ShowPrompt not implemented")
+}
+func (UnimplementedDisplayServer) Ask(grpc.BidiStreamingServer[DisplayQuestion, DisplayAnswer]) error {
+	return status.Error(codes.Unimplemented, "method Ask not implemented")
+}
+func (UnimplementedDisplayServer) mustEmbedUnimplementedDisplayServer() {}
+func (UnimplementedDisplayServer) testEmbeddedByValue()                 {}
+
+// UnsafeDisplayServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to DisplayServer will
+// result in compilation errors.
+type UnsafeDisplayServer interface {
+	mustEmbedUnimplementedDisplayServer()
+}
+
+func RegisterDisplayServer(s grpc.ServiceRegistrar, srv DisplayServer) {
+	// If the following call panics, it indicates UnimplementedDisplayServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Display_ServiceDesc, srv)
+}
+
+func _Display_ShowPanel_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(DisplayServer).ShowPanel(&grpc.GenericServerStream[DisplayPanel, emptypb.Empty]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Display_ShowPanelServer = grpc.ClientStreamingServer[DisplayPanel, emptypb.Empty]
+
+func _Display_ShowPrompt_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(DisplayServer).ShowPrompt(&grpc.GenericServerStream[DisplayPrompt, emptypb.Empty]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Display_ShowPromptServer = grpc.ClientStreamingServer[DisplayPrompt, emptypb.Empty]
+
+func _Display_Ask_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(DisplayServer).Ask(&grpc.GenericServerStream[DisplayQuestion, DisplayAnswer]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Display_AskServer = grpc.BidiStreamingServer[DisplayQuestion, DisplayAnswer]
+
+// Display_ServiceDesc is the grpc.ServiceDesc for Display service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Display_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "sovereignite.v1.Display",
+	HandlerType: (*DisplayServer)(nil),
+	Methods:     []grpc.MethodDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "ShowPanel",
+			Handler:       _Display_ShowPanel_Handler,
+			ClientStreams: true,
+		},
+		{
+			StreamName:    "ShowPrompt",
+			Handler:       _Display_ShowPrompt_Handler,
+			ClientStreams: true,
+		},
+		{
+			StreamName:    "Ask",
+			Handler:       _Display_Ask_Handler,
+			ServerStreams: true,
+			ClientStreams: true,
+		},
+	},
+	Metadata: "v1/sovereignite.proto",
+}
