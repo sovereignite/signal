@@ -677,7 +677,7 @@ func (DisplayLineCap) EnumDescriptor() ([]byte, []int) {
 
 type SetupStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Empty as long as the machine has no name.
+	// The machine's name, which it has from its first boot.
 	IpnsName string     `protobuf:"bytes,1,opt,name=ipns_name,json=ipnsName,proto3" json:"ipns_name,omitempty"`
 	State    SetupState `protobuf:"varint,6,opt,name=state,proto3,enum=sovereignite.v1.SetupState" json:"state,omitempty"`
 	// What went wrong, only in SETUP_STATE_PROBLEM.
@@ -2790,7 +2790,7 @@ func (x *TrustDomainResponse) GetTrustDomain() string {
 
 type StartBroadcastRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Empty as long as the machine has no name.
+	// The machine's name, which it has from its first boot.
 	IpnsName      string        `protobuf:"bytes,1,opt,name=ipns_name,json=ipnsName,proto3" json:"ipns_name,omitempty"`
 	AdoptionState AdoptionState `protobuf:"varint,2,opt,name=adoption_state,json=adoptionState,proto3,enum=sovereignite.v1.AdoptionState" json:"adoption_state,omitempty"`
 	// The ports that are announced, each service once. sovereignite-setup announces

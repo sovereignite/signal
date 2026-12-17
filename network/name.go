@@ -23,9 +23,9 @@ func SPIFFEID(key *ecdsa.PublicKey) (string, error) {
 	return "spiffe://" + ipnsName(hash) + "/device/" + encode(hash, base58), nil
 }
 
-// UnlockSPIFFEID returns the name in the certificate with which armory answers
-// while the key hardware is locked: spiffe://<IPNS name>/unlock. The key is the
-// machine's identity key.
+// UnlockSPIFFEID returns the name in the certificate of the port's key while the
+// key hardware is locked: spiffe://<IPNS name>/unlock. The key in the argument is
+// the machine's identity key, which signs that certificate.
 func UnlockSPIFFEID(identity *ecdsa.PublicKey) (string, error) {
 	hash, err := keyHash(identity)
 	if err != nil {
@@ -34,9 +34,10 @@ func UnlockSPIFFEID(identity *ecdsa.PublicKey) (string, error) {
 	return "spiffe://" + ipnsName(hash) + "/unlock", nil
 }
 
-// SessionSPIFFEID returns the name in the certificate of the key that armory makes
-// in memory after the key hardware is unlocked: spiffe://<IPNS name>/session. The
-// key in the argument is the machine's identity key, which signs that certificate.
+// SessionSPIFFEID returns the name in the certificate of the port's key while the
+// key hardware is not locked, also before the machine is set up:
+// spiffe://<IPNS name>/session. The key in the argument is the machine's identity
+// key, which signs that certificate. armory keeps the port's key in memory.
 func SessionSPIFFEID(identity *ecdsa.PublicKey) (string, error) {
 	hash, err := keyHash(identity)
 	if err != nil {

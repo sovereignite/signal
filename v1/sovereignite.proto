@@ -36,19 +36,25 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 // application that calls the owner. Afterwards only the owner's key may, from
 // everywhere.
 //
-// The name in the machine's first certificate says which key the machine has:
+// The machine makes its identity key on its first boot. The machine shows two
+// certificates: first one of a key that is only in memory, which the identity key
+// signed, and then the one of the identity key, whose name is
 //
-//   spiffe://<IPNS name>/device/<peer ID>  The machine's identity key. Both parts
-//                                          are made from it.
-//   spiffe://<IPNS name>/unlock            The key hardware is locked. The identity
-//                                          key signed this certificate, and a
-//                                          certificate of the identity key follows
-//                                          it.
-//   no name                                The machine has no identity key yet. The
-//                                          key is temporary and only in memory.
+//   spiffe://<IPNS name>/device/<peer ID>
 //
-// The application finds the machine, calls SetUp once and then watches WatchStatus
-// until the machine is ready. Everything else the machine does by itself.
+// where both parts are made from the identity key. The name in the first
+// certificate says whether the key hardware is locked:
+//
+//   spiffe://<IPNS name>/session  It is not, or the machine is not set up yet.
+//   spiffe://<IPNS name>/unlock   It is.
+//
+// Before it is set up, the machine shows the mark of its identity key on its
+// screen. The application reads the mark with the camera: the machine's name and
+// the fingerprint of its identity key. It finds the machine by that name and keeps
+// the connection only if the identity key matches the fingerprint. It calls SetUp
+// once, which first asks the person at the machine to confirm the application's
+// mark, and then watches WatchStatus until the machine is ready. Everything else
+// the machine does by itself.
 
 // Setup is for the application. Only sovereignite-setup answers it.
 service Setup {
@@ -57,7 +63,11 @@ service Setup {
   // WatchStatus returns the state at once and then after every change.
   rpc WatchStatus(google.protobuf.Empty) returns (stream SetupStatus);
   // SetUp sets the machine up for the application that calls, which becomes its
-  // owner. The machine prepares its key hardware itself, with PINs it makes, and
+  // owner. First the machine shows the application's mark, drawn from the key of
+  // the application's certificate, while the application shows the same mark, and
+  // the person at the machine confirms that the two match. If the person declines,
+  // the call fails with PERMISSION_DENIED and the machine stays without an owner.
+  // The machine then prepares its key hardware itself, with PINs it makes, and
   // returns them so that the application saves them in the keychain. It returns
   // when the application is the owner. If the call ends before, the same
   // application calls again and gets the same PINs.
@@ -101,9 +111,10 @@ service Keys {
   rpc GetKey(GetKeyRequest) returns (DeviceKey);
   rpc IssueCertificate(IssueCertificateRequest) returns (IssueCertificateResponse);
   // GetPortCertificate returns the certificates for the port on which the machine
-  // answers the application. There are none before the identity key exists. While
-  // the key hardware is locked, they are the unlock certificate and then the one of
-  // the identity key. Otherwise it is the one of the identity key.
+  // answers the application: first the one of a key that the Keys service keeps in
+  // memory, which the identity key signed, and then the one of the identity key.
+  // The first one is the unlock certificate while the key hardware is locked, and
+  // the session certificate otherwise, also before the machine is set up.
   rpc GetPortCertificate(google.protobuf.Empty) returns (GetPortCertificateResponse);
   // SignHandshake signs the CertificateVerify message of a TLS 1.3 server
   // (RFC 8446, section 4.4.3) with the key of the first certificate of
@@ -138,8 +149,7 @@ service Trust {
   // machine's own certificate, signed by the issuing CA.
   rpc CreateDeviceCA(CreateDeviceCARequest) returns (CreateDeviceCAResponse);
   // GetOwner returns who owns the machine, for the services that answer the
-  // application. It also answers before the machine has a name and while the key
-  // hardware is locked.
+  // application. It also answers while the key hardware is locked.
   rpc GetOwner(google.protobuf.Empty) returns (GetOwnerResponse);
   // GetMachineCertificate returns the certificates of the last CreateDeviceCA call,
   // for the port of a service. It is an error before the first such call.
@@ -226,7 +236,7 @@ message SetupStatus {
   reserved 2 to 5;
   reserved "adoption_state", "steps", "cluster", "key_hardware";
 
-  // Empty as long as the machine has no name.
+  // The machine's name, which it has from its first boot.
   string ipns_name = 1;
   SetupState state = 6;
   // What went wrong, only in SETUP_STATE_PROBLEM.
@@ -564,7 +574,7 @@ message TrustDomainResponse {
 }
 
 message StartBroadcastRequest {
-  // Empty as long as the machine has no name.
+  // The machine's name, which it has from its first boot.
   string ipns_name = 1;
   AdoptionState adoption_state = 2;
   // The ports that are announced, each service once. sovereignite-setup announces

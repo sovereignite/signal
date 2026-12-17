@@ -40,7 +40,11 @@ type SetupClient interface {
 	// WatchStatus returns the state at once and then after every change.
 	WatchStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[SetupStatus], error)
 	// SetUp sets the machine up for the application that calls, which becomes its
-	// owner. The machine prepares its key hardware itself, with PINs it makes, and
+	// owner. First the machine shows the application's mark, drawn from the key of
+	// the application's certificate, while the application shows the same mark, and
+	// the person at the machine confirms that the two match. If the person declines,
+	// the call fails with PERMISSION_DENIED and the machine stays without an owner.
+	// The machine then prepares its key hardware itself, with PINs it makes, and
 	// returns them so that the application saves them in the keychain. It returns
 	// when the application is the owner. If the call ends before, the same
 	// application calls again and gets the same PINs.
@@ -105,7 +109,11 @@ type SetupServer interface {
 	// WatchStatus returns the state at once and then after every change.
 	WatchStatus(*emptypb.Empty, grpc.ServerStreamingServer[SetupStatus]) error
 	// SetUp sets the machine up for the application that calls, which becomes its
-	// owner. The machine prepares its key hardware itself, with PINs it makes, and
+	// owner. First the machine shows the application's mark, drawn from the key of
+	// the application's certificate, while the application shows the same mark, and
+	// the person at the machine confirms that the two match. If the person declines,
+	// the call fails with PERMISSION_DENIED and the machine stays without an owner.
+	// The machine then prepares its key hardware itself, with PINs it makes, and
 	// returns them so that the application saves them in the keychain. It returns
 	// when the application is the owner. If the call ends before, the same
 	// application calls again and gets the same PINs.
@@ -641,9 +649,10 @@ type KeysClient interface {
 	GetKey(ctx context.Context, in *GetKeyRequest, opts ...grpc.CallOption) (*DeviceKey, error)
 	IssueCertificate(ctx context.Context, in *IssueCertificateRequest, opts ...grpc.CallOption) (*IssueCertificateResponse, error)
 	// GetPortCertificate returns the certificates for the port on which the machine
-	// answers the application. There are none before the identity key exists. While
-	// the key hardware is locked, they are the unlock certificate and then the one of
-	// the identity key. Otherwise it is the one of the identity key.
+	// answers the application: first the one of a key that the Keys service keeps in
+	// memory, which the identity key signed, and then the one of the identity key.
+	// The first one is the unlock certificate while the key hardware is locked, and
+	// the session certificate otherwise, also before the machine is set up.
 	GetPortCertificate(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetPortCertificateResponse, error)
 	// SignHandshake signs the CertificateVerify message of a TLS 1.3 server
 	// (RFC 8446, section 4.4.3) with the key of the first certificate of
@@ -722,9 +731,10 @@ type KeysServer interface {
 	GetKey(context.Context, *GetKeyRequest) (*DeviceKey, error)
 	IssueCertificate(context.Context, *IssueCertificateRequest) (*IssueCertificateResponse, error)
 	// GetPortCertificate returns the certificates for the port on which the machine
-	// answers the application. There are none before the identity key exists. While
-	// the key hardware is locked, they are the unlock certificate and then the one of
-	// the identity key. Otherwise it is the one of the identity key.
+	// answers the application: first the one of a key that the Keys service keeps in
+	// memory, which the identity key signed, and then the one of the identity key.
+	// The first one is the unlock certificate while the key hardware is locked, and
+	// the session certificate otherwise, also before the machine is set up.
 	GetPortCertificate(context.Context, *emptypb.Empty) (*GetPortCertificateResponse, error)
 	// SignHandshake signs the CertificateVerify message of a TLS 1.3 server
 	// (RFC 8446, section 4.4.3) with the key of the first certificate of
@@ -1386,8 +1396,7 @@ type TrustClient interface {
 	// machine's own certificate, signed by the issuing CA.
 	CreateDeviceCA(ctx context.Context, in *CreateDeviceCARequest, opts ...grpc.CallOption) (*CreateDeviceCAResponse, error)
 	// GetOwner returns who owns the machine, for the services that answer the
-	// application. It also answers before the machine has a name and while the key
-	// hardware is locked.
+	// application. It also answers while the key hardware is locked.
 	GetOwner(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetOwnerResponse, error)
 	// GetMachineCertificate returns the certificates of the last CreateDeviceCA call,
 	// for the port of a service. It is an error before the first such call.
@@ -1501,8 +1510,7 @@ type TrustServer interface {
 	// machine's own certificate, signed by the issuing CA.
 	CreateDeviceCA(context.Context, *CreateDeviceCARequest) (*CreateDeviceCAResponse, error)
 	// GetOwner returns who owns the machine, for the services that answer the
-	// application. It also answers before the machine has a name and while the key
-	// hardware is locked.
+	// application. It also answers while the key hardware is locked.
 	GetOwner(context.Context, *emptypb.Empty) (*GetOwnerResponse, error)
 	// GetMachineCertificate returns the certificates of the last CreateDeviceCA call,
 	// for the port of a service. It is an error before the first such call.

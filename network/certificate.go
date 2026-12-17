@@ -9,19 +9,14 @@ import (
 	"context"
 	"crypto"
 	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
-	"math/big"
 	"slices"
 	"strings"
-	"sync"
-	"time"
 
 	"google.golang.org/protobuf/types/known/emptypb"
 
@@ -69,35 +64,10 @@ func CheckApplication(certificate *x509.Certificate) (string, error) {
 	return name, nil
 }
 
-// TemporaryCertificate makes a key that is only in memory and a certificate without
-// a name for it. The port shows it while the machine has no identity key.
-func TemporaryCertificate() (*tls.Certificate, error) {
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		return nil, err
-	}
-	template := &x509.Certificate{
-		SerialNumber: big.NewInt(1),
-		NotBefore:    time.Unix(0, 0),
-		// The date for a certificate without an end (RFC 5280, section 4.1.2.5).
-		NotAfter:              time.Date(9999, time.December, 31, 23, 59, 59, 0, time.UTC),
-		KeyUsage:              x509.KeyUsageDigitalSignature,
-		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
-		BasicConstraintsValid: true,
-	}
-	der, err := x509.CreateCertificate(rand.Reader, template, template, key.Public(), key)
-	if err != nil {
-		return nil, err
-	}
-	return &tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}, nil
-}
-
 // PortCertificate returns a Config.Certificate with the certificates and the key
-// that armory has for the port. While armory has none, it is a temporary
-// certificate, the same one for every connection.
+// that armory has for the port.
 func PortCertificate(keys pb.KeysClient) func(context.Context) (*tls.Certificate, error) {
-	temporary := sync.OnceValues(TemporaryCertificate)
-	machine := MachineCertificate(
+	return MachineCertificate(
 		func(ctx context.Context) ([][]byte, error) {
 			answer, err := keys.GetPortCertificate(ctx, &emptypb.Empty{})
 			if err != nil {
@@ -107,20 +77,10 @@ func PortCertificate(keys pb.KeysClient) func(context.Context) (*tls.Certificate
 		},
 		Sign(keys),
 	)
-	return func(ctx context.Context) (*tls.Certificate, error) {
-		certificate, err := machine(ctx)
-		if errors.Is(err, errNoCertificate) {
-			return temporary()
-		}
-		return certificate, err
-	}
 }
 
-var errNoCertificate = errors.New("the machine has no certificate")
-
-// MachineCertificate returns a Config.Certificate for the machine's identity key.
-// chain returns the certificates, first the one of the identity key. sign is
-// armory's SignHandshake.
+// MachineCertificate returns a Config.Certificate for a key of the machine that only
+// sign can use. chain returns the certificates, first the one of that key.
 func MachineCertificate(
 	chain func(context.Context) ([][]byte, error),
 	sign func(ctx context.Context, transcriptHash []byte) ([]byte, error),
@@ -132,7 +92,7 @@ func MachineCertificate(
 			return nil, err
 		}
 		if len(certificates) == 0 {
-			return nil, errNoCertificate
+			return nil, errors.New("the machine has no certificate")
 		}
 		machine, err := x509.ParseCertificate(certificates[0])
 		if err != nil {
@@ -174,8 +134,8 @@ var serverHandshakeText = []byte(
 	strings.Repeat(" ", 64) + "TLS 1.3, server CertificateVerify\x00",
 )
 
-// handshakeSigner signs one TLS connection with the machine's identity key, which
-// armory holds. A connection needs the signature before its client is known, so
+// handshakeSigner signs one TLS connection with a key of the machine that armory
+// holds. A connection needs the signature before its client is known, so
 // only one at a time asks armory: the calls of the machine's own services then wait
 // for one signature and not for all of them.
 type handshakeSigner struct {
@@ -192,14 +152,14 @@ func (s handshakeSigner) Public() crypto.PublicKey { return s.public }
 
 // Sign implements crypto.Signer. crypto/tls calls SignMessage instead.
 func (s handshakeSigner) Sign(io.Reader, []byte, crypto.SignerOpts) ([]byte, error) {
-	return nil, errors.New("the identity key signs no digest, only a TLS handshake")
+	return nil, errors.New("the machine's key signs no digest, only a TLS handshake")
 }
 
 // SignMessage implements crypto.MessageSigner.
 func (s handshakeSigner) SignMessage(_ io.Reader, message []byte, _ crypto.SignerOpts) ([]byte, error) {
 	transcriptHash, ok := bytes.CutPrefix(message, serverHandshakeText)
 	if !ok {
-		return nil, errors.New("the identity key signs only the handshake of a TLS 1.3 server")
+		return nil, errors.New("the machine's key signs only the handshake of a TLS 1.3 server")
 	}
 	select {
 	case s.turn <- struct{}{}:

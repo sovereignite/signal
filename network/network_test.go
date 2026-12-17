@@ -404,25 +404,17 @@ func TestConnectionsThatAreRefused(t *testing.T) {
 	}
 }
 
-// The temporary key would also sign for TLS 1.2.
+// A key in memory would also sign for TLS 1.2, unlike the one armory holds.
 func TestTLS12IsRefused(t *testing.T) {
-	m := newMachine(t, useTemporaryCertificate(t))
+	inMemory := application(t, newKey(t))
+	m := newMachine(t, func(m *machine) {
+		m.config.Certificate = func(context.Context) (*tls.Certificate, error) { return &inMemory, nil }
+	})
 	certificate := application(t, newKey(t))
 	config := applicationTLS(&certificate)
 	config.MinVersion, config.MaxVersion = tls.VersionTLS12, tls.VersionTLS12
 	if err := adopt(t, m.dial(t, credentials.NewTLS(config))); status.Code(err) != codes.Unavailable {
 		t.Errorf("AdoptDevice() = %v, want no connection", err)
-	}
-}
-
-func useTemporaryCertificate(t *testing.T) func(*machine) {
-	t.Helper()
-	temporary, err := TemporaryCertificate()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return func(m *machine) {
-		m.config.Certificate = func(context.Context) (*tls.Certificate, error) { return temporary, nil }
 	}
 }
 
@@ -567,20 +559,18 @@ func TestSPIFFEID(t *testing.T) {
 	}
 }
 
-// armory shows a temporary key first and the identity key later.
+// armory shows the unlock certificate while the key hardware is locked and the
+// session certificate afterwards.
 func TestEveryConnectionGetsTheCertificateOfItsTime(t *testing.T) {
-	temporary, err := TemporaryCertificate()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var hasIdentityKey atomic.Bool
+	unlock := application(t, newKey(t))
+	var unlocked atomic.Bool
 	m := newMachine(t, func(m *machine) {
-		identity := m.config.Certificate
+		session := m.config.Certificate
 		m.config.Certificate = func(ctx context.Context) (*tls.Certificate, error) {
-			if hasIdentityKey.Load() {
-				return identity(ctx)
+			if unlocked.Load() {
+				return session(ctx)
 			}
-			return temporary, nil
+			return &unlock, nil
 		}
 	})
 	shown := func(client pb.TrustClient) *x509.Certificate {
@@ -593,16 +583,12 @@ func TestEveryConnectionGetsTheCertificateOfItsTime(t *testing.T) {
 	}
 	old := m.dialAs(t, newKey(t))
 	first := shown(old)
-	if !bytes.Equal(first.Raw, temporary.Certificate[0]) {
-		t.Error("the first connection did not get the temporary certificate")
+	if !bytes.Equal(first.Raw, unlock.Certificate[0]) {
+		t.Error("the first connection did not get the unlock certificate")
 	}
-	if len(first.URIs)+len(first.DNSNames)+len(first.IPAddresses)+len(first.EmailAddresses) != 0 ||
-		first.Subject.String() != "" || first.IsCA {
-		t.Errorf("the temporary certificate has a name or is a CA: %v %v", first.Subject, first.URIs)
-	}
-	hasIdentityKey.Store(true)
+	unlocked.Store(true)
 	if second := shown(m.dialAs(t, newKey(t))); !m.key.PublicKey.Equal(second.PublicKey) {
-		t.Error("the second connection did not get the machine's certificate")
+		t.Error("the second connection did not get the session certificate")
 	}
 	if !bytes.Equal(shown(old).Raw, first.Raw) {
 		t.Error("the first connection ended")
@@ -775,16 +761,8 @@ func TestPortCertificate(t *testing.T) {
 	armory := &portKeys{key: newKey(t)}
 	certificate := PortCertificate(armory)
 
-	first, err := certificate(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	second, err := certificate(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(first.Certificate[0], second.Certificate[0]) {
-		t.Error("two connections got different temporary certificates")
+	if got, err := certificate(t.Context()); got != nil || err == nil {
+		t.Errorf("the certificate while armory has none = %v, %v", got, err)
 	}
 
 	armory.chain = [][]byte{application(t, armory.key).Certificate[0], {1}}
@@ -1056,8 +1034,8 @@ func TestOneHandshakeIsSignedAtATime(t *testing.T) {
 	}
 }
 
-// The identity key signs the message of a TLS 1.3 server and nothing else.
-func TestTheIdentityKeySignsOnlyHandshakes(t *testing.T) {
+// The machine's key signs the message of a TLS 1.3 server and nothing else.
+func TestTheMachinesKeySignsOnlyHandshakes(t *testing.T) {
 	t.Parallel()
 	key := newKey(t)
 	signer := handshakeSigner{
