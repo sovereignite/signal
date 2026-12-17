@@ -2080,9 +2080,10 @@ type DisplayClient interface {
 	// panels. A second prompt waits until the first one ends.
 	ShowPrompt(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[DisplayPrompt, emptypb.Empty], error)
 	// Ask shows a question on the whole screen, as a prompt, with a field that the
-	// person types into, and answers once each time the person presses Enter or
-	// Escape. Every message replaces the question and empties the field. After an
-	// answer the field takes no keys until the next message, so a caller can say
+	// person types into, or with none when the question asks the person to confirm
+	// what it shows. It answers once each time the person presses Enter or Escape.
+	// Every message replaces the question and empties the field. After an answer
+	// the question takes no keys until the next message, so a caller can say
 	// "Wrong PIN" and ask again while it keeps the screen. The question goes when
 	// the call ends. Prompts are shown before questions. Without a screen or a
 	// keyboard the question waits, because one may be plugged in.
@@ -2162,9 +2163,10 @@ type DisplayServer interface {
 	// panels. A second prompt waits until the first one ends.
 	ShowPrompt(grpc.ClientStreamingServer[DisplayPrompt, emptypb.Empty]) error
 	// Ask shows a question on the whole screen, as a prompt, with a field that the
-	// person types into, and answers once each time the person presses Enter or
-	// Escape. Every message replaces the question and empties the field. After an
-	// answer the field takes no keys until the next message, so a caller can say
+	// person types into, or with none when the question asks the person to confirm
+	// what it shows. It answers once each time the person presses Enter or Escape.
+	// Every message replaces the question and empties the field. After an answer
+	// the question takes no keys until the next message, so a caller can say
 	// "Wrong PIN" and ask again while it keeps the screen. The question goes when
 	// the call ends. Prompts are shown before questions. Without a screen or a
 	// keyboard the question waits, because one may be plugged in.

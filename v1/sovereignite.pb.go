@@ -4748,7 +4748,10 @@ type DisplayQuestion struct {
 	// The field shows a dot for each typed character instead of the character.
 	Secret bool `protobuf:"varint,2,opt,name=secret,proto3" json:"secret,omitempty"`
 	// The most characters the field takes. 0, or more than 256, means 256.
-	MaxLength     uint32 `protobuf:"varint,3,opt,name=max_length,json=maxLength,proto3" json:"max_length,omitempty"`
+	MaxLength uint32 `protobuf:"varint,3,opt,name=max_length,json=maxLength,proto3" json:"max_length,omitempty"`
+	// The question has no field and asks the person to confirm what it shows:
+	// Enter confirms and Escape declines. secret and max_length are not used.
+	Confirm       bool `protobuf:"varint,4,opt,name=confirm,proto3" json:"confirm,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4804,13 +4807,25 @@ func (x *DisplayQuestion) GetMaxLength() uint32 {
 	return 0
 }
 
+func (x *DisplayQuestion) GetConfirm() bool {
+	if x != nil {
+		return x.Confirm
+	}
+	return false
+}
+
 type DisplayAnswer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// What the person typed, in UTF-8, as the machine's keymap made it. Bytes, so
-	// that a caller can overwrite a secret once it is used.
+	// that a caller can overwrite a secret once it is used. Empty for a question
+	// that asks to confirm.
 	Text []byte `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
-	// The person pressed Escape. text is empty.
-	Cancelled     bool `protobuf:"varint,2,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
+	// The person pressed Escape, which declines a question that asks to confirm.
+	// text is empty.
+	Cancelled bool `protobuf:"varint,2,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
+	// The person pressed Enter on a question that asks to confirm. An answer
+	// without it confirms nothing.
+	Confirmed     bool `protobuf:"varint,3,opt,name=confirmed,proto3" json:"confirmed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4855,6 +4870,13 @@ func (x *DisplayAnswer) GetText() []byte {
 func (x *DisplayAnswer) GetCancelled() bool {
 	if x != nil {
 		return x.Cancelled
+	}
+	return false
+}
+
+func (x *DisplayAnswer) GetConfirmed() bool {
+	if x != nil {
+		return x.Confirmed
 	}
 	return false
 }
@@ -5259,15 +5281,17 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x06offset\x18\x01 \x01(\x01R\x06offset\x12\x14\n" +
 	"\x05color\x18\x02 \x01(\aR\x05color\" \n" +
 	"\fDisplayImage\x12\x10\n" +
-	"\x03png\x18\x01 \x01(\fR\x03png\"\x85\x01\n" +
+	"\x03png\x18\x01 \x01(\fR\x03png\"\x9f\x01\n" +
 	"\x0fDisplayQuestion\x12;\n" +
 	"\belements\x18\x01 \x03(\v2\x1f.sovereignite.v1.DisplayElementR\belements\x12\x16\n" +
 	"\x06secret\x18\x02 \x01(\bR\x06secret\x12\x1d\n" +
 	"\n" +
-	"max_length\x18\x03 \x01(\rR\tmaxLength\"A\n" +
+	"max_length\x18\x03 \x01(\rR\tmaxLength\x12\x18\n" +
+	"\aconfirm\x18\x04 \x01(\bR\aconfirm\"_\n" +
 	"\rDisplayAnswer\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\fR\x04text\x12\x1c\n" +
-	"\tcancelled\x18\x02 \x01(\bR\tcancelled\"?\n" +
+	"\tcancelled\x18\x02 \x01(\bR\tcancelled\x12\x1c\n" +
+	"\tconfirmed\x18\x03 \x01(\bR\tconfirmed\"?\n" +
 	"\x11SynthesizeRequest\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x16\n" +
 	"\x06voices\x18\x02 \x03(\tR\x06voices\"k\n" +

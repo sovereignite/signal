@@ -195,9 +195,10 @@ service Display {
   // panels. A second prompt waits until the first one ends.
   rpc ShowPrompt(stream DisplayPrompt) returns (google.protobuf.Empty);
   // Ask shows a question on the whole screen, as a prompt, with a field that the
-  // person types into, and answers once each time the person presses Enter or
-  // Escape. Every message replaces the question and empties the field. After an
-  // answer the field takes no keys until the next message, so a caller can say
+  // person types into, or with none when the question asks the person to confirm
+  // what it shows. It answers once each time the person presses Enter or Escape.
+  // Every message replaces the question and empties the field. After an answer
+  // the question takes no keys until the next message, so a caller can say
   // "Wrong PIN" and ask again while it keeps the screen. The question goes when
   // the call ends. Prompts are shown before questions. Without a screen or a
   // keyboard the question waits, because one may be plugged in.
@@ -847,14 +848,22 @@ message DisplayQuestion {
   bool secret = 2;
   // The most characters the field takes. 0, or more than 256, means 256.
   uint32 max_length = 3;
+  // The question has no field and asks the person to confirm what it shows:
+  // Enter confirms and Escape declines. secret and max_length are not used.
+  bool confirm = 4;
 }
 
 message DisplayAnswer {
   // What the person typed, in UTF-8, as the machine's keymap made it. Bytes, so
-  // that a caller can overwrite a secret once it is used.
+  // that a caller can overwrite a secret once it is used. Empty for a question
+  // that asks to confirm.
   bytes text = 1;
-  // The person pressed Escape. text is empty.
+  // The person pressed Escape, which declines a question that asks to confirm.
+  // text is empty.
   bool cancelled = 2;
+  // The person pressed Enter on a question that asks to confirm. An answer
+  // without it confirms nothing.
+  bool confirmed = 3;
 }
 
 message SynthesizeRequest {
