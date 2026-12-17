@@ -655,9 +655,9 @@ type KeysClient interface {
 	// the session certificate otherwise, also before the machine is set up.
 	GetPortCertificate(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetPortCertificateResponse, error)
 	// SignHandshake signs the CertificateVerify message of a TLS 1.3 server
-	// (RFC 8446, section 4.4.3) with the key of the first certificate of
-	// GetPortCertificate. The Keys service puts the fixed text for servers in front
-	// of the hash itself, so that the signature is good for nothing else.
+	// (RFC 8446, section 4.4.3) with the key that the request names. The Keys
+	// service puts the fixed text for servers in front of the hash itself, so that
+	// the signature is good for nothing else.
 	SignHandshake(ctx context.Context, in *SignHandshakeRequest, opts ...grpc.CallOption) (*SignHandshakeResponse, error)
 }
 
@@ -737,9 +737,9 @@ type KeysServer interface {
 	// the session certificate otherwise, also before the machine is set up.
 	GetPortCertificate(context.Context, *emptypb.Empty) (*GetPortCertificateResponse, error)
 	// SignHandshake signs the CertificateVerify message of a TLS 1.3 server
-	// (RFC 8446, section 4.4.3) with the key of the first certificate of
-	// GetPortCertificate. The Keys service puts the fixed text for servers in front
-	// of the hash itself, so that the signature is good for nothing else.
+	// (RFC 8446, section 4.4.3) with the key that the request names. The Keys
+	// service puts the fixed text for servers in front of the hash itself, so that
+	// the signature is good for nothing else.
 	SignHandshake(context.Context, *SignHandshakeRequest) (*SignHandshakeResponse, error)
 	mustEmbedUnimplementedKeysServer()
 }

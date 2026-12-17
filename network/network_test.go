@@ -130,8 +130,8 @@ func (m *machine) setOwner(owner string, err error) {
 	m.owner, m.ownerErr = owner, err
 }
 
-func signWith(key *ecdsa.PrivateKey) func(context.Context, []byte) ([]byte, error) {
-	return func(_ context.Context, transcriptHash []byte) ([]byte, error) {
+func signWith(key *ecdsa.PrivateKey) func(context.Context, []byte, []byte) ([]byte, error) {
+	return func(_ context.Context, _, transcriptHash []byte) ([]byte, error) {
 		message := slices.Concat(serverHandshakeText, transcriptHash)
 		digest := sha256.Sum256(message)
 		return key.Sign(rand.Reader, digest[:], crypto.SHA256)
@@ -741,6 +741,8 @@ type portKeys struct {
 	key   *ecdsa.PrivateKey
 	chain [][]byte
 	err   error
+	// signedWith is the key that the last SignHandshake named.
+	signedWith []byte
 }
 
 func (k *portKeys) GetPortCertificate(
@@ -752,7 +754,8 @@ func (k *portKeys) GetPortCertificate(
 func (k *portKeys) SignHandshake(
 	ctx context.Context, request *pb.SignHandshakeRequest, _ ...grpc.CallOption,
 ) (*pb.SignHandshakeResponse, error) {
-	signature, err := signWith(k.key)(ctx, request.GetTranscriptHash())
+	k.signedWith = request.GetPublicKeyDer()
+	signature, err := signWith(k.key)(ctx, nil, request.GetTranscriptHash())
 	return &pb.SignHandshakeResponse{Signature: signature}, err
 }
 
@@ -778,6 +781,9 @@ func TestPortCertificate(t *testing.T) {
 	signature, err := crypto.SignMessage(shown.PrivateKey.(crypto.Signer), rand.Reader, message, crypto.SHA256)
 	if digest := sha256.Sum256(message); err != nil || !ecdsa.VerifyASN1(&armory.key.PublicKey, digest[:], signature) {
 		t.Errorf("the handshake is not signed with armory's key: %v", err)
+	}
+	if !bytes.Equal(armory.signedWith, shown.Leaf.RawSubjectPublicKeyInfo) {
+		t.Error("armory was not told the key of the port's certificate")
 	}
 
 	armory.err = pb.NewError(codes.FailedPrecondition, "not prepared", &pb.ErrorDetail{
@@ -941,7 +947,7 @@ func TestCloseEndsASignatureThatDoesNotCome(t *testing.T) {
 		certificate := application(t, m.key)
 		m.config.Certificate = MachineCertificate(
 			func(context.Context) ([][]byte, error) { return certificate.Certificate, nil },
-			func(ctx context.Context, _ []byte) ([]byte, error) {
+			func(ctx context.Context, _, _ []byte) ([]byte, error) {
 				close(started)
 				select {
 				case <-ctx.Done():
@@ -968,7 +974,7 @@ func TestASignatureHasATimeLimit(t *testing.T) {
 		certificate := application(t, m.key)
 		m.config.Certificate = MachineCertificate(
 			func(context.Context) ([][]byte, error) { return certificate.Certificate, nil },
-			func(ctx context.Context, _ []byte) ([]byte, error) {
+			func(ctx context.Context, _, _ []byte) ([]byte, error) {
 				select {
 				case <-ctx.Done():
 				case <-time.After(5 * time.Second):
@@ -996,7 +1002,7 @@ func TestOneHandshakeIsSignedAtATime(t *testing.T) {
 		certificate := application(t, m.key)
 		m.config.Certificate = MachineCertificate(
 			func(context.Context) ([][]byte, error) { return certificate.Certificate, nil },
-			func(ctx context.Context, transcriptHash []byte) ([]byte, error) {
+			func(ctx context.Context, key, transcriptHash []byte) ([]byte, error) {
 				if now := running.Add(1); now > most.Load() {
 					most.Store(now)
 				}
@@ -1006,7 +1012,7 @@ func TestOneHandshakeIsSignedAtATime(t *testing.T) {
 				if calls.Add(1) == 1 {
 					return nil, errors.New("armory does not answer")
 				}
-				return signWith(m.key)(ctx, transcriptHash)
+				return signWith(m.key)(ctx, key, transcriptHash)
 			},
 		)
 	})
@@ -1088,7 +1094,7 @@ func (a answers) GetMachineCertificate(
 func (a answers) SignHandshake(
 	_ context.Context, request *pb.SignHandshakeRequest, _ ...grpc.CallOption,
 ) (*pb.SignHandshakeResponse, error) {
-	digest := sha512.Sum384(request.GetTranscriptHash())
+	digest := sha512.Sum384(slices.Concat(request.GetPublicKeyDer(), request.GetTranscriptHash()))
 	return &pb.SignHandshakeResponse{Signature: digest[:]}, a.err
 }
 
@@ -1102,8 +1108,8 @@ func TestTheCallsToAdmiraltyAndArmory(t *testing.T) {
 	if err != nil || !slices.EqualFunc(chain, [][]byte{{1}, {2}}, bytes.Equal) {
 		t.Errorf("Chain() = %v, %v", chain, err)
 	}
-	want := sha512.Sum384([]byte("hash"))
-	signature, err := Sign(answers{})(t.Context(), []byte("hash"))
+	want := sha512.Sum384([]byte("keyhash"))
+	signature, err := Sign(answers{})(t.Context(), []byte("key"), []byte("hash"))
 	if err != nil || !bytes.Equal(signature, want[:]) {
 		t.Errorf("Sign() = %v, %v", signature, err)
 	}
@@ -1113,7 +1119,7 @@ func TestTheCallsToAdmiraltyAndArmory(t *testing.T) {
 	})}
 	_, ownerErr := Owner(locked)(t.Context())
 	_, chainErr := Chain(locked)(t.Context())
-	_, signErr := Sign(locked)(t.Context(), nil)
+	_, signErr := Sign(locked)(t.Context(), nil, nil)
 	for name, err := range map[string]error{"Owner": ownerErr, "Chain": chainErr, "Sign": signErr} {
 		if pb.ErrorDetailOf(err).GetReason() != pb.ErrorReason_ERROR_REASON_KEY_HARDWARE_LOCKED {
 			t.Errorf("%s() lost the reason of the error: %v", name, err)

@@ -742,7 +742,7 @@ type SetUpResponse struct {
 	// The PIN of the key hardware that the machine prepared. Empty if the key hardware
 	// was prepared before.
 	Pin string `protobuf:"bytes,1,opt,name=pin,proto3" json:"pin,omitempty"`
-	// Only for a Nitrokey: its SO-PIN, with which it can be erased again.
+	// Empty. The machine never erases a Nitrokey, so it makes no SO-PIN for one.
 	SoPin         string `protobuf:"bytes,2,opt,name=so_pin,json=soPin,proto3" json:"so_pin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1484,8 +1484,13 @@ type SignHandshakeRequest struct {
 	// The hash of the handshake up to the server's certificate: 32 bytes of
 	// SHA-256 or 48 bytes of SHA-384, as the connection's cipher suite says.
 	TranscriptHash []byte `protobuf:"bytes,1,opt,name=transcript_hash,json=transcriptHash,proto3" json:"transcript_hash,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The key to sign with, in PKIX DER: the key of the first certificate that the
+	// caller shows. The port's key, the one of the first certificate of
+	// GetPortCertificate, signs when it is that key or empty, and the identity key
+	// when it is the identity key. Any other key is refused with INVALID_ARGUMENT.
+	PublicKeyDer  []byte `protobuf:"bytes,2,opt,name=public_key_der,json=publicKeyDer,proto3" json:"public_key_der,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignHandshakeRequest) Reset() {
@@ -1521,6 +1526,13 @@ func (*SignHandshakeRequest) Descriptor() ([]byte, []int) {
 func (x *SignHandshakeRequest) GetTranscriptHash() []byte {
 	if x != nil {
 		return x.TranscriptHash
+	}
+	return nil
+}
+
+func (x *SignHandshakeRequest) GetPublicKeyDer() []byte {
+	if x != nil {
+		return x.PublicKeyDer
 	}
 	return nil
 }
@@ -1775,7 +1787,8 @@ type PrepareKeyHardwareRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Kind  KeyHardwareKind        `protobuf:"varint,1,opt,name=kind,proto3,enum=sovereignite.v1.KeyHardwareKind" json:"kind,omitempty"`
 	// The PIN that UnlockKeyHardware takes from then on, 6 to 15 characters.
-	// sovereignite-setup makes it for both kinds of hardware.
+	// sovereignite-setup makes it for a TPM. Empty for an HSM, which keeps the PIN
+	// its owner gave it.
 	Pin string `protobuf:"bytes,2,opt,name=pin,proto3" json:"pin,omitempty"`
 	// Only for an HSM: the PIN with which it can be erased again, 16 hexadecimal
 	// digits. sovereignite-setup makes it, and the application keeps it.
@@ -5063,9 +5076,10 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x18IssueCertificateResponse\x12'\n" +
 	"\x0fcertificate_der\x18\x01 \x01(\fR\x0ecertificateDer\"P\n" +
 	"\x1aGetPortCertificateResponse\x122\n" +
-	"\x15certificate_chain_der\x18\x01 \x03(\fR\x13certificateChainDer\"?\n" +
+	"\x15certificate_chain_der\x18\x01 \x03(\fR\x13certificateChainDer\"e\n" +
 	"\x14SignHandshakeRequest\x12'\n" +
-	"\x0ftranscript_hash\x18\x01 \x01(\fR\x0etranscriptHash\"5\n" +
+	"\x0ftranscript_hash\x18\x01 \x01(\fR\x0etranscriptHash\x12$\n" +
+	"\x0epublic_key_der\x18\x02 \x01(\fR\fpublicKeyDer\"5\n" +
 	"\x15SignHandshakeResponse\x12\x1c\n" +
 	"\tsignature\x18\x01 \x01(\fR\tsignature\"\x8a\x01\n" +
 	"\vErrorDetail\x124\n" +

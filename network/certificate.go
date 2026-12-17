@@ -80,10 +80,11 @@ func PortCertificate(keys pb.KeysClient) func(context.Context) (*tls.Certificate
 }
 
 // MachineCertificate returns a Config.Certificate for a key of the machine that only
-// sign can use. chain returns the certificates, first the one of that key.
+// sign can use. chain returns the certificates, first the one of that key. sign gets
+// that key, in PKIX DER, and the hash to sign.
 func MachineCertificate(
 	chain func(context.Context) ([][]byte, error),
-	sign func(ctx context.Context, transcriptHash []byte) ([]byte, error),
+	sign func(ctx context.Context, key, transcriptHash []byte) ([]byte, error),
 ) func(context.Context) (*tls.Certificate, error) {
 	turn := make(chan struct{}, 1)
 	return func(ctx context.Context) (*tls.Certificate, error) {
@@ -100,8 +101,14 @@ func MachineCertificate(
 		}
 		return &tls.Certificate{
 			Certificate: certificates,
-			PrivateKey:  handshakeSigner{ctx: ctx, sign: sign, public: machine.PublicKey, turn: turn},
-			Leaf:        machine,
+			PrivateKey: handshakeSigner{
+				ctx:    ctx,
+				sign:   sign,
+				public: machine.PublicKey,
+				key:    machine.RawSubjectPublicKeyInfo,
+				turn:   turn,
+			},
+			Leaf: machine,
 		}, nil
 	}
 }
@@ -117,10 +124,14 @@ func Chain(trust pb.TrustClient) func(context.Context) ([][]byte, error) {
 	}
 }
 
-// Sign asks armory for the signature of a handshake, for MachineCertificate.
-func Sign(keys pb.KeysClient) func(context.Context, []byte) ([]byte, error) {
-	return func(ctx context.Context, transcriptHash []byte) ([]byte, error) {
-		answer, err := keys.SignHandshake(ctx, &pb.SignHandshakeRequest{TranscriptHash: transcriptHash})
+// Sign asks armory for the signature of a handshake with the key, for
+// MachineCertificate.
+func Sign(keys pb.KeysClient) func(context.Context, []byte, []byte) ([]byte, error) {
+	return func(ctx context.Context, key, transcriptHash []byte) ([]byte, error) {
+		answer, err := keys.SignHandshake(ctx, &pb.SignHandshakeRequest{
+			TranscriptHash: transcriptHash,
+			PublicKeyDer:   key,
+		})
 		if err != nil {
 			return nil, fmt.Errorf("ask armory for the signature of a handshake: %w", err)
 		}
@@ -141,9 +152,11 @@ var serverHandshakeText = []byte(
 type handshakeSigner struct {
 	// ctx ends when the connection has taken too long.
 	ctx    context.Context
-	sign   func(context.Context, []byte) ([]byte, error)
+	sign   func(ctx context.Context, key, transcriptHash []byte) ([]byte, error)
 	public crypto.PublicKey
-	turn   chan struct{}
+	// key is public, in PKIX DER, for sign.
+	key  []byte
+	turn chan struct{}
 }
 
 var _ crypto.MessageSigner = handshakeSigner{}
@@ -167,7 +180,7 @@ func (s handshakeSigner) SignMessage(_ io.Reader, message []byte, _ crypto.Signe
 	case <-s.ctx.Done():
 		return nil, s.ctx.Err()
 	}
-	signature, err := s.sign(s.ctx, transcriptHash)
+	signature, err := s.sign(s.ctx, s.key, transcriptHash)
 	if err != nil {
 		// The application only sees that the connection ended.
 		slog.Error("a network connection was not signed", "error", err)
