@@ -758,23 +758,39 @@ message DisplayShape {
   DisplayGradient stroke_gradient = 7;
 }
 
-// A linear gradient from (x1, y1) to (x2, y2), in the drawing's units. Before
-// the first stop it has the first stop's color, and after the last stop the last
-// stop's color. The two points differ.
+// A linear gradient from (x1, y1) to (x2, y2), in the drawing's units. The two
+// points differ.
 message DisplayGradient {
   double x1 = 1;
   double y1 = 2;
   double x2 = 3;
   double y2 = 4;
-  // 2 to 8 stops, offsets from 0 to 1, none below the one before it; two stops
+  // 2 to 16 stops, offsets from 0 to 1, none below the one before it; two stops
   // at one offset make a hard edge.
   repeated DisplayGradientStop stops = 5;
+  // How the gradient continues past its two points.
+  DisplayGradientSpread spread = 6;
+  // How fast the stops move toward (x2, y2), in lengths of the vector per
+  // second. With spread REPEAT they wrap around; 0 keeps them still. Below 0 they
+  // move toward (x1, y1). A finite number, and anything but 0 needs
+  // DISPLAY_GRADIENT_SPREAD_REPEAT.
+  double drift = 7;
 }
 
 message DisplayGradientStop {
   double offset = 1;
   // 0xRRGGBBAA.
   fixed32 color = 2;
+}
+
+enum DisplayGradientSpread {
+  // Drawn as DISPLAY_GRADIENT_SPREAD_PAD.
+  DISPLAY_GRADIENT_SPREAD_UNSPECIFIED = 0;
+  // Before the first stop the first stop's color, after the last stop the last
+  // stop's color.
+  DISPLAY_GRADIENT_SPREAD_PAD = 1;
+  // The stops again, end to end.
+  DISPLAY_GRADIENT_SPREAD_REPEAT = 2;
 }
 
 enum DisplayLineCap {
