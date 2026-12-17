@@ -201,6 +201,27 @@ service Display {
   rpc Ask(stream DisplayQuestion) returns (stream DisplayAnswer);
 }
 
+// Speech is parrot's. It turns a text into speech with espeak-ng, so that a
+// machine without a screen can say the code of a prompt. Host services call it on
+// /run/sovereignite/parrot.sock. It plays nothing: the caller plays the samples.
+service Speech {
+  // Synthesize returns the text as speech, in one channel at espeak-ng's 22050
+  // samples a second. It speaks with the first of the voices that matches. A voice
+  // matches an espeak-ng voice that has it as a language tag, case ignored, and of
+  // several such espeak-ng voices the one with the best priority speaks. There is
+  // no other voice.
+  //
+  // The call fails with
+  //
+  //   NOT_FOUND         if none of the voices matches.
+  //   INVALID_ARGUMENT  if the text is empty or blank, if there are no voices, or
+  //                     if the samples are over 4 MiB less 64 bytes, as the answer
+  //                     has to fit into the 4 MiB that a gRPC client takes by
+  //                     default: about 95 seconds.
+  //   INTERNAL          if espeak-ng fails or gives no sound.
+  rpc Synthesize(SynthesizeRequest) returns (SynthesizeResponse);
+}
+
 message SetupStatus {
   reserved 2 to 5;
   reserved "adoption_state", "steps", "cluster", "key_hardware";
@@ -824,4 +845,19 @@ message DisplayAnswer {
   bytes text = 1;
   // The person pressed Escape. text is empty.
   bool cancelled = 2;
+}
+
+message SynthesizeRequest {
+  string text = 1;
+  // The voices to try in order, such as "de-de", "de", "en".
+  repeated string voices = 2;
+}
+
+// The speech as 16-bit PCM.
+message SynthesizeResponse {
+  // Samples a second in each channel.
+  uint32 sample_rate = 1;
+  uint32 channels = 2;
+  // Signed 16-bit samples, little-endian, the channels interleaved.
+  bytes samples = 3;
 }

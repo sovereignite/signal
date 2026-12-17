@@ -2256,3 +2256,141 @@ var Display_ServiceDesc = grpc.ServiceDesc{
 	},
 	Metadata: "v1/sovereignite.proto",
 }
+
+const (
+	Speech_Synthesize_FullMethodName = "/sovereignite.v1.Speech/Synthesize"
+)
+
+// SpeechClient is the client API for Speech service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// Speech is parrot's. It turns a text into speech with espeak-ng, so that a
+// machine without a screen can say the code of a prompt. Host services call it on
+// /run/sovereignite/parrot.sock. It plays nothing: the caller plays the samples.
+type SpeechClient interface {
+	// Synthesize returns the text as speech, in one channel at espeak-ng's 22050
+	// samples a second. It speaks with the first of the voices that matches. A voice
+	// matches an espeak-ng voice that has it as a language tag, case ignored, and of
+	// several such espeak-ng voices the one with the best priority speaks. There is
+	// no other voice.
+	//
+	// The call fails with
+	//
+	//	NOT_FOUND         if none of the voices matches.
+	//	INVALID_ARGUMENT  if the text is empty or blank, if there are no voices, or
+	//	                  if the samples are over 4 MiB less 64 bytes, as the answer
+	//	                  has to fit into the 4 MiB that a gRPC client takes by
+	//	                  default: about 95 seconds.
+	//	INTERNAL          if espeak-ng fails or gives no sound.
+	Synthesize(ctx context.Context, in *SynthesizeRequest, opts ...grpc.CallOption) (*SynthesizeResponse, error)
+}
+
+type speechClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewSpeechClient(cc grpc.ClientConnInterface) SpeechClient {
+	return &speechClient{cc}
+}
+
+func (c *speechClient) Synthesize(ctx context.Context, in *SynthesizeRequest, opts ...grpc.CallOption) (*SynthesizeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SynthesizeResponse)
+	err := c.cc.Invoke(ctx, Speech_Synthesize_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// SpeechServer is the server API for Speech service.
+// All implementations must embed UnimplementedSpeechServer
+// for forward compatibility.
+//
+// Speech is parrot's. It turns a text into speech with espeak-ng, so that a
+// machine without a screen can say the code of a prompt. Host services call it on
+// /run/sovereignite/parrot.sock. It plays nothing: the caller plays the samples.
+type SpeechServer interface {
+	// Synthesize returns the text as speech, in one channel at espeak-ng's 22050
+	// samples a second. It speaks with the first of the voices that matches. A voice
+	// matches an espeak-ng voice that has it as a language tag, case ignored, and of
+	// several such espeak-ng voices the one with the best priority speaks. There is
+	// no other voice.
+	//
+	// The call fails with
+	//
+	//	NOT_FOUND         if none of the voices matches.
+	//	INVALID_ARGUMENT  if the text is empty or blank, if there are no voices, or
+	//	                  if the samples are over 4 MiB less 64 bytes, as the answer
+	//	                  has to fit into the 4 MiB that a gRPC client takes by
+	//	                  default: about 95 seconds.
+	//	INTERNAL          if espeak-ng fails or gives no sound.
+	Synthesize(context.Context, *SynthesizeRequest) (*SynthesizeResponse, error)
+	mustEmbedUnimplementedSpeechServer()
+}
+
+// UnimplementedSpeechServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedSpeechServer struct{}
+
+func (UnimplementedSpeechServer) Synthesize(context.Context, *SynthesizeRequest) (*SynthesizeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Synthesize not implemented")
+}
+func (UnimplementedSpeechServer) mustEmbedUnimplementedSpeechServer() {}
+func (UnimplementedSpeechServer) testEmbeddedByValue()                {}
+
+// UnsafeSpeechServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to SpeechServer will
+// result in compilation errors.
+type UnsafeSpeechServer interface {
+	mustEmbedUnimplementedSpeechServer()
+}
+
+func RegisterSpeechServer(s grpc.ServiceRegistrar, srv SpeechServer) {
+	// If the following call panics, it indicates UnimplementedSpeechServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&Speech_ServiceDesc, srv)
+}
+
+func _Speech_Synthesize_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SynthesizeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SpeechServer).Synthesize(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Speech_Synthesize_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SpeechServer).Synthesize(ctx, req.(*SynthesizeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// Speech_ServiceDesc is the grpc.ServiceDesc for Speech service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var Speech_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "sovereignite.v1.Speech",
+	HandlerType: (*SpeechServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Synthesize",
+			Handler:    _Speech_Synthesize_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "v1/sovereignite.proto",
+}
