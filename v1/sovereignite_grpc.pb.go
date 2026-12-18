@@ -1486,15 +1486,16 @@ var Discovery_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	Trust_CreateDeviceCA_FullMethodName         = "/sovereignite.v1.Trust/CreateDeviceCA"
-	Trust_GetOwner_FullMethodName               = "/sovereignite.v1.Trust/GetOwner"
-	Trust_GetMachineCertificate_FullMethodName  = "/sovereignite.v1.Trust/GetMachineCertificate"
-	Trust_IssueMeshCA_FullMethodName            = "/sovereignite.v1.Trust/IssueMeshCA"
-	Trust_IssueDeviceCertificate_FullMethodName = "/sovereignite.v1.Trust/IssueDeviceCertificate"
-	Trust_AdoptDevice_FullMethodName            = "/sovereignite.v1.Trust/AdoptDevice"
-	Trust_GetTrustRelationships_FullMethodName  = "/sovereignite.v1.Trust/GetTrustRelationships"
-	Trust_RevokeTrust_FullMethodName            = "/sovereignite.v1.Trust/RevokeTrust"
-	Trust_Federate_FullMethodName               = "/sovereignite.v1.Trust/Federate"
+	Trust_CreateDeviceCA_FullMethodName          = "/sovereignite.v1.Trust/CreateDeviceCA"
+	Trust_GetOwner_FullMethodName                = "/sovereignite.v1.Trust/GetOwner"
+	Trust_GetMachineCertificate_FullMethodName   = "/sovereignite.v1.Trust/GetMachineCertificate"
+	Trust_IssueMeshCA_FullMethodName             = "/sovereignite.v1.Trust/IssueMeshCA"
+	Trust_IssueDeviceCertificate_FullMethodName  = "/sovereignite.v1.Trust/IssueDeviceCertificate"
+	Trust_IssueGatewayCertificate_FullMethodName = "/sovereignite.v1.Trust/IssueGatewayCertificate"
+	Trust_AdoptDevice_FullMethodName             = "/sovereignite.v1.Trust/AdoptDevice"
+	Trust_GetTrustRelationships_FullMethodName   = "/sovereignite.v1.Trust/GetTrustRelationships"
+	Trust_RevokeTrust_FullMethodName             = "/sovereignite.v1.Trust/RevokeTrust"
+	Trust_Federate_FullMethodName                = "/sovereignite.v1.Trust/Federate"
 )
 
 // TrustClient is the client API for Trust service.
@@ -1518,6 +1519,10 @@ type TrustClient interface {
 	// key of a device, with armory's issuing CA and its device-client profile.
 	// sovereignite-setup calls it for GetProfile.
 	IssueDeviceCertificate(ctx context.Context, in *IssueDeviceCertificateRequest, opts ...grpc.CallOption) (*IssueDeviceCertificateResponse, error)
+	// IssueGatewayCertificate signs the server certificate of the cluster's istio
+	// ingress gateway, whose private key is made in the cluster and stays there.
+	// drydock calls it.
+	IssueGatewayCertificate(ctx context.Context, in *IssueGatewayCertificateRequest, opts ...grpc.CallOption) (*IssueGatewayCertificateResponse, error)
 	// AdoptDevice is for the application. It makes the caller the owner of a machine
 	// that has none. Afterwards the owner gets the same answer again, and everybody
 	// else is refused.
@@ -1585,6 +1590,16 @@ func (c *trustClient) IssueDeviceCertificate(ctx context.Context, in *IssueDevic
 	return out, nil
 }
 
+func (c *trustClient) IssueGatewayCertificate(ctx context.Context, in *IssueGatewayCertificateRequest, opts ...grpc.CallOption) (*IssueGatewayCertificateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IssueGatewayCertificateResponse)
+	err := c.cc.Invoke(ctx, Trust_IssueGatewayCertificate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *trustClient) AdoptDevice(ctx context.Context, in *AdoptDeviceRequest, opts ...grpc.CallOption) (*AdoptDeviceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AdoptDeviceResponse)
@@ -1646,6 +1661,10 @@ type TrustServer interface {
 	// key of a device, with armory's issuing CA and its device-client profile.
 	// sovereignite-setup calls it for GetProfile.
 	IssueDeviceCertificate(context.Context, *IssueDeviceCertificateRequest) (*IssueDeviceCertificateResponse, error)
+	// IssueGatewayCertificate signs the server certificate of the cluster's istio
+	// ingress gateway, whose private key is made in the cluster and stays there.
+	// drydock calls it.
+	IssueGatewayCertificate(context.Context, *IssueGatewayCertificateRequest) (*IssueGatewayCertificateResponse, error)
 	// AdoptDevice is for the application. It makes the caller the owner of a machine
 	// that has none. Afterwards the owner gets the same answer again, and everybody
 	// else is refused.
@@ -1677,6 +1696,9 @@ func (UnimplementedTrustServer) IssueMeshCA(context.Context, *IssueMeshCARequest
 }
 func (UnimplementedTrustServer) IssueDeviceCertificate(context.Context, *IssueDeviceCertificateRequest) (*IssueDeviceCertificateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method IssueDeviceCertificate not implemented")
+}
+func (UnimplementedTrustServer) IssueGatewayCertificate(context.Context, *IssueGatewayCertificateRequest) (*IssueGatewayCertificateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method IssueGatewayCertificate not implemented")
 }
 func (UnimplementedTrustServer) AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdoptDevice not implemented")
@@ -1801,6 +1823,24 @@ func _Trust_IssueDeviceCertificate_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Trust_IssueGatewayCertificate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssueGatewayCertificateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrustServer).IssueGatewayCertificate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trust_IssueGatewayCertificate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrustServer).IssueGatewayCertificate(ctx, req.(*IssueGatewayCertificateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Trust_AdoptDevice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AdoptDeviceRequest)
 	if err := dec(in); err != nil {
@@ -1899,6 +1939,10 @@ var Trust_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "IssueDeviceCertificate",
 			Handler:    _Trust_IssueDeviceCertificate_Handler,
+		},
+		{
+			MethodName: "IssueGatewayCertificate",
+			Handler:    _Trust_IssueGatewayCertificate_Handler,
 		},
 		{
 			MethodName: "AdoptDevice",

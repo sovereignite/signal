@@ -181,6 +181,10 @@ service Trust {
   // key of a device, with armory's issuing CA and its device-client profile.
   // sovereignite-setup calls it for GetProfile.
   rpc IssueDeviceCertificate(IssueDeviceCertificateRequest) returns (IssueDeviceCertificateResponse);
+  // IssueGatewayCertificate signs the server certificate of the cluster's istio
+  // ingress gateway, whose private key is made in the cluster and stays there.
+  // drydock calls it.
+  rpc IssueGatewayCertificate(IssueGatewayCertificateRequest) returns (IssueGatewayCertificateResponse);
   // AdoptDevice is for the application. It makes the caller the owner of a machine
   // that has none. Afterwards the owner gets the same answer again, and everybody
   // else is refused.
@@ -446,10 +450,10 @@ message IssueCertificateRequest {
   CertificateTemplate template = 3;
   bytes parent_certificate_der = 4;
   bytes subject_public_key_der = 5;
-  // The PKCS #10 request of IssueMeshCA or IssueDeviceCertificate, signed with the
-  // key in subject_public_key_der. It only proves that its sender has that key.
-  // The profiles sovereignite-mesh-ca-v1 and device-client need it, and every
-  // other profile refuses it.
+  // The PKCS #10 request of IssueMeshCA, IssueDeviceCertificate or
+  // IssueGatewayCertificate, signed with the key in subject_public_key_der. It only
+  // proves that its sender has that key. The profiles of those calls need it, and
+  // every other profile refuses it.
   bytes certificate_request_der = 6;
 }
 
@@ -644,6 +648,18 @@ message IssueDeviceCertificateRequest {
 
 message IssueDeviceCertificateResponse {
   // The device's client certificate, then that of the issuing CA.
+  repeated bytes certificate_chain_der = 1;
+}
+
+message IssueGatewayCertificateRequest {
+  // A PKCS #10 request, signed with the gateway's key. Only the key is taken from
+  // it.
+  bytes certificate_request_der = 1;
+}
+
+message IssueGatewayCertificateResponse {
+  // The gateway's server certificate, then the CAs above it, the device root CA
+  // last.
   repeated bytes certificate_chain_der = 1;
 }
 
