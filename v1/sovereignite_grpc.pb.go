@@ -43,11 +43,11 @@ type SetupClient interface {
 	// owner. First the machine shows the application's mark, drawn from the key of
 	// the application's certificate, while the application shows the same mark, and
 	// the person at the machine confirms that the two match. If the person declines,
-	// the call fails with PERMISSION_DENIED and the machine stays without an owner.
-	// The machine then prepares its key hardware itself, with PINs it makes, and
-	// returns them so that the application saves them in the keychain. It returns
-	// when the application is the owner. If the call ends before, the same
-	// application calls again and gets the same PINs.
+	// the call fails with ABORTED, which no other refusal of SetUp uses, and the
+	// machine stays without an owner. The machine then prepares its key hardware
+	// itself, with PINs it makes, and returns them so that the application saves
+	// them in the keychain. It returns when the application is the owner. If the
+	// call ends before, the same application calls again and gets the same PINs.
 	SetUp(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*SetUpResponse, error)
 }
 
@@ -112,11 +112,11 @@ type SetupServer interface {
 	// owner. First the machine shows the application's mark, drawn from the key of
 	// the application's certificate, while the application shows the same mark, and
 	// the person at the machine confirms that the two match. If the person declines,
-	// the call fails with PERMISSION_DENIED and the machine stays without an owner.
-	// The machine then prepares its key hardware itself, with PINs it makes, and
-	// returns them so that the application saves them in the keychain. It returns
-	// when the application is the owner. If the call ends before, the same
-	// application calls again and gets the same PINs.
+	// the call fails with ABORTED, which no other refusal of SetUp uses, and the
+	// machine stays without an owner. The machine then prepares its key hardware
+	// itself, with PINs it makes, and returns them so that the application saves
+	// them in the keychain. It returns when the application is the owner. If the
+	// call ends before, the same application calls again and gets the same PINs.
 	SetUp(context.Context, *emptypb.Empty) (*SetUpResponse, error)
 	mustEmbedUnimplementedSetupServer()
 }
