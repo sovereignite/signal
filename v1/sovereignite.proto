@@ -73,6 +73,11 @@ service Setup {
   // them in the keychain. It returns when the application is the owner. If the
   // call ends before, the same application calls again and gets the same PINs.
   rpc SetUp(google.protobuf.Empty) returns (SetUpResponse);
+  // GetProfile returns what a device needs to reach the machine's cluster over
+  // libp2p, with a client certificate for a key that the device made. Only the
+  // owner may call it: before SetUp it fails with FAILED_PRECONDITION. A device
+  // renews its certificate with the same call and the same key.
+  rpc GetProfile(GetProfileRequest) returns (DeviceProfile);
 }
 
 // NetworkPort opens a TCP port of the service that answers it.
@@ -122,6 +127,19 @@ service Keys {
   // service puts the fixed text for servers in front of the hash itself, so that
   // the signature is good for nothing else.
   rpc SignHandshake(SignHandshakeRequest) returns (SignHandshakeResponse);
+  // SignWithPrefix signs data with the machine's identity key, only if the data
+  // starts with one of these prefixes, so that the signature is good for nothing
+  // else:
+  //
+  //   noise-libp2p-static-key:  libp2p's Noise handshake
+  //   libp2p-tls-handshake:     libp2p's TLS handshake
+  //   ipns-signature:           an IPNS record
+  //
+  // Other data fails with INVALID_ARGUMENT. The cluster's IPFS node, whose libp2p
+  // identity is the identity key, calls it on armory's cluster socket
+  // /run/sovereignite/cluster/armory.sock over mutual TLS with its mesh
+  // certificate, as workloads call ensign's.
+  rpc SignWithPrefix(SignWithPrefixRequest) returns (SignWithPrefixResponse);
 }
 
 service Identity {
@@ -159,6 +177,10 @@ service Trust {
   // mesh CA's private key is made in the cluster and stays there. The same key gets
   // the same certificate until that is due for renewal.
   rpc IssueMeshCA(IssueMeshCARequest) returns (IssueMeshCAResponse);
+  // IssueDeviceCertificate signs a client certificate, good for 24 hours, for the
+  // key of a device, with armory's issuing CA and its device-client profile.
+  // sovereignite-setup calls it for GetProfile.
+  rpc IssueDeviceCertificate(IssueDeviceCertificateRequest) returns (IssueDeviceCertificateResponse);
   // AdoptDevice is for the application. It makes the caller the owner of a machine
   // that has none. Afterwards the owner gets the same answer again, and everybody
   // else is refused.
@@ -265,6 +287,33 @@ message SetUpResponse {
   string pin = 1;
   // Empty. The machine never erases a Nitrokey, so it makes no SO-PIN for one.
   string so_pin = 2;
+}
+
+message GetProfileRequest {
+  // A PKCS #10 request, signed with the key that the device made. Only the key is
+  // taken from it.
+  bytes certificate_request_der = 1;
+}
+
+// DeviceProfile is what a device needs to reach the services of the machine's
+// cluster. The device dials the machine by its peer ID over libp2p, opens a stream
+// with gateway_protocol, which the cluster's IPFS node forwards to
+// istio-ingressgateway.istio-system:443, and shows the certificate there.
+message DeviceProfile {
+  // The device's client certificate, good for 24 hours, then that of the issuing
+  // CA.
+  repeated bytes certificate_chain_der = 1;
+  // The device root CA, which signed the issuing CA.
+  bytes root_ca_der = 2;
+  // The machine's peer ID, made from its identity key.
+  string peer_id = 3;
+  // The libp2p protocol ID of the gateway: /sovereignite/gateway/1.
+  string gateway_protocol = 4;
+  // The path of DNS over HTTPS on the gateway.
+  string doh_path = 5;
+  // The domains that the device sends through the gateway: the machine's IPNS
+  // name.
+  repeated string domains = 6;
 }
 
 enum PublicKeyType {
@@ -397,9 +446,10 @@ message IssueCertificateRequest {
   CertificateTemplate template = 3;
   bytes parent_certificate_der = 4;
   bytes subject_public_key_der = 5;
-  // The PKCS #10 request of IssueMeshCA, signed with the key in
-  // subject_public_key_der. It only proves that its sender has that key. The
-  // profile sovereignite-mesh-ca-v1 needs it, and every other profile refuses it.
+  // The PKCS #10 request of IssueMeshCA or IssueDeviceCertificate, signed with the
+  // key in subject_public_key_der. It only proves that its sender has that key.
+  // The profiles sovereignite-mesh-ca-v1 and device-client need it, and every
+  // other profile refuses it.
   bytes certificate_request_der = 6;
 }
 
@@ -424,6 +474,17 @@ message SignHandshakeRequest {
 
 message SignHandshakeResponse {
   // In the encoding of TLS: ASN.1 DER for an ECDSA key.
+  bytes signature = 1;
+}
+
+message SignWithPrefixRequest {
+  // The data to sign, which starts with one of the prefixes of SignWithPrefix.
+  bytes data = 1;
+}
+
+message SignWithPrefixResponse {
+  // As libp2p signs with an ECDSA key: ASN.1 DER over the SHA-256 hash of the
+  // data.
   bytes signature = 1;
 }
 
@@ -572,6 +633,17 @@ message IssueMeshCARequest {
 
 message IssueMeshCAResponse {
   // The mesh CA's certificate, then that of the device root CA.
+  repeated bytes certificate_chain_der = 1;
+}
+
+message IssueDeviceCertificateRequest {
+  // A PKCS #10 request, signed with the device's key. Only the key is taken from
+  // it.
+  bytes certificate_request_der = 1;
+}
+
+message IssueDeviceCertificateResponse {
+  // The device's client certificate, then that of the issuing CA.
   repeated bytes certificate_chain_der = 1;
 }
 

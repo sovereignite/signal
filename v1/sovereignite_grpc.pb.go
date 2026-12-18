@@ -27,6 +27,7 @@ const (
 	Setup_GetStatus_FullMethodName   = "/sovereignite.v1.Setup/GetStatus"
 	Setup_WatchStatus_FullMethodName = "/sovereignite.v1.Setup/WatchStatus"
 	Setup_SetUp_FullMethodName       = "/sovereignite.v1.Setup/SetUp"
+	Setup_GetProfile_FullMethodName  = "/sovereignite.v1.Setup/GetProfile"
 )
 
 // SetupClient is the client API for Setup service.
@@ -49,6 +50,11 @@ type SetupClient interface {
 	// them in the keychain. It returns when the application is the owner. If the
 	// call ends before, the same application calls again and gets the same PINs.
 	SetUp(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*SetUpResponse, error)
+	// GetProfile returns what a device needs to reach the machine's cluster over
+	// libp2p, with a client certificate for a key that the device made. Only the
+	// owner may call it: before SetUp it fails with FAILED_PRECONDITION. A device
+	// renews its certificate with the same call and the same key.
+	GetProfile(ctx context.Context, in *GetProfileRequest, opts ...grpc.CallOption) (*DeviceProfile, error)
 }
 
 type setupClient struct {
@@ -98,6 +104,16 @@ func (c *setupClient) SetUp(ctx context.Context, in *emptypb.Empty, opts ...grpc
 	return out, nil
 }
 
+func (c *setupClient) GetProfile(ctx context.Context, in *GetProfileRequest, opts ...grpc.CallOption) (*DeviceProfile, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeviceProfile)
+	err := c.cc.Invoke(ctx, Setup_GetProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SetupServer is the server API for Setup service.
 // All implementations must embed UnimplementedSetupServer
 // for forward compatibility.
@@ -118,6 +134,11 @@ type SetupServer interface {
 	// them in the keychain. It returns when the application is the owner. If the
 	// call ends before, the same application calls again and gets the same PINs.
 	SetUp(context.Context, *emptypb.Empty) (*SetUpResponse, error)
+	// GetProfile returns what a device needs to reach the machine's cluster over
+	// libp2p, with a client certificate for a key that the device made. Only the
+	// owner may call it: before SetUp it fails with FAILED_PRECONDITION. A device
+	// renews its certificate with the same call and the same key.
+	GetProfile(context.Context, *GetProfileRequest) (*DeviceProfile, error)
 	mustEmbedUnimplementedSetupServer()
 }
 
@@ -136,6 +157,9 @@ func (UnimplementedSetupServer) WatchStatus(*emptypb.Empty, grpc.ServerStreaming
 }
 func (UnimplementedSetupServer) SetUp(context.Context, *emptypb.Empty) (*SetUpResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetUp not implemented")
+}
+func (UnimplementedSetupServer) GetProfile(context.Context, *GetProfileRequest) (*DeviceProfile, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetProfile not implemented")
 }
 func (UnimplementedSetupServer) mustEmbedUnimplementedSetupServer() {}
 func (UnimplementedSetupServer) testEmbeddedByValue()               {}
@@ -205,6 +229,24 @@ func _Setup_SetUp_Handler(srv interface{}, ctx context.Context, dec func(interfa
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Setup_GetProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SetupServer).GetProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Setup_GetProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SetupServer).GetProfile(ctx, req.(*GetProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Setup_ServiceDesc is the grpc.ServiceDesc for Setup service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -219,6 +261,10 @@ var Setup_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetUp",
 			Handler:    _Setup_SetUp_Handler,
+		},
+		{
+			MethodName: "GetProfile",
+			Handler:    _Setup_GetProfile_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{
@@ -635,6 +681,7 @@ const (
 	Keys_IssueCertificate_FullMethodName   = "/sovereignite.v1.Keys/IssueCertificate"
 	Keys_GetPortCertificate_FullMethodName = "/sovereignite.v1.Keys/GetPortCertificate"
 	Keys_SignHandshake_FullMethodName      = "/sovereignite.v1.Keys/SignHandshake"
+	Keys_SignWithPrefix_FullMethodName     = "/sovereignite.v1.Keys/SignWithPrefix"
 )
 
 // KeysClient is the client API for Keys service.
@@ -659,6 +706,19 @@ type KeysClient interface {
 	// service puts the fixed text for servers in front of the hash itself, so that
 	// the signature is good for nothing else.
 	SignHandshake(ctx context.Context, in *SignHandshakeRequest, opts ...grpc.CallOption) (*SignHandshakeResponse, error)
+	// SignWithPrefix signs data with the machine's identity key, only if the data
+	// starts with one of these prefixes, so that the signature is good for nothing
+	// else:
+	//
+	//	noise-libp2p-static-key:  libp2p's Noise handshake
+	//	libp2p-tls-handshake:     libp2p's TLS handshake
+	//	ipns-signature:           an IPNS record
+	//
+	// Other data fails with INVALID_ARGUMENT. The cluster's IPFS node, whose libp2p
+	// identity is the identity key, calls it on armory's cluster socket
+	// /run/sovereignite/cluster/armory.sock over mutual TLS with its mesh
+	// certificate, as workloads call ensign's.
+	SignWithPrefix(ctx context.Context, in *SignWithPrefixRequest, opts ...grpc.CallOption) (*SignWithPrefixResponse, error)
 }
 
 type keysClient struct {
@@ -719,6 +779,16 @@ func (c *keysClient) SignHandshake(ctx context.Context, in *SignHandshakeRequest
 	return out, nil
 }
 
+func (c *keysClient) SignWithPrefix(ctx context.Context, in *SignWithPrefixRequest, opts ...grpc.CallOption) (*SignWithPrefixResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SignWithPrefixResponse)
+	err := c.cc.Invoke(ctx, Keys_SignWithPrefix_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // KeysServer is the server API for Keys service.
 // All implementations must embed UnimplementedKeysServer
 // for forward compatibility.
@@ -741,6 +811,19 @@ type KeysServer interface {
 	// service puts the fixed text for servers in front of the hash itself, so that
 	// the signature is good for nothing else.
 	SignHandshake(context.Context, *SignHandshakeRequest) (*SignHandshakeResponse, error)
+	// SignWithPrefix signs data with the machine's identity key, only if the data
+	// starts with one of these prefixes, so that the signature is good for nothing
+	// else:
+	//
+	//	noise-libp2p-static-key:  libp2p's Noise handshake
+	//	libp2p-tls-handshake:     libp2p's TLS handshake
+	//	ipns-signature:           an IPNS record
+	//
+	// Other data fails with INVALID_ARGUMENT. The cluster's IPFS node, whose libp2p
+	// identity is the identity key, calls it on armory's cluster socket
+	// /run/sovereignite/cluster/armory.sock over mutual TLS with its mesh
+	// certificate, as workloads call ensign's.
+	SignWithPrefix(context.Context, *SignWithPrefixRequest) (*SignWithPrefixResponse, error)
 	mustEmbedUnimplementedKeysServer()
 }
 
@@ -765,6 +848,9 @@ func (UnimplementedKeysServer) GetPortCertificate(context.Context, *emptypb.Empt
 }
 func (UnimplementedKeysServer) SignHandshake(context.Context, *SignHandshakeRequest) (*SignHandshakeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SignHandshake not implemented")
+}
+func (UnimplementedKeysServer) SignWithPrefix(context.Context, *SignWithPrefixRequest) (*SignWithPrefixResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SignWithPrefix not implemented")
 }
 func (UnimplementedKeysServer) mustEmbedUnimplementedKeysServer() {}
 func (UnimplementedKeysServer) testEmbeddedByValue()              {}
@@ -877,6 +963,24 @@ func _Keys_SignHandshake_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Keys_SignWithPrefix_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignWithPrefixRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KeysServer).SignWithPrefix(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Keys_SignWithPrefix_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KeysServer).SignWithPrefix(ctx, req.(*SignWithPrefixRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Keys_ServiceDesc is the grpc.ServiceDesc for Keys service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -903,6 +1007,10 @@ var Keys_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SignHandshake",
 			Handler:    _Keys_SignHandshake_Handler,
+		},
+		{
+			MethodName: "SignWithPrefix",
+			Handler:    _Keys_SignWithPrefix_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -1378,14 +1486,15 @@ var Discovery_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	Trust_CreateDeviceCA_FullMethodName        = "/sovereignite.v1.Trust/CreateDeviceCA"
-	Trust_GetOwner_FullMethodName              = "/sovereignite.v1.Trust/GetOwner"
-	Trust_GetMachineCertificate_FullMethodName = "/sovereignite.v1.Trust/GetMachineCertificate"
-	Trust_IssueMeshCA_FullMethodName           = "/sovereignite.v1.Trust/IssueMeshCA"
-	Trust_AdoptDevice_FullMethodName           = "/sovereignite.v1.Trust/AdoptDevice"
-	Trust_GetTrustRelationships_FullMethodName = "/sovereignite.v1.Trust/GetTrustRelationships"
-	Trust_RevokeTrust_FullMethodName           = "/sovereignite.v1.Trust/RevokeTrust"
-	Trust_Federate_FullMethodName              = "/sovereignite.v1.Trust/Federate"
+	Trust_CreateDeviceCA_FullMethodName         = "/sovereignite.v1.Trust/CreateDeviceCA"
+	Trust_GetOwner_FullMethodName               = "/sovereignite.v1.Trust/GetOwner"
+	Trust_GetMachineCertificate_FullMethodName  = "/sovereignite.v1.Trust/GetMachineCertificate"
+	Trust_IssueMeshCA_FullMethodName            = "/sovereignite.v1.Trust/IssueMeshCA"
+	Trust_IssueDeviceCertificate_FullMethodName = "/sovereignite.v1.Trust/IssueDeviceCertificate"
+	Trust_AdoptDevice_FullMethodName            = "/sovereignite.v1.Trust/AdoptDevice"
+	Trust_GetTrustRelationships_FullMethodName  = "/sovereignite.v1.Trust/GetTrustRelationships"
+	Trust_RevokeTrust_FullMethodName            = "/sovereignite.v1.Trust/RevokeTrust"
+	Trust_Federate_FullMethodName               = "/sovereignite.v1.Trust/Federate"
 )
 
 // TrustClient is the client API for Trust service.
@@ -1405,6 +1514,10 @@ type TrustClient interface {
 	// mesh CA's private key is made in the cluster and stays there. The same key gets
 	// the same certificate until that is due for renewal.
 	IssueMeshCA(ctx context.Context, in *IssueMeshCARequest, opts ...grpc.CallOption) (*IssueMeshCAResponse, error)
+	// IssueDeviceCertificate signs a client certificate, good for 24 hours, for the
+	// key of a device, with armory's issuing CA and its device-client profile.
+	// sovereignite-setup calls it for GetProfile.
+	IssueDeviceCertificate(ctx context.Context, in *IssueDeviceCertificateRequest, opts ...grpc.CallOption) (*IssueDeviceCertificateResponse, error)
 	// AdoptDevice is for the application. It makes the caller the owner of a machine
 	// that has none. Afterwards the owner gets the same answer again, and everybody
 	// else is refused.
@@ -1456,6 +1569,16 @@ func (c *trustClient) IssueMeshCA(ctx context.Context, in *IssueMeshCARequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(IssueMeshCAResponse)
 	err := c.cc.Invoke(ctx, Trust_IssueMeshCA_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *trustClient) IssueDeviceCertificate(ctx context.Context, in *IssueDeviceCertificateRequest, opts ...grpc.CallOption) (*IssueDeviceCertificateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IssueDeviceCertificateResponse)
+	err := c.cc.Invoke(ctx, Trust_IssueDeviceCertificate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1519,6 +1642,10 @@ type TrustServer interface {
 	// mesh CA's private key is made in the cluster and stays there. The same key gets
 	// the same certificate until that is due for renewal.
 	IssueMeshCA(context.Context, *IssueMeshCARequest) (*IssueMeshCAResponse, error)
+	// IssueDeviceCertificate signs a client certificate, good for 24 hours, for the
+	// key of a device, with armory's issuing CA and its device-client profile.
+	// sovereignite-setup calls it for GetProfile.
+	IssueDeviceCertificate(context.Context, *IssueDeviceCertificateRequest) (*IssueDeviceCertificateResponse, error)
 	// AdoptDevice is for the application. It makes the caller the owner of a machine
 	// that has none. Afterwards the owner gets the same answer again, and everybody
 	// else is refused.
@@ -1547,6 +1674,9 @@ func (UnimplementedTrustServer) GetMachineCertificate(context.Context, *emptypb.
 }
 func (UnimplementedTrustServer) IssueMeshCA(context.Context, *IssueMeshCARequest) (*IssueMeshCAResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method IssueMeshCA not implemented")
+}
+func (UnimplementedTrustServer) IssueDeviceCertificate(context.Context, *IssueDeviceCertificateRequest) (*IssueDeviceCertificateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method IssueDeviceCertificate not implemented")
 }
 func (UnimplementedTrustServer) AdoptDevice(context.Context, *AdoptDeviceRequest) (*AdoptDeviceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdoptDevice not implemented")
@@ -1653,6 +1783,24 @@ func _Trust_IssueMeshCA_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Trust_IssueDeviceCertificate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssueDeviceCertificateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TrustServer).IssueDeviceCertificate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trust_IssueDeviceCertificate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TrustServer).IssueDeviceCertificate(ctx, req.(*IssueDeviceCertificateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Trust_AdoptDevice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AdoptDeviceRequest)
 	if err := dec(in); err != nil {
@@ -1747,6 +1895,10 @@ var Trust_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "IssueMeshCA",
 			Handler:    _Trust_IssueMeshCA_Handler,
+		},
+		{
+			MethodName: "IssueDeviceCertificate",
+			Handler:    _Trust_IssueDeviceCertificate_Handler,
 		},
 		{
 			MethodName: "AdoptDevice",
