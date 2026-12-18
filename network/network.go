@@ -32,8 +32,8 @@ import (
 // keys, and how long a call waits for the machine's owner.
 const waitLimit = 10 * time.Second
 
-// Config says what a port answers, with which key, and to whom. Listen and Local
-// are for tests, Service is only for OpenPort, and every other field is needed.
+// Config says what a port answers, with which key, and to whom. Listen is for
+// tests, Service is only for OpenPort, and every other field is needed.
 type Config struct {
 	// Service is the name of the service, as in socket.Path. It is empty for a port
 	// that Open opens.
@@ -55,10 +55,6 @@ type Config struct {
 	// Listen opens the port. Without it, the kernel picks one for all of the
 	// machine's addresses.
 	Listen func() (net.Listener, error)
-	// Local says whether a caller is on the machine's local network, which matters
-	// while it has no owner. own is the machine's address of the connection. Without
-	// it, the local network is the one of the machine's wired network card.
-	Local func(own, caller net.Addr) (bool, error)
 }
 
 // Owner asks admiralty for the machine's owner, for Config.Owner.
@@ -99,9 +95,6 @@ func NewPort(config Config) (*Port, error) {
 	if config.Listen == nil {
 		// One IPv6 socket that also takes IPv4 connections.
 		config.Listen = func() (net.Listener, error) { return net.Listen("tcp", ":0") }
-	}
-	if config.Local == nil {
-		config.Local = fromWiredNetwork
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Port{config: config, ctx: ctx, cancel: cancel, limit: waitLimit}, nil
@@ -266,8 +259,7 @@ func Application(ctx context.Context) (string, error) {
 }
 
 // checkCaller refuses everybody but the owner with PermissionDenied. Without an owner
-// it refuses callers from outside the machine's wired local network with
-// Unauthenticated, so that the application can tell the two apart by the code.
+// it lets every caller in.
 func (p *Port) checkCaller(ctx context.Context) error {
 	name, err := Application(ctx)
 	if err != nil {
@@ -277,23 +269,8 @@ func (p *Port) checkCaller(ctx context.Context) error {
 	if err != nil {
 		return status.Errorf(codes.Unavailable, "who the owner is could not be found out: %v", err)
 	}
-	if owner != "" {
-		if name != owner {
-			return status.Error(codes.PermissionDenied, "this machine has another owner")
-		}
-		return nil
-	}
-	// Application has found the caller.
-	caller, _ := peer.FromContext(ctx)
-	local, err := p.config.Local(caller.LocalAddr, caller.Addr)
-	if err != nil {
-		return status.Errorf(codes.Unavailable, "read the machine's networks: %v", err)
-	}
-	if !local {
-		return status.Error(
-			codes.Unauthenticated,
-			"this machine has no owner yet and only answers on its wired network",
-		)
+	if owner != "" && name != owner {
+		return status.Error(codes.PermissionDenied, "this machine has another owner")
 	}
 	return nil
 }

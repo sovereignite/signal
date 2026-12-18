@@ -19,12 +19,7 @@ the top of `v1/sovereignite.proto` says who may call and how both sides prove th
 keys. The systemd unit has to allow the port:
 
     SocketBindAllow=ipv6:tcp
-    RestrictAddressFamilies=AF_UNIX AF_INET6 AF_NETLINK
-
-Without an owner, the machine answers only callers on the network of its wired
-network card. `AF_NETLINK` is for the list of the interfaces, and `/sys/class/net`
-says which of them are wired network cards: a device without `wireless` or
-`phy80211`.
+    RestrictAddressFamilies=AF_UNIX AF_INET6
 
 `network/networktest` opens the port on 127.0.0.1 for the tests of the services.
 

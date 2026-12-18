@@ -158,7 +158,6 @@ func newMachine(t *testing.T, change func(*machine)) *machine {
 			return m.owner, m.ownerErr
 		},
 		Listen: func() (net.Listener, error) { return net.Listen("tcp", "127.0.0.1:0") },
-		Local:  func(net.Addr, net.Addr) (bool, error) { return true, nil },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -328,51 +327,6 @@ func TestACallDoesNotWaitForTheOwnerForever(t *testing.T) {
 	}
 	if m.adoptions.Load() != 0 {
 		t.Error("the call reached the service")
-	}
-}
-
-func TestWithoutAnOwnerOnlyTheLocalNetworkMayCall(t *testing.T) {
-	var localErr error
-	m := newMachine(t, func(m *machine) {
-		m.config.Local = func(own, caller net.Addr) (bool, error) {
-			if own.String() != m.listener.Addr().String() || caller.String() == own.String() {
-				t.Errorf("a connection from %v to %v, want one to %v", caller, own, m.listener.Addr())
-			}
-			return false, localErr
-		}
-	})
-	key := newKey(t)
-	client := m.dialAs(t, key)
-	if err := adopt(t, client); status.Code(err) != codes.Unauthenticated {
-		t.Errorf("AdoptDevice() from another network = %v, want Unauthenticated", err)
-	}
-	localErr = errors.New("no networks")
-	if err := adopt(t, client); status.Code(err) != codes.Unavailable {
-		t.Errorf("AdoptDevice() without the list of networks = %v, want Unavailable", err)
-	}
-	if m.adoptions.Load() != 0 {
-		t.Error("a refused call reached the service")
-	}
-	m.setOwner(nameOf(t, key), nil)
-	if err := adopt(t, client); err != nil {
-		t.Errorf("the owner's call from another network: %v", err)
-	}
-}
-
-// The loopback interface has no device, so nobody may call there.
-func TestTheLocalNetworkIsAPhysicalOne(t *testing.T) {
-	m := newMachine(t, func(m *machine) {
-		config := m.config
-		config.Local = nil
-		port, err := NewPort(config)
-		if err != nil {
-			t.Fatal(err)
-		}
-		m.Port = port
-	})
-	t.Cleanup(m.Close)
-	if err := adopt(t, m.dialAs(t, newKey(t))); status.Code(err) != codes.Unauthenticated {
-		t.Errorf("AdoptDevice() over the loopback interface = %v, want Unauthenticated", err)
 	}
 }
 
