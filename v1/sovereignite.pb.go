@@ -37,8 +37,6 @@ const (
 	SetupState_SETUP_STATE_SETTING_UP SetupState = 2
 	// Every step of the machine and its cluster is done.
 	SetupState_SETUP_STATE_READY SetupState = 3
-	// A step failed. The machine tries it again by itself.
-	SetupState_SETUP_STATE_PROBLEM SetupState = 4
 )
 
 // Enum value maps for SetupState.
@@ -48,14 +46,12 @@ var (
 		1: "SETUP_STATE_NOT_SET_UP",
 		2: "SETUP_STATE_SETTING_UP",
 		3: "SETUP_STATE_READY",
-		4: "SETUP_STATE_PROBLEM",
 	}
 	SetupState_value = map[string]int32{
 		"SETUP_STATE_UNSPECIFIED": 0,
 		"SETUP_STATE_NOT_SET_UP":  1,
 		"SETUP_STATE_SETTING_UP":  2,
 		"SETUP_STATE_READY":       3,
-		"SETUP_STATE_PROBLEM":     4,
 	}
 )
 
@@ -680,7 +676,7 @@ type SetupStatus struct {
 	// The machine's name, which it has from its first boot.
 	IpnsName string     `protobuf:"bytes,1,opt,name=ipns_name,json=ipnsName,proto3" json:"ipns_name,omitempty"`
 	State    SetupState `protobuf:"varint,6,opt,name=state,proto3,enum=sovereignite.v1.SetupState" json:"state,omitempty"`
-	// What went wrong, only in SETUP_STATE_PROBLEM.
+	// Always empty.
 	Problem       string `protobuf:"bytes,7,opt,name=problem,proto3" json:"problem,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5655,14 +5651,13 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\vsample_rate\x18\x01 \x01(\rR\n" +
 	"sampleRate\x12\x1a\n" +
 	"\bchannels\x18\x02 \x01(\rR\bchannels\x12\x18\n" +
-	"\asamples\x18\x03 \x01(\fR\asamples*\x91\x01\n" +
+	"\asamples\x18\x03 \x01(\fR\asamples*\x93\x01\n" +
 	"\n" +
 	"SetupState\x12\x1b\n" +
 	"\x17SETUP_STATE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SETUP_STATE_NOT_SET_UP\x10\x01\x12\x1a\n" +
 	"\x16SETUP_STATE_SETTING_UP\x10\x02\x12\x15\n" +
-	"\x11SETUP_STATE_READY\x10\x03\x12\x17\n" +
-	"\x13SETUP_STATE_PROBLEM\x10\x04*\xa0\x01\n" +
+	"\x11SETUP_STATE_READY\x10\x03\"\x04\b\x04\x10\x04*\x13SETUP_STATE_PROBLEM*\xa0\x01\n" +
 	"\rPublicKeyType\x12\x1f\n" +
 	"\x1bPUBLIC_KEY_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13PUBLIC_KEY_TYPE_RSA\x10\x01\x12\x1b\n" +

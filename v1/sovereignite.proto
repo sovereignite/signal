@@ -265,7 +265,7 @@ message SetupStatus {
   // The machine's name, which it has from its first boot.
   string ipns_name = 1;
   SetupState state = 6;
-  // What went wrong, only in SETUP_STATE_PROBLEM.
+  // Always empty.
   string problem = 7;
 }
 
@@ -277,8 +277,9 @@ enum SetupState {
   SETUP_STATE_SETTING_UP = 2;
   // Every step of the machine and its cluster is done.
   SETUP_STATE_READY = 3;
-  // A step failed. The machine tries it again by itself.
-  SETUP_STATE_PROBLEM = 4;
+
+  reserved 4;
+  reserved "SETUP_STATE_PROBLEM";
 }
 
 message SetUpResponse {
