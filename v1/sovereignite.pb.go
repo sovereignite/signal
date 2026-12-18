@@ -839,9 +839,8 @@ func (x *GetProfileRequest) GetCertificateRequestDer() []byte {
 }
 
 // DeviceProfile is what a device needs to reach the services of the machine's
-// cluster. The device dials the machine by its peer ID over libp2p, opens a stream
-// with gateway_protocol, which the cluster's IPFS node forwards to
-// istio-ingressgateway.istio-system:443, and shows the certificate there.
+// cluster. The device finds the machine through its IPNS record and connects to the
+// cluster's gateway with mutual TLS, where it shows the certificate.
 type DeviceProfile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The device's client certificate, good for 24 hours, then that of the issuing
@@ -851,8 +850,6 @@ type DeviceProfile struct {
 	RootCaDer []byte `protobuf:"bytes,2,opt,name=root_ca_der,json=rootCaDer,proto3" json:"root_ca_der,omitempty"`
 	// The machine's peer ID, made from its identity key.
 	PeerId string `protobuf:"bytes,3,opt,name=peer_id,json=peerId,proto3" json:"peer_id,omitempty"`
-	// The libp2p protocol ID of the gateway: /sovereignite/gateway/1.
-	GatewayProtocol string `protobuf:"bytes,4,opt,name=gateway_protocol,json=gatewayProtocol,proto3" json:"gateway_protocol,omitempty"`
 	// The path of DNS over HTTPS on the gateway.
 	DohPath string `protobuf:"bytes,5,opt,name=doh_path,json=dohPath,proto3" json:"doh_path,omitempty"`
 	// The domains that the device sends through the gateway: the machine's IPNS
@@ -909,13 +906,6 @@ func (x *DeviceProfile) GetRootCaDer() []byte {
 func (x *DeviceProfile) GetPeerId() string {
 	if x != nil {
 		return x.PeerId
-	}
-	return ""
-}
-
-func (x *DeviceProfile) GetGatewayProtocol() string {
-	if x != nil {
-		return x.GatewayProtocol
 	}
 	return ""
 }
@@ -5358,14 +5348,13 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x03pin\x18\x01 \x01(\tR\x03pin\x12\x15\n" +
 	"\x06so_pin\x18\x02 \x01(\tR\x05soPin\"K\n" +
 	"\x11GetProfileRequest\x126\n" +
-	"\x17certificate_request_der\x18\x01 \x01(\fR\x15certificateRequestDer\"\xdc\x01\n" +
+	"\x17certificate_request_der\x18\x01 \x01(\fR\x15certificateRequestDer\"\xc9\x01\n" +
 	"\rDeviceProfile\x122\n" +
 	"\x15certificate_chain_der\x18\x01 \x03(\fR\x13certificateChainDer\x12\x1e\n" +
 	"\vroot_ca_der\x18\x02 \x01(\fR\trootCaDer\x12\x17\n" +
-	"\apeer_id\x18\x03 \x01(\tR\x06peerId\x12)\n" +
-	"\x10gateway_protocol\x18\x04 \x01(\tR\x0fgatewayProtocol\x12\x19\n" +
+	"\apeer_id\x18\x03 \x01(\tR\x06peerId\x12\x19\n" +
 	"\bdoh_path\x18\x05 \x01(\tR\adohPath\x12\x18\n" +
-	"\adomains\x18\x06 \x03(\tR\adomains\"\x8a\x01\n" +
+	"\adomains\x18\x06 \x03(\tR\adomainsJ\x04\b\x04\x10\x05R\x10gateway_protocol\"\x8a\x01\n" +
 	"\tPublicKey\x122\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x1e.sovereignite.v1.PublicKeyTypeR\x04type\x12*\n" +
 	"\x11public_raw_base64\x18\x02 \x01(\tR\x0fpublicRawBase64\x12\x1d\n" +

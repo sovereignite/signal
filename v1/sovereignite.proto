@@ -73,10 +73,10 @@ service Setup {
   // them in the keychain. It returns when the application is the owner. If the
   // call ends before, the same application calls again and gets the same PINs.
   rpc SetUp(google.protobuf.Empty) returns (SetUpResponse);
-  // GetProfile returns what a device needs to reach the machine's cluster over
-  // libp2p, with a client certificate for a key that the device made. Only the
-  // owner may call it: before SetUp it fails with FAILED_PRECONDITION. A device
-  // renews its certificate with the same call and the same key.
+  // GetProfile returns what a device needs to reach the machine's cluster, with a
+  // client certificate for a key that the device made. Only the owner may call it:
+  // before SetUp it fails with FAILED_PRECONDITION. A device renews its
+  // certificate with the same call and the same key.
   rpc GetProfile(GetProfileRequest) returns (DeviceProfile);
 }
 
@@ -296,10 +296,12 @@ message GetProfileRequest {
 }
 
 // DeviceProfile is what a device needs to reach the services of the machine's
-// cluster. The device dials the machine by its peer ID over libp2p, opens a stream
-// with gateway_protocol, which the cluster's IPFS node forwards to
-// istio-ingressgateway.istio-system:443, and shows the certificate there.
+// cluster. The device finds the machine through its IPNS record and connects to the
+// cluster's gateway with mutual TLS, where it shows the certificate.
 message DeviceProfile {
+  reserved 4;
+  reserved "gateway_protocol";
+
   // The device's client certificate, good for 24 hours, then that of the issuing
   // CA.
   repeated bytes certificate_chain_der = 1;
@@ -307,8 +309,6 @@ message DeviceProfile {
   bytes root_ca_der = 2;
   // The machine's peer ID, made from its identity key.
   string peer_id = 3;
-  // The libp2p protocol ID of the gateway: /sovereignite/gateway/1.
-  string gateway_protocol = 4;
   // The path of DNS over HTTPS on the gateway.
   string doh_path = 5;
   // The domains that the device sends through the gateway: the machine's IPNS

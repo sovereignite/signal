@@ -50,10 +50,10 @@ type SetupClient interface {
 	// them in the keychain. It returns when the application is the owner. If the
 	// call ends before, the same application calls again and gets the same PINs.
 	SetUp(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*SetUpResponse, error)
-	// GetProfile returns what a device needs to reach the machine's cluster over
-	// libp2p, with a client certificate for a key that the device made. Only the
-	// owner may call it: before SetUp it fails with FAILED_PRECONDITION. A device
-	// renews its certificate with the same call and the same key.
+	// GetProfile returns what a device needs to reach the machine's cluster, with a
+	// client certificate for a key that the device made. Only the owner may call it:
+	// before SetUp it fails with FAILED_PRECONDITION. A device renews its
+	// certificate with the same call and the same key.
 	GetProfile(ctx context.Context, in *GetProfileRequest, opts ...grpc.CallOption) (*DeviceProfile, error)
 }
 
@@ -134,10 +134,10 @@ type SetupServer interface {
 	// them in the keychain. It returns when the application is the owner. If the
 	// call ends before, the same application calls again and gets the same PINs.
 	SetUp(context.Context, *emptypb.Empty) (*SetUpResponse, error)
-	// GetProfile returns what a device needs to reach the machine's cluster over
-	// libp2p, with a client certificate for a key that the device made. Only the
-	// owner may call it: before SetUp it fails with FAILED_PRECONDITION. A device
-	// renews its certificate with the same call and the same key.
+	// GetProfile returns what a device needs to reach the machine's cluster, with a
+	// client certificate for a key that the device made. Only the owner may call it:
+	// before SetUp it fails with FAILED_PRECONDITION. A device renews its
+	// certificate with the same call and the same key.
 	GetProfile(context.Context, *GetProfileRequest) (*DeviceProfile, error)
 	mustEmbedUnimplementedSetupServer()
 }
