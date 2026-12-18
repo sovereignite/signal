@@ -33,11 +33,17 @@ import (
 const waitLimit = 10 * time.Second
 
 // Config says what a port answers, with which key, and to whom. Listen is for
-// tests, Service is only for OpenPort, and every other field is needed.
+// tests, Service is only for OpenPort, Setup is only for sovereignite-setup's
+// port, and every other field is needed.
 type Config struct {
 	// Service is the name of the service, as in socket.Path. It is empty for a port
 	// that Open opens.
 	Service string
+	// Setup marks the port of sovereignite-setup, which answers every application
+	// while the machine has no owner, because SetUp asks the person at the machine
+	// to confirm the application. Every other port refuses while the machine has
+	// no owner.
+	Setup bool
 	// Register registers the service's calls, as for socket.Serve.
 	Register func(*grpc.Server)
 	// Calls are the full names of the calls that the application may make, for
@@ -259,7 +265,8 @@ func Application(ctx context.Context) (string, error) {
 }
 
 // checkCaller refuses everybody but the owner with PermissionDenied. Without an owner
-// it lets every caller in.
+// the setup port lets every caller in, and every other port refuses with
+// FailedPrecondition.
 func (p *Port) checkCaller(ctx context.Context) error {
 	name, err := Application(ctx)
 	if err != nil {
@@ -269,7 +276,10 @@ func (p *Port) checkCaller(ctx context.Context) error {
 	if err != nil {
 		return status.Errorf(codes.Unavailable, "who the owner is could not be found out: %v", err)
 	}
-	if owner != "" && name != owner {
+	switch {
+	case owner == "" && !p.config.Setup:
+		return status.Error(codes.FailedPrecondition, "this machine has no owner yet: set it up first")
+	case owner != "" && name != owner:
 		return status.Error(codes.PermissionDenied, "this machine has another owner")
 	}
 	return nil

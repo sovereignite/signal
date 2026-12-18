@@ -33,7 +33,9 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 // While the machine has no owner, any application may call, on any of the
 // machine's networks. SetUp makes the application that calls the owner.
 // Afterwards only the owner's key may, and every other call fails with
-// PERMISSION_DENIED.
+// PERMISSION_DENIED. The TCP ports of the machine's other services refuse every
+// call with FAILED_PRECONDITION until the machine has an owner, and then answer
+// only the owner's key too.
 //
 // The machine makes its identity key on its first boot. The machine shows two
 // certificates: first one of a key that is only in memory, which the identity key

@@ -146,6 +146,7 @@ func newMachine(t *testing.T, change func(*machine)) *machine {
 	certificate := application(t, m.key)
 	port, err := NewPort(Config{
 		Service:  "admiralty",
+		Setup:    true,
 		Register: func(server *grpc.Server) { pb.RegisterTrustServer(server, m.trust) },
 		Calls:    []string{pb.Trust_AdoptDevice_FullMethodName},
 		Certificate: MachineCertificate(
@@ -291,6 +292,27 @@ func TestAfterAdoptionOnlyTheOwnerMayCall(t *testing.T) {
 	}
 	if m.adoptions.Load() != before {
 		t.Error("a refused call reached the service")
+	}
+}
+
+// Without an owner only the setup port answers. Afterwards every port answers the
+// owner.
+func TestWithoutAnOwnerOnlyTheSetupPortAnswers(t *testing.T) {
+	m := newMachine(t, func(m *machine) { m.config.Setup = false })
+	key := newKey(t)
+	client := m.dialAs(t, key)
+	if err := adopt(t, client); status.Code(err) != codes.FailedPrecondition {
+		t.Errorf("AdoptDevice() without an owner = %v, want FailedPrecondition", err)
+	}
+	if m.adoptions.Load() != 0 {
+		t.Error("a refused call reached the service")
+	}
+	m.setOwner(nameOf(t, key), nil)
+	if err := adopt(t, client); err != nil {
+		t.Errorf("the owner's call: %v", err)
+	}
+	if err := adopt(t, m.dialAs(t, newKey(t))); status.Code(err) != codes.PermissionDenied {
+		t.Errorf("a call of somebody else = %v, want PermissionDenied", err)
 	}
 }
 

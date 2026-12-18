@@ -14,7 +14,9 @@ to `/run/sovereignite/<service>.sock`, which makes systemd start that service.
 application. sovereignite-setup uses it. `NewPort` takes the calls that the
 application may make, the certificate of the port, which `PortCertificate` gets from
 armory, and a function that returns the machine's owner. `Open` opens the port, and
-`Application` returns the name of the application that makes a call. The comment at
+`Application` returns the name of the application that makes a call. Only the port
+with `Setup`, sovereignite-setup's, answers while the machine has no owner; every
+other port refuses until then. The comment at
 the top of `v1/sovereignite.proto` says who may call and how both sides prove their
 keys. The systemd unit has to allow the port:
 
