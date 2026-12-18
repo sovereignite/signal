@@ -34,7 +34,11 @@ option go_package = "github.com/sovereignite/signal/v1;sovereignitev1";
 // network may call: the network of the wired network card on which the call came in,
 // not Wi-Fi, a VLAN, a bridge, a tunnel or a network of the cluster. SetUp makes the
 // application that calls the owner. Afterwards only the owner's key may, from
-// everywhere.
+// everywhere. A refused call fails with
+//
+//   UNAUTHENTICATED    if the machine has no owner and the call did not come in
+//                      on its wired network.
+//   PERMISSION_DENIED  if the machine has another owner.
 //
 // The machine makes its identity key on its first boot. The machine shows two
 // certificates: first one of a key that is only in memory, which the identity key

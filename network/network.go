@@ -265,8 +265,9 @@ func Application(ctx context.Context) (string, error) {
 	return name, nil
 }
 
-// checkCaller refuses everybody but the owner. Without an owner it refuses callers
-// from outside the machine's wired local network.
+// checkCaller refuses everybody but the owner with PermissionDenied. Without an owner
+// it refuses callers from outside the machine's wired local network with
+// Unauthenticated, so that the application can tell the two apart by the code.
 func (p *Port) checkCaller(ctx context.Context) error {
 	name, err := Application(ctx)
 	if err != nil {
@@ -290,7 +291,7 @@ func (p *Port) checkCaller(ctx context.Context) error {
 	}
 	if !local {
 		return status.Error(
-			codes.PermissionDenied,
+			codes.Unauthenticated,
 			"this machine has no owner yet and only answers on its wired network",
 		)
 	}

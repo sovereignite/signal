@@ -343,8 +343,8 @@ func TestWithoutAnOwnerOnlyTheLocalNetworkMayCall(t *testing.T) {
 	})
 	key := newKey(t)
 	client := m.dialAs(t, key)
-	if err := adopt(t, client); status.Code(err) != codes.PermissionDenied {
-		t.Errorf("AdoptDevice() from another network = %v, want PermissionDenied", err)
+	if err := adopt(t, client); status.Code(err) != codes.Unauthenticated {
+		t.Errorf("AdoptDevice() from another network = %v, want Unauthenticated", err)
 	}
 	localErr = errors.New("no networks")
 	if err := adopt(t, client); status.Code(err) != codes.Unavailable {
@@ -371,8 +371,8 @@ func TestTheLocalNetworkIsAPhysicalOne(t *testing.T) {
 		m.Port = port
 	})
 	t.Cleanup(m.Close)
-	if err := adopt(t, m.dialAs(t, newKey(t))); status.Code(err) != codes.PermissionDenied {
-		t.Errorf("AdoptDevice() over the loopback interface = %v, want PermissionDenied", err)
+	if err := adopt(t, m.dialAs(t, newKey(t))); status.Code(err) != codes.Unauthenticated {
+		t.Errorf("AdoptDevice() over the loopback interface = %v, want Unauthenticated", err)
 	}
 }
 
