@@ -739,8 +739,8 @@ func (x *SetupStatus) GetProblem() string {
 
 type SetUpResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The PIN of the key hardware that the machine prepared. Empty if the key hardware
-	// was prepared before.
+	// The PIN that the machine made for its TPM. Empty for a Nitrokey, which keeps
+	// its owner's PIN, and if the key hardware was prepared before.
 	Pin string `protobuf:"bytes,1,opt,name=pin,proto3" json:"pin,omitempty"`
 	// Empty. The machine never erases a Nitrokey, so it makes no SO-PIN for one.
 	SoPin         string `protobuf:"bytes,2,opt,name=so_pin,json=soPin,proto3" json:"so_pin,omitempty"`
@@ -2015,7 +2015,7 @@ type PrepareKeyHardwareRequest struct {
 	// its owner gave it.
 	Pin string `protobuf:"bytes,2,opt,name=pin,proto3" json:"pin,omitempty"`
 	// Only for an HSM: the PIN with which it can be erased again, 16 hexadecimal
-	// digits. sovereignite-setup makes it, and the application keeps it.
+	// digits.
 	SoPin string `protobuf:"bytes,3,opt,name=so_pin,json=soPin,proto3" json:"so_pin,omitempty"`
 	// Only for an HSM that is not new: the so_pin it has now.
 	CurrentSoPin string `protobuf:"bytes,4,opt,name=current_so_pin,json=currentSoPin,proto3" json:"current_so_pin,omitempty"`

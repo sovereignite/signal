@@ -69,9 +69,9 @@ service Setup {
   // the person at the machine confirms that the two match. If the person declines,
   // the call fails with ABORTED, which no other refusal of SetUp uses, and the
   // machine stays without an owner. The machine then prepares its key hardware
-  // itself, with PINs it makes, and returns them so that the application saves
-  // them in the keychain. It returns when the application is the owner. If the
-  // call ends before, the same application calls again and gets the same PINs.
+  // itself and returns the PIN it made for a TPM, so that the application saves it
+  // in the keychain. It returns when the application is the owner. If the call
+  // ends before, the same application calls again and gets the same PIN.
   rpc SetUp(google.protobuf.Empty) returns (SetUpResponse);
   // GetProfile returns what a device needs to reach the machine's cluster, with a
   // client certificate for a key that the device made. Only the owner may call it:
@@ -282,8 +282,8 @@ enum SetupState {
 }
 
 message SetUpResponse {
-  // The PIN of the key hardware that the machine prepared. Empty if the key hardware
-  // was prepared before.
+  // The PIN that the machine made for its TPM. Empty for a Nitrokey, which keeps
+  // its owner's PIN, and if the key hardware was prepared before.
   string pin = 1;
   // Empty. The machine never erases a Nitrokey, so it makes no SO-PIN for one.
   string so_pin = 2;
@@ -527,7 +527,7 @@ message PrepareKeyHardwareRequest {
   // its owner gave it.
   string pin = 2;
   // Only for an HSM: the PIN with which it can be erased again, 16 hexadecimal
-  // digits. sovereignite-setup makes it, and the application keeps it.
+  // digits.
   string so_pin = 3;
   // Only for an HSM that is not new: the so_pin it has now.
   string current_so_pin = 4;

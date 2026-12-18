@@ -46,9 +46,9 @@ type SetupClient interface {
 	// the person at the machine confirms that the two match. If the person declines,
 	// the call fails with ABORTED, which no other refusal of SetUp uses, and the
 	// machine stays without an owner. The machine then prepares its key hardware
-	// itself, with PINs it makes, and returns them so that the application saves
-	// them in the keychain. It returns when the application is the owner. If the
-	// call ends before, the same application calls again and gets the same PINs.
+	// itself and returns the PIN it made for a TPM, so that the application saves it
+	// in the keychain. It returns when the application is the owner. If the call
+	// ends before, the same application calls again and gets the same PIN.
 	SetUp(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*SetUpResponse, error)
 	// GetProfile returns what a device needs to reach the machine's cluster, with a
 	// client certificate for a key that the device made. Only the owner may call it:
@@ -130,9 +130,9 @@ type SetupServer interface {
 	// the person at the machine confirms that the two match. If the person declines,
 	// the call fails with ABORTED, which no other refusal of SetUp uses, and the
 	// machine stays without an owner. The machine then prepares its key hardware
-	// itself, with PINs it makes, and returns them so that the application saves
-	// them in the keychain. It returns when the application is the owner. If the
-	// call ends before, the same application calls again and gets the same PINs.
+	// itself and returns the PIN it made for a TPM, so that the application saves it
+	// in the keychain. It returns when the application is the owner. If the call
+	// ends before, the same application calls again and gets the same PIN.
 	SetUp(context.Context, *emptypb.Empty) (*SetUpResponse, error)
 	// GetProfile returns what a device needs to reach the machine's cluster, with a
 	// client certificate for a key that the device made. Only the owner may call it:
