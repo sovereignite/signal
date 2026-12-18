@@ -2082,11 +2082,13 @@ type DisplayClient interface {
 	// Ask shows a question on the whole screen, as a prompt, with a field that the
 	// person types into, or with none when the question asks the person to confirm
 	// what it shows. It answers once each time the person presses Enter or Escape.
-	// Every message replaces the question and empties the field. After an answer
-	// the question takes no keys until the next message, so a caller can say
-	// "Wrong PIN" and ask again while it keeps the screen. The question goes when
-	// the call ends. Prompts are shown before questions. Without a screen or a
-	// keyboard the question waits, because one may be plugged in.
+	// Every message replaces the question and empties the field. Each answer says
+	// which message it answers, so a caller that has sent a new question can tell
+	// an answer to the one before. After an answer the question takes no keys
+	// until the next message, so a caller can say "Wrong PIN" and ask again while
+	// it keeps the screen. The question goes when the call ends. Prompts are shown
+	// before questions. Without a screen or a keyboard the question waits, because
+	// one may be plugged in.
 	//
 	// The call fails with
 	//
@@ -2165,11 +2167,13 @@ type DisplayServer interface {
 	// Ask shows a question on the whole screen, as a prompt, with a field that the
 	// person types into, or with none when the question asks the person to confirm
 	// what it shows. It answers once each time the person presses Enter or Escape.
-	// Every message replaces the question and empties the field. After an answer
-	// the question takes no keys until the next message, so a caller can say
-	// "Wrong PIN" and ask again while it keeps the screen. The question goes when
-	// the call ends. Prompts are shown before questions. Without a screen or a
-	// keyboard the question waits, because one may be plugged in.
+	// Every message replaces the question and empties the field. Each answer says
+	// which message it answers, so a caller that has sent a new question can tell
+	// an answer to the one before. After an answer the question takes no keys
+	// until the next message, so a caller can say "Wrong PIN" and ask again while
+	// it keeps the screen. The question goes when the call ends. Prompts are shown
+	// before questions. Without a screen or a keyboard the question waits, because
+	// one may be plugged in.
 	//
 	// The call fails with
 	//

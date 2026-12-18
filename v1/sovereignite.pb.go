@@ -4838,9 +4838,12 @@ type DisplayAnswer struct {
 	Cancelled bool `protobuf:"varint,2,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
 	// The person pressed Enter on a question that asks to confirm. An answer
 	// without it confirms nothing.
-	Confirmed     bool `protobuf:"varint,3,opt,name=confirmed,proto3" json:"confirmed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Confirmed bool `protobuf:"varint,3,opt,name=confirmed,proto3" json:"confirmed,omitempty"`
+	// The number of the DisplayQuestion that was on the screen when the person
+	// answered, counting the messages of the call from 1.
+	QuestionNumber uint32 `protobuf:"varint,4,opt,name=question_number,json=questionNumber,proto3" json:"question_number,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *DisplayAnswer) Reset() {
@@ -4892,6 +4895,13 @@ func (x *DisplayAnswer) GetConfirmed() bool {
 		return x.Confirmed
 	}
 	return false
+}
+
+func (x *DisplayAnswer) GetQuestionNumber() uint32 {
+	if x != nil {
+		return x.QuestionNumber
+	}
+	return 0
 }
 
 type SynthesizeRequest struct {
@@ -5301,11 +5311,12 @@ const file_v1_sovereignite_proto_rawDesc = "" +
 	"\x06secret\x18\x02 \x01(\bR\x06secret\x12\x1d\n" +
 	"\n" +
 	"max_length\x18\x03 \x01(\rR\tmaxLength\x12\x18\n" +
-	"\aconfirm\x18\x04 \x01(\bR\aconfirm\"_\n" +
+	"\aconfirm\x18\x04 \x01(\bR\aconfirm\"\x88\x01\n" +
 	"\rDisplayAnswer\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\fR\x04text\x12\x1c\n" +
 	"\tcancelled\x18\x02 \x01(\bR\tcancelled\x12\x1c\n" +
-	"\tconfirmed\x18\x03 \x01(\bR\tconfirmed\"?\n" +
+	"\tconfirmed\x18\x03 \x01(\bR\tconfirmed\x12'\n" +
+	"\x0fquestion_number\x18\x04 \x01(\rR\x0equestionNumber\"?\n" +
 	"\x11SynthesizeRequest\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x16\n" +
 	"\x06voices\x18\x02 \x03(\tR\x06voices\"k\n" +
